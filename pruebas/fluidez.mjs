@@ -1,0 +1,19 @@
+// Fluidez con tarjeta gráfica de verdad: node pruebas/fluidez.mjs [url] [salida]  (abre Chrome a la vista; PLAYWRIGHT=ruta de playwright-core si no está instalado aquí)
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright-core'); const [url = 'https://jorgediazlargo.github.io/alhucemas-3d/', sal = '/tmp/fluidez'] = process.argv.slice(2); fs.mkdirSync(sal, { recursive: true })
+const ESTA = `(ms => new Promise(ok => { const D = []; let a = performance.now(); const f = a + ms; const g = t => { const n = performance.now(); D.push(n - a); a = n; if (n < f) requestAnimationFrame(g); else { D.shift(); const q = [...D].sort((x, y) => x - y); ok({ n: D.length, media: +(D.reduce((x, y) => x + y, 0) / D.length).toFixed(1), p95: +q[q.length * 0.95 | 0].toFixed(1), max: +q.at(-1).toFixed(0) }) } }; requestAnimationFrame(g) }))`
+const out = { fecha: new Date().toISOString(), url }; const guarda = () => fs.writeFileSync(path.join(sal, 'fluidez.json'), JSON.stringify(out, null, 1))
+async function prueba (nombre, ctx, seco) {
+  const b = await chromium.launch({ channel: 'chrome', headless: false, args: ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--window-position=0,0', '--window-size=1940,1160', ...(seco ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : [])] })
+  try {
+    const c = await b.newContext(ctx); const p = await c.newPage(); const fallos = []; let bytes = 0; p.on('pageerror', e => fallos.push(e.message)); p.on('console', m => m.type() === 'error' && fallos.push(m.text().slice(0, 200))); const cdp = await c.newCDPSession(p); await cdp.send('Network.enable'); cdp.on('Network.loadingFinished', e => { bytes += e.encodedDataLength })
+    const t0 = Date.now(); await p.goto(url); await p.waitForFunction('window.prueba&&prueba.J.listo', null, { timeout: 120000 }); const r = out[nombre] = { listo_s: +((Date.now() - t0) / 1000).toFixed(1), mb_al_abrir: +(bytes / 1e6).toFixed(1), tarjeta: await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g.getExtension('WEBGL_debug_renderer_info'); return e && g.getParameter(e.UNMASKED_RENDERER_WEBGL) }), paradas: {} }
+    await p.waitForTimeout(1500); await p.screenshot({ path: `${sal}/${nombre}-portada.jpg`, type: 'jpeg', quality: 80 }); await p.evaluate('void prueba.J.va("paseo")'); await p.waitForFunction('prueba.J.modo==="paseo"', null, { timeout: 30000 })
+    const n = await p.evaluate('prueba.J.guia.d.paradas.length'); for (let k = 0; k < n; k++) { await p.evaluate(`prueba.J.guia.salta(${k})`); await p.waitForTimeout(2500); const f = await p.evaluate(ESTA + '(5000)'); const e = await p.evaluate('prueba.estado()'); const id = await p.evaluate(`prueba.J.guia.d.paradas[${k}].id`); r.paradas[id] = { ...f, js: e.js, llamadas: e.llamadas, mtri: +(e.tri / 1e6).toFixed(2), pr: e.pr }; if (!seco) await p.screenshot({ path: `${sal}/${nombre}-${String(k).padStart(2, '0')}-${id}.jpg`, type: 'jpeg', quality: 80 }); guarda() }
+    r.mb_total = +(bytes / 1e6).toFixed(1); r.fallos = fallos; const m = await cdp.send('Performance.enable').then(() => cdp.send('Performance.getMetrics')); r.js_mb = +(m.metrics.find(q => q.name === 'JSHeapUsedSize').value / 1e6).toFixed(0); guarda()
+  } catch (e) { (out[nombre] ||= {}).error = String(e).slice(0, 400); guarda() } finally { await b.close() }
+}
+await prueba('mac', { viewport: { width: 1920, height: 1000 }, deviceScaleFactor: 2 }, false)
+await prueba('mac_sin_limite', { viewport: { width: 1920, height: 1000 }, deviceScaleFactor: 2 }, true)
+await prueba('telefono', { viewport: { width: 390, height: 780 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, false)
+console.log(JSON.stringify(out, null, 1))

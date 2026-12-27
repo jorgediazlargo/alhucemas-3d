@@ -1,0 +1,18 @@
+// Banco de fotos: enseña una pieza suelta con la luz del juego. window.foto(vista) dibuja una vez.
+import * as T from 'three'
+import { U, mTodo, mCopia, mHoja, mGente } from '../web/src/material.js'
+import { ponHora, creaCielo } from '../web/src/cielo.js'
+import { Sombras } from '../web/src/sombras.js'
+import { cargaTexturas } from '../web/src/texturas.js'
+import { abre, trae, separa, malla, geometria } from '../web/src/trozos.js'
+const Q = new URLSearchParams(location.search)
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); r.autoClear = true
+const e = new T.Scene(); const cam = new T.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 8000)
+await cargaTexturas(r, u => trae(u, false), Q.get('t') || 't/', false, n => n, await fetch('t/modelos.json').then(r => r.ok ? r.json() : null).catch(() => null))
+const cab = separa(await abre('pieza.bin.gz')); e.add(creaCielo())
+for (const q of cab.p) {
+  if (q.inst || q.hoja) { const g = geometria(q, true); const l = q.copias || [[0, 0, 0, 0, 1]]; const m = new T.InstancedMesh(g, q.hoja ? mHoja : q.paso ? mGente : mCopia, l.length); g.setAttribute('aTinte', new T.InstancedBufferAttribute(new Float32Array(l.flatMap(c => c[5] || [0.6, 0.1, 0.08, 0])), 4)); l.forEach((c, i) => { m.setMatrixAt(i, new T.Matrix4().compose(new T.Vector3(c[0], c[1], c[2]), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), c[3]), new T.Vector3(c[4], c[4], c[4]))) }); m.frustumCulled = false; e.add(m) } else e.add(malla(q, mTodo))
+}
+const s = new Sombras(r, false)
+window.foto = v => { ponHora(v.hora || +Q.get('hora') || 10.5); s.actualiza(e, new T.Vector3(...(v.a || [0, 0, 0])), true); s.sucio = true; s.actualiza(e, new T.Vector3(...(v.a || [0, 0, 0])), true); cam.fov = v.fov || 50; cam.updateProjectionMatrix(); cam.position.set(...v.desde); cam.lookAt(...v.a); r.info.reset(); r.render(e, cam); return { tri: r.info.render.triangles, llamadas: r.info.render.calls, programas: r.info.programs.length } }
+window.listo = true

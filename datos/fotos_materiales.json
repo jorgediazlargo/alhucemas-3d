@@ -1,0 +1,93 @@
+{
+"cal": {
+"dir": "encalado-liso-a",
+"gris": 0.9,
+"contraste": 1,
+"normal": 0.4
+},
+"cal_vieja": {
+"dir": "encalado-desconchado-a",
+"gris": 0.55,
+"contraste": 0.8,
+"aplana": 0.5,
+"normal": 0.7
+},
+"revoco": {
+"dir": "ocre-a",
+"gris": 0.6,
+"contraste": 0.7,
+"normal": 0.6
+},
+"piedra": {
+"dir": "mamposteria-a",
+"gris": 0.2
+},
+"sillar": {
+"dir": "mamposteria-b",
+"gris": 0.4,
+"contraste": 0.8
+},
+"ladrillo": {
+"dir": "ladrillo-a",
+"gris": 0.1
+},
+"teja": {
+"dir": "teja-a",
+"gris": 0.35,
+"contraste": 0.85
+},
+"tabla_barca": {
+"dir": "madera-barca-b",
+"gris": 0.8,
+"contraste": 0.8
+},
+"metal": {
+"dir": "metal-oxidado-b",
+"gris": 0.7,
+"contraste": 0.25,
+"normal": 0.6
+},
+"asfalto": {
+"dir": "s_Asphalt031",
+"gris": 0.5
+},
+"tierra": {
+"dir": "tierra-a",
+"gris": 0.3
+},
+"grava": {
+"dir": "grava-b",
+"gris": 0.3
+},
+"hormigon": {
+"dir": "hormigon-b",
+"gris": 0.3
+},
+"adoquin": {
+"dir": "adoquin-a",
+"gris": 0.4
+},
+"arena": {
+"dir": "arena-seca-b",
+"gris": 0.3
+},
+"arena_mojada": {
+"dir": "arena-mojada-b",
+"gris": 0.3
+},
+"roca": {
+"dir": "acantilado-a",
+"gris": 0.45,
+"contraste": 0.9,
+"normal": 1.2
+},
+"monte": {
+"dir": "hierba-seca-a",
+"gris": 0.2,
+"contraste": 1.1
+},
+"corteza": {
+"dir": "corteza-pino-a",
+"gris": 0.4
+}
+}

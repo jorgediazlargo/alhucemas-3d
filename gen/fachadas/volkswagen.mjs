@@ -1,0 +1,43 @@
+// Taller y concesionario de coches (foto 133, derecha): local de una planta con frontón curvo rotulado entre pilastras rematadas y puerta acristalada con gradas. Sin marcas ni logotipos.
+import * as C from './comun/comercio.mjs'
+export const id = 'volkswagen'; export const tipo = 'comercio'; export const ancho = [4.4, 12]; export const plantas = [1, 1]
+export const TEXTOS = { nombre: 'TALLER · GARAJE', arabe: 'إصلاح السيارات', subtitulo: 'AUTOMÓVILES · RECAMBIOS' }
+
+export function fachada (M, { w, azar, textos }) {
+  const adorno = C.hijo(azar)
+  const t = { ...TEXTOS, ...textos }; const cal = C.de(azar, C.CAL); const zoc = C.de(azar, ['#9a968c', '#8f9296', '#a39b8c']); const hoja = C.de(azar, ['#8a9391', '#5b7480', '#6d7566'])
+  const f = w < 6.6 ? w : Math.min(5, w * 0.5); const p = 0.42; const alto = 4.15; const recto = 4.72; const cresta = 5.28 // f: ancho del cuerpo del frontón, a la izquierda
+  const wp = Math.min(1.75, f - 1.9); const pu = { x: f / 2 - wp / 2, y: 0.36, w: wp, h: 2.62, pie: 0.18, sale: 0.46 }; const H = [pu]; const resto = w - f; const portones = []
+  if (resto > 0.1) { const n = resto > 5.6 ? 2 : 1; for (let i = 0; i < n; i++) { const a = Math.min(2.9, resto / n - 0.5); const h = { x: f + resto * (i + 0.5) / n - a / 2, y: 0.03, w: a, h: 3.05 }; portones.push(h); H.push(h) } }
+  C.pared(M, f, [[-1, 1.2, 'revoco', zoc, 0.02], [1.2, alto, 'cal', cal]], [pu], { prof: 0.3, rel: [[3.42, 3.5]] })
+  if (resto > 0.1) { C.pared(M, resto, [[-1, 1.2, 'revoco', zoc, 0.02], [1.2, recto, 'cal', cal]], portones, { prof: 0.3, x0: f, rel: [[alto - 0.06, alto + 0.1]] }); C.peto(M, resto, alto, recto, cal, 0.2, f); C.cornisa(M, f, w, alto - 0.06, { sale: 0.16, alto: 0.14, color: cal }) }
+  // frontón: arco rebajado entre pilastras
+  const n = M.lod ? 3 : 14; const a0 = p; const a1 = f - p; const arco = Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return [a1 + (a0 - a1) * u, 4.42 + (cresta - 4.42) * Math.sin(Math.PI * (0.12 + 0.76 * u)) ** 1.0 - (cresta - 4.42) * Math.sin(Math.PI * 0.12)] })
+  M.mat('cal', cal).perfil([[0, alto], [f, alto], [f, 4.42], ...arco, [0, 4.42]], -0.22, 0)
+  if (!M.lod) { // moldura que sigue la curva y repisa del rótulo
+    M.mat('cal', '#fbf7ec'); for (let i = 0; i < n; i++) { const [b, a] = [arco[i], arco[i + 1]]; const F = (q, d, z) => [q[0], q[1] + d, z]; M.cuad(F(a, -0.07, 0.09), F(b, -0.07, 0.09), F(b, 0.05, 0.09), F(a, 0.05, 0.09)); M.cuad(F(a, 0.05, 0.09), F(b, 0.05, 0.09), F(b, 0.05, -0.26), F(a, 0.05, -0.26)); M.cuad(F(b, -0.07, 0.09), F(a, -0.07, 0.09), F(a, -0.07, 0), F(b, -0.07, 0)); M.cuad(F(b, -0.07, -0.26), F(a, -0.07, -0.26), F(a, 0.05, -0.26), F(b, 0.05, -0.26)) }
+    C.liston(M, 0, f, 3.42, 3.5, 0.08, cal)
+  }
+  // pilastras con remate de bola aplastada
+  for (const x of [0, f - p]) { if (M.lod) { M.mat('cal', cal).caja(x, 1.2, -0.26, x + p, 4.9, 0.09, 'tb'); continue } M.mat('cal', cal).caja(x, 1.24, 0, x + p, 4.78, 0.09, 'tb'); M.mat('revoco', zoc).caja(x, -1, 0, x + p, 1.24, 0.12, 'tb'); M.mat('cal', cal).caja(x, 4.42, -0.26, x + p, 4.78, 0, 'bf'); M.caja(Math.max(0, x - 0.04), 4.78, -0.3, Math.min(w, x + p + 0.04), 4.87, 0.13, ''); M.en(x + p / 2, 4.87, -0.08, 0, () => M.torno([[0.14, 0], [0.09, 0.06], [0.17, 0.17], [0.12, 0.3], [0, 0.35]], 8)) }
+  const L = Math.min(f - 2 * p - 0.15, 4); C.letrero(M, f / 2, 4.02, L, 0.86, 0.024, { es: t.nombre, ar: t.subtitulo, letra: 'romana', letraAr: 'palo', reparto: 'pila', fondo: C.enCal(cal), tinta: '#26292c' })
+  // puerta acristalada con hoja abierta y gradas
+  C.tienda(M, Math.max(0.2, pu.x - 0.6), Math.min(f - 0.2, pu.x + pu.w + 0.6), 3.2, { genero: 'taller', azar: adorno, fondo: 1.8, y0: 0.36, color: '#cfc6b2', mostrador: [pu.x + pu.w * 0.45, pu.x + pu.w + 0.4, '#6f7a78'] }); C.oscuro(M, pu, '#3a4041')
+  if (!M.lod) {
+    const z = -0.16; const q = pu.x + pu.w * 0.5; M.mat('madera', hoja); const li = (a, b, c, d) => M.caja(a, b, z - 0.02, c, d, z + 0.025, 't'); const T = pu.y + pu.h
+    li(pu.x, pu.y, pu.x + 0.07, T); li(pu.x + pu.w - 0.07, pu.y, pu.x + pu.w, T); li(pu.x + 0.07, T - 0.07, pu.x + pu.w - 0.07, T); li(q - 0.05, pu.y, q + 0.03, T - 0.07); li(pu.x + 0.07, pu.y, q - 0.05, pu.y + 0.45); li(pu.x + 0.07, pu.y + 1.25, q - 0.05, pu.y + 1.31); li(pu.x + 0.07, T - 0.6, pu.x + pu.w - 0.07, T - 0.55)
+    M.mat('vidrio').cuad([pu.x + 0.07, pu.y + 0.45, z], [q - 0.05, pu.y + 0.45, z], [q - 0.05, T - 0.6, z], [pu.x + 0.07, T - 0.6, z]); C.placa(M, (pu.x + q) / 2, pu.y + 1.75, 0.36, 0.26, z + 0.03, 'abierto', (g, W, h) => { C.escribe(g, 'ABIERTO', W * 0.08, h * 0.12, W * 0.84, h * 0.44, 'fina', '#8d2f28'); C.escribe(g, 'مفتوح', W * 0.2, h * 0.52, W * 0.6, h * 0.42, 'naskh', '#26415a') }, { fondo: '#f3eddb' })
+    M.mat('revoco', '#b5ada0'); M.caja(pu.x - 0.05, 0.18, -0.3, pu.x + pu.w + 0.05, 0.36, 0.14, 'tb'); M.caja(pu.x - 0.2, -0.3, 0, pu.x + pu.w + 0.2, 0.18, 0.46, 'tb')
+    neumaticos(M, f - p - 0.32, adorno)
+  }
+  // portones de taller: chapa de dos hojas o cierre enrollable a medio subir
+  portones.forEach((h, i) => { const ab = i === 0 && azar() < 0.65; if (ab) C.tienda(M, h.x - 0.1, h.x + h.w + 0.1, 3.25, { genero: 'taller', azar: adorno, fondo: 2.4, y0: 0.03, color: '#b8ae9a', suelo: '#6d655b' }); C.cierre(M, h, { color: C.de(azar, ['#6f7d80', '#7b7a6c', '#5f7468']), baja: ab ? 0.14 : 1, z: -0.18 }); if (ab) C.oscuro(M, h); C.escalon(M, h, 0.03, 0.05, 0.3) })
+  if (portones.length) { const h = portones[0]; C.letrero(M, h.x + h.w / 2, 3.55, Math.min(h.w + 0.2, 3), 0.5, 0.024, { es: 'ENTRADA DE COCHES', ar: t.arabe, fondo: '#2f4f66', tinta: '#f0ead8', letra: 'palo', parte: 0.6 }); if (!M.lod) C.placa(M, Math.min(w - 0.24, h.x + h.w + 0.24), 1.75, 0.3, 0.4, 0.022, 'no aparcar', (g, W, H) => { C.escribe(g, 'SE RUEGA', 3, H * 0.1, W - 6, H * 0.22, 'fina', '#8d2f28'); C.escribe(g, 'NO', 3, H * 0.36, W - 6, H * 0.28, 'palo', '#8d2f28'); C.escribe(g, 'APARCAR', 3, H * 0.68, W - 6, H * 0.22, 'fina', '#8d2f28') }, { fondo: '#f1ecdd' }) }
+  C.bandera(M, 0.2, 3.35, 0.66, 0.66, { texto: 'rueda', disco: true, fondo: '#f0ead8', sale: 0.2, pinta: rueda })
+  C.farolito(M, f / 2, 3.3, 0.4)
+  return { alto, luces: [[f / 2, 3.1, 0.45, 0.8], [f / 2, 2.6, -0.8, 1], ...portones.slice(0, 1).map(h => [h.x + h.w / 2, 2.8, -1, 0.9])] }
+}
+function rueda (g, W, H) { const [x, y] = [W / 2, H / 2]; const c = (r, k) => { g.fillStyle = k; g.beginPath(); g.arc(x, y, r * H, 0, 7); g.fill() }; c(0.48, '#1d1d1d'); c(0.3, '#d7d1c0'); c(0.24, '#8d2f28'); c(0.09, '#e9e3d2'); g.fillStyle = '#e9e3d2'; for (let i = 0; i < 5; i++) { const a = i * 1.2566; g.beginPath(); g.arc(x + Math.cos(a) * H * 0.165, y + Math.sin(a) * H * 0.165, H * 0.03, 0, 7); g.fill() } }
+function neumaticos (M, x, azar) { const n = 2 + Math.floor(azar() * 3); M.mat('goma'); for (let i = 0; i < n; i++) M.en(x - 0.02 * (i % 2), 0.17 * i, 0.44, 0, () => M.torno([[0.17, 0.02], [0.27, 0], [0.32, 0.085], [0.27, 0.17], [0.17, 0.15]], 10)) }
+export const vistas = [{ desde: [-3.4, 1.7, 9.4], a: [-2.2, 2.6, 0], fov: 48, hora: 13, foto: 133 }, { desde: [4, 1.6, 9], a: [0.6, 2.4, 0], fov: 58, hora: 11 }]
+export const { construye, luces } = C.monta(id, fachada, { w: 8.6, plantas: 1 })

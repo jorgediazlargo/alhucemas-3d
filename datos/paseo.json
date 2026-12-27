@@ -1,0 +1,491 @@
+[
+ {
+  "id": "penon",
+  "t": "El Peñón de Alhucemas",
+  "h": 8.2,
+  "dur": 17,
+  "aire": 1,
+  "de": [
+   3560,
+   34,
+   3420
+  ],
+  "a": [
+   3660,
+   24,
+   3480
+  ],
+  "mira": [
+   3905,
+   14,
+   3660
+  ],
+  "mira2": [
+   3905,
+   14,
+   3660
+  ],
+  "txt": "Llegamos por el mar, como llegaban antes los barcos correo. Lo primero que se ve es el Peñón, delante de la bahía.",
+  "doc": "La forma del Peñón sale de datos de elevación y de fotografías. El barco correo consta para los años veinte y treinta; no sabemos si seguía viniendo en 1965."
+ },
+ {
+  "id": "bahia",
+  "t": "La ciudad desde la bahía",
+  "h": 8.4,
+  "dur": 26,
+  "corte": 1,
+  "aire": 1,
+  "de": [
+   1800,
+   56,
+   985
+  ],
+  "a": [
+   1450,
+   60,
+   540
+  ],
+  "mira": [
+   430,
+   80,
+   180
+  ],
+  "mira2": [
+   430,
+   80,
+   180
+  ],
+  "txt": "Sobre los cantiles, la ciudad blanca. Se llamó Villa Sanjurjo, y muchos decían sencillamente «Villa». Desde 1956 es Al Hoceima; en español, Alhucemas.",
+  "doc": "Los nombres y la fecha están documentados. La costa sale de datos de elevación actuales y de un plano de 1943."
+ },
+ {
+  "id": "quemado",
+  "t": "La cala del Quemado",
+  "h": 8.9,
+  "dur": 24,
+  "corte": 1,
+  "de": [
+   "quemado_club",
+   6,
+   30
+  ],
+  "a": [
+   "quemado_club",
+   0,
+   22
+  ],
+  "mira": [
+   "quemado_club",
+   0,
+   3,
+   0
+  ],
+  "mira2": [
+   "hotel_mohamed_v",
+   0,
+   6,
+   0
+  ],
+  "radio": 5,
+  "txt": "La playa del verano. Aquí se levantó el primer campamento, en 1925, y en los cincuenta se elegía a las mises. De los sesenta son el club de playa y los bungalows blancos de la ladera.",
+  "doc": "El club, los bungalows y el hotel están copiados de fotografías de los años sesenta. No hemos podido confirmar el año exacto de los bungalows: puede que en el verano de 1965 aún no estuvieran todos. Sombrillas y barcas son una recreación."
+ },
+ {
+  "id": "hotel",
+  "t": "El Hotel Mohamed V",
+  "h": 9.4,
+  "dur": 22,
+  "aire": 1,
+  "de": [
+   "hotel_mohamed_v",
+   -52,
+   13,
+   60
+  ],
+  "a": [
+   "hotel_mohamed_v",
+   12,
+   11,
+   56
+  ],
+  "mira": [
+   "hotel_mohamed_v",
+   -8,
+   3,
+   0
+  ],
+  "mira2": [
+   "hotel_mohamed_v",
+   6,
+   3,
+   0
+  ],
+  "txt": "Lo más moderno de la ciudad: terrazas blancas asomadas a la bahía. Se construyó entre 1960 y 1962, así que en el verano de 1965 estaba casi recién estrenado.",
+  "doc": "Las fechas de la obra constan en un estudio sobre la arquitectura de la época. Volumen, terrazas y torre de ladrillo, según fotos."
+ },
+ {
+  "id": "mercado",
+  "t": "La plaza de abastos",
+  "h": 10.1,
+  "dur": 22,
+  "corte": 1,
+  "de": [
+   "mercado",
+   14,
+   24.5
+  ],
+  "a": [
+   "mercado",
+   9,
+   19.5
+  ],
+  "mira": [
+   "mercado",
+   0,
+   3.5,
+   0
+  ],
+  "cima": [
+   "mercado",
+   0,
+   7,
+   0
+  ],
+  "radio": 2,
+  "ancho": 7,
+  "txt": "Media mañana, la hora de la compra. El mercado de carnes y verduras, con su gran arco. Fuera, los puestos, los burros cargados y las mujeres de las cabilas con sus sombreros de paja.",
+  "doc": "La portada sigue fotografías antiguas, y los sombreros se ven en una de ellas. El solar exacto no lo hemos encontrado en ningún plano. Los puestos y la gente son una recreación."
+ },
+ {
+  "id": "principal",
+  "t": "La calle principal",
+  "h": 10.8,
+  "dur": 32,
+  "corte": 1,
+  "acera": 1,
+  "de": [
+   "junta",
+   -28,
+   15
+  ],
+  "a": [
+   "junta",
+   9,
+   17
+  ],
+  "mira": [
+   227,
+   null,
+   40
+  ],
+  "mira2": [
+   "junta",
+   0,
+   5,
+   0
+  ],
+  "cima2": [
+   "junta",
+   0,
+   9,
+   0
+  ],
+  "radio": 7,
+  "ancho": 12,
+  "txt": "La calle del Soldado Español, la más ancha; hoy, avenida de Abdelkrim El Khattabi. Tiendas, toldos y, más adelante, la Junta Municipal con sus soportales.",
+  "doc": "El trazado y el nombre español salen de un plano de 1950. Las calles cambiaron de nombre después de 1956; no sabemos qué nombre llevaba exactamente en 1965. Algunas tiendas son de fotos o recuerdos escritos; cuáles seguían abiertas en 1965 no se sabe."
+ },
+ {
+  "id": "correos",
+  "t": "Correos y Telégrafos",
+  "h": 11.4,
+  "dur": 18,
+  "radioDe": 3,
+  "de": [
+   "correos",
+   13,
+   17
+  ],
+  "a": [
+   "correos",
+   7,
+   16
+  ],
+  "mira": [
+   "correos",
+   1,
+   5,
+   -3
+  ],
+  "mira2": [
+   "correos",
+   -1,
+   5,
+   -3
+  ],
+  "cima": [
+   "correos",
+   -4,
+   13.5,
+   -4
+  ],
+  "radio": 6,
+  "ancho": 9,
+  "txt": "La torre, los aleros de teja y las ventanas en arco. De aquí salían las cartas y los telegramas para la Península.",
+  "doc": "Copiado de dos fotografías con la fecha impresa: una de 1948 y otra de 1952."
+ },
+ {
+  "id": "parque",
+  "t": "La Plaza de España, «el parque»",
+  "h": 12,
+  "dur": 28,
+  "de": [
+   "parque",
+   27,
+   24
+  ],
+  "a": [
+   "parque",
+   -15,
+   8
+  ],
+  "mira": [
+   "iglesia",
+   0,
+   8,
+   0
+  ],
+  "mira2": [
+   "iglesia",
+   0,
+   7,
+   0
+  ],
+  "cima": [
+   "iglesia",
+   0,
+   14,
+   0
+  ],
+  "radio": 6,
+  "ancho": 12,
+  "txt": "Palmeras, setos y bancos. Los domingos tocaba la orquesta a la hora de misa. Enfrente, la iglesia de San José, inaugurada en 1930, y a su lado el convento y las escuelas.",
+  "doc": "El jardín y la iglesia siguen fotos de los años cincuenta. El templete aparece en ellas, pero no sabemos si seguía en pie en 1965. La orquesta de los domingos consta en recuerdos publicados."
+ },
+ {
+  "id": "mezquita",
+  "t": "La primera mezquita",
+  "h": 12.8,
+  "dur": 24,
+  "de": [
+   "mezquita",
+   17,
+   22
+  ],
+  "a": [
+   "mezquita",
+   4,
+   24
+  ],
+  "mira": [
+   "mezquita",
+   4,
+   7,
+   -5
+  ],
+  "mira2": [
+   "mezquita",
+   -4,
+   7,
+   -5
+  ],
+  "miraV": [
+   "mezquita",
+   -11,
+   8,
+   -8
+  ],
+  "mira2V": [
+   "mezquita",
+   -3,
+   6,
+   -3
+  ],
+  "cima": [
+   "mezquita",
+   -11,
+   17.5,
+   -8
+  ],
+  "radio": 6,
+  "ancho": 12,
+  "txt": "Se levantó en 1927 y tuvo el primer alminar de la ciudad. Por aquí empezaba el que entonces llamaban «barrio moro», donde también vivían muchos trabajadores españoles, y salía la carretera de la Cebadilla.",
+  "doc": "El alminar cuadrado y las almenas se ven en una foto fechada hacia 1952. «Barrio moro» es el rótulo del plan de urbanismo de 1947; lo citamos sólo por eso. Las casas del barrio son una recreación."
+ },
+ {
+  "id": "instituto",
+  "t": "El Instituto Español",
+  "h": 13.5,
+  "dur": 24,
+  "radioDe": 5,
+  "acera": 1,
+  "de": [
+   "instituto",
+   -3,
+   36
+  ],
+  "a": [
+   "instituto",
+   16,
+   34
+  ],
+  "mira": [
+   "instituto",
+   0,
+   5,
+   0
+  ],
+  "mira2": [
+   "intervenciones",
+   -6,
+   5,
+   0
+  ],
+  "radio": 9,
+  "ancho": 11,
+  "txt": "El Melchor de Jovellanos, con sus arcos y su jardín. Antes de la independencia era un edificio militar. Al lado, las torres con tejado de teja de Intervenciones, la antigua «Territorial».",
+  "doc": "Las fachadas siguen fotografías antiguas. Sobre el uso anterior del edificio las fuentes no coinciden: unas dicen residencia del general, otras comandancia."
+ },
+ {
+  "id": "rif",
+  "t": "La plaza del Rif",
+  "h": 17.6,
+  "dur": 32,
+  "corte": 1,
+  "de": [
+   "florido",
+   -10,
+   38
+  ],
+  "a": [
+   "florido",
+   -12,
+   25
+  ],
+  "mira": [
+   "florido",
+   2,
+   6,
+   0
+  ],
+  "mira2": [
+   "florido",
+   3,
+   6,
+   0
+  ],
+  "cima": [
+   "florido",
+   0,
+   14,
+   0
+  ],
+  "radio": 5,
+  "ancho": 12,
+  "txt": "El corazón de la ciudad. El Hotel Florido, redondo como la proa de un barco. El Oriente a su lado. Y las mesas del café, siempre con gente, alrededor de la gran farola.",
+  "doc": "Es el sitio mejor documentado: seguimos sobre todo una foto fechada en 1963. Los clientes del café y los coches son una recreación."
+ },
+ {
+  "id": "miramar",
+  "t": "El Miramar",
+  "h": 18.7,
+  "dur": 24,
+  "radioDe": 2,
+  "de": [
+   552.5,
+   454.5
+  ],
+  "a": [
+   556,
+   451.5
+  ],
+  "mira": [
+   640,
+   22,
+   200
+  ],
+  "mira2": [
+   960,
+   10,
+   -140
+  ],
+  "radio": 1,
+  "ancho": 60,
+  "txt": "El balcón de Alhucemas. Aquí se venía a pasear por la tarde, a tomar el fresco y a ver entrar los barcos.",
+  "doc": "El mirador y el café del Miramar aparecen en los recuerdos publicados por antiguos vecinos. Su forma exacta es una recreación."
+ },
+ {
+  "id": "puerto",
+  "t": "El puerto",
+  "h": 19.5,
+  "dur": 30,
+  "corte": 1,
+  "de": [
+   "muelle",
+   30,
+   -7
+  ],
+  "a": [
+   "muelle",
+   4,
+   -5
+  ],
+  "mira": [
+   "muelle",
+   -20,
+   3,
+   10
+  ],
+  "mira2": [
+   "muelle",
+   -34,
+   3,
+   9
+  ],
+  "radio": 4,
+  "ancho": 10,
+  "txt": "Las traíñas salen al anochecer a por la sardina, con sus luces a bordo. Cada 16 de julio, por la Virgen del Carmen, las barcas engalanadas daban la vuelta al Peñón.",
+  "doc": "El dique, los islotes y los depósitos siguen fotos de los años cincuenta, después de la reconstrucción de 1954. Las barcas y su sitio en el muelle son una recreación."
+ },
+ {
+  "id": "noche",
+  "t": "Buenas noches, Alhucemas",
+  "h": 21.67,
+  "dur": 26,
+  "corte": 1,
+  "aire": 1,
+  "de": [
+   492,
+   107,
+   622
+  ],
+  "a": [
+   556,
+   124,
+   706
+  ],
+  "mira": [
+   "florido",
+   0,
+   3,
+   0
+  ],
+  "mira2": [
+   360,
+   80,
+   420
+  ],
+  "txt": "Se encienden las farolas y la ciudad se queda con el rumor del mar. El paseo termina aquí, pero puede quedarse todo lo que quiera.",
+  "doc": "La noche es una recreación. Las farolas están colocadas donde se ven en las fotos o donde es probable que estuvieran."
+ }
+]

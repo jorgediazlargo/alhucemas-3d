@@ -1,0 +1,11 @@
+// Banco del terreno: monta todas las teselas del suelo, el mar y el cielo, y fotografía desde donde se le pida.
+import * as T from 'three'
+import { U, mTodo } from '../web/src/material.js'; import { ponHora, creaCielo } from '../web/src/cielo.js'; import { Sombras } from '../web/src/sombras.js'; import { cargaTexturas } from '../web/src/texturas.js'; import { abre, trae, separa, malla } from '../web/src/trozos.js'; import { creaMar } from '../web/src/mar.js'
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement)
+const e = new T.Scene(); const cam = new T.PerspectiveCamera(50, innerWidth / innerHeight, 0.3, 45000); await cargaTexturas(r, u => trae(u, false), 't/', false); e.add(creaCielo())
+const L = await (await fetch('l.json')).json(); const im = await createImageBitmap(await (await fetch('m/fondo.webp')).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); const f = new T.Texture(im); f.flipY = false; f.minFilter = f.magFilter = T.LinearFilter; f.generateMipmaps = false; f.needsUpdate = true; e.add(creaMar(f, L.caja))
+const teja = []; for (const n of L.partes) { const cab = separa(await abre(n + '.bin.gz')); for (const q of cab.p) { const m = malla(q, mTodo); if (q.esc) { m.scale.setScalar(q.esc / 256); m.updateMatrix(); m.updateMatrixWorld(true); m.userData.sinSombra = true } m.userData.q = q; e.add(m); teja.push(m) } }
+const s = new Sombras(r, false)
+window.foto = v => { ponHora(v.hora || 10.5); U.uT.value = v.t || 20; const D = v.radio || 420; for (const m of teja) { const q = m.userData.q; if (q.lod === undefined) continue; const d = Math.hypot(q.c[0] - v.desde[0], q.c[1] - v.desde[2]); m.visible = q.solo ? true : (q.lod === 0) === (d < D) }
+  const a = new T.Vector3(...v.a); const o = new T.Vector3(...v.desde); const foco = o.clone().lerp(a, Math.min(1, 90 / o.distanceTo(a))); s.actualiza(e, foco, true); s.sucio = true; s.actualiza(e, foco, true); cam.fov = v.fov || 50; cam.updateProjectionMatrix(); cam.position.copy(o); cam.lookAt(a); r.info.reset(); r.render(e, cam); return { tri: r.info.render.triangles, llamadas: r.info.render.calls } }
+window.listo = true

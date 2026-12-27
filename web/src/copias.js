@@ -1,0 +1,33 @@
+// Lo que se repite (árboles, farolas, coches, gente): cada modelo se envía una vez y se dibuja donde toque, de cerca o de lejos.
+import * as T from 'three'
+import { U, mCopia, mHoja, mGente } from './material.js'
+import { geo } from './teselas.js'
+import { ponFocos, ponVias, creaHalos } from './luces.js'
+const V = new T.Vector3(); const Q = new T.Quaternion(); const S = new T.Vector3(); const Y = new T.Vector3(0, 1, 0); const M4 = new T.Matrix4(); const E = new T.Euler(); const FR = new T.Frustum()
+const FIJO = [[/^palm/, 85, 44], [/^banco/, 45, 30], [/^kiosco/, 90, 50]] // los que cambian mucho de cara al pasar a lejos: [cuál, metros en ordenador, en móvil]
+export class Copias {
+  constructor (escena, tipos, movil) { this.e = escena; this.t = new Map(); this.k = movil ? 0.62 : 1; this.info = tipos; for (const id in tipos) this.t.set(id, { id, ...tipos[id], n: 0, din: [], cerca: [], lejos: [] }) }
+  modelos (cab, nivel) { for (const p of cab.p) { const t = this.t.get(p.id); const g = geo(p, 1); const m = new T.Mesh(g, p.hoja ? mHoja : p.paso ? mGente : mCopia); m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.paso = p.paso; t[nivel].push({ g, m, p }) } }
+  coloca (buf) { // copias.bin. Con `inc` en la cabecera trae al final cabeceo y balanceo (centésimas de radián, int8 x 2)
+    const d = new DataView(buf); const l = d.getUint32(0, true); const cab = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, l))); const { n, ids } = cab; const f = new Float32Array(buf, 4 + l, n * 5); const u = new Uint8Array(buf, 4 + l + n * 20, n * 4); const k = new Uint16Array(buf.slice(4 + l + n * 24, 4 + l + n * 26)); const inc = cab.inc ? new Int8Array(buf, 4 + l + n * 26, n * 2) : null; const c = ids.map(() => 0); for (const i of k) c[i]++
+    ids.forEach((id, i) => { const t = this.t.get(id); t.M = new Float32Array(c[i] * 16); t.C = new Float32Array(c[i] * 4); t.P = new Float32Array(c[i] * 4) }); this.sueltas = []
+    for (let i = 0; i < n; i++) { const t = this.t.get(ids[k[i]]); const j = t.n++; const e = f[i * 5 + 4]; M4.compose(V.set(f[i * 5], f[i * 5 + 1], f[i * 5 + 2]), inc && (inc[i * 2] || inc[i * 2 + 1]) ? Q.setFromEuler(E.set(inc[i * 2] / 100, f[i * 5 + 3], inc[i * 2 + 1] / 100, 'YXZ')) : Q.setFromAxisAngle(Y, f[i * 5 + 3]), S.set(e, e, e)); t.M.set(M4.elements, j * 16); t.C.set([u[i * 4] / 255, u[i * 4 + 1] / 255, u[i * 4 + 2] / 255, 0], j * 4); t.P.set([V.x, V.y, V.z, e], j * 4) }
+    if (cab.focos && cab.focos.length) { ponFocos(cab.focos); this.halos = creaHalos(cab.focos); this.e.add(this.halos) } ponVias(cab.vias)
+  }
+  din (id, v) { const t = this.t.get(id); if (t) t.din.push(v); return !!t } // v: {x,y,z,g,e,c,f,ve}
+  hueco (L, n) { if (L.im && L.max >= n) return; const max = Math.ceil(n * 1.4) + 4; const a = new T.InstancedBufferAttribute(new Float32Array(max * 16), 16); const b = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(T.DynamicDrawUsage); b.setUsage(T.DynamicDrawUsage)
+    for (const p of L) { if (p.im) { this.e.remove(p.im); p.im.dispose() } const g = new T.InstancedBufferGeometry(); g.index = p.g.index; for (const k in p.g.attributes) if (k !== 'aTinte') g.setAttribute(k, p.g.attributes[k]); g.setAttribute('aTinte', b); g.drawRange = p.g.drawRange; g.boundingBox = p.g.boundingBox; g.boundingSphere = p.g.boundingSphere; const m = new T.InstancedMesh(g, p.m.material, 0); m.boundingSphere = new T.Sphere(); m.boundingBox = new T.Box3(); m.instanceMatrix = a; m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.copia = 1; p.im = m; this.e.add(m) } L.im = a; L.tin = b; L.max = max }
+  // foco: cámara. sombra: {p, r} pone todo lo que haya en un radio (sin lo que se mueve) para dibujar las sombras
+  llena (cam, sombra) {
+    if (!sombra && this.halos) this.halos.visible = U.uLuz.value > 0.01
+    if (!sombra) FR.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const c = sombra ? sombra.p : cam.position; const pl = FR.planes; const zoom = sombra ? 1 : 55 / Math.max(20, cam.fov); let total = 0
+    for (const t of this.t.values()) {
+      if (!t.n && !t.din.length) continue; const gr = Math.max(t.r, t.a * 0.6); const fijo = FIJO.find(q => q[0].test(t.id)); const dc = sombra && sombra.r > 200 ? -1 : fijo ? (this.k < 1 ? fijo[2] : fijo[1]) * zoom : (t.d === 'arboles' ? 46 : t.d === 'gente' ? 34 : Math.max(16, Math.min(60, gr * 16))) * this.k * zoom; const dl = Math.min(1600, Math.max(55, gr * 190)) * this.k * zoom; const A = t.cerca.length ? t.cerca : t.lejos; const B = t.lejos.length ? t.lejos : t.cerca; let a = 0; let b = 0; const nmax = t.n + t.din.length; this.hueco(A, nmax); if (A !== B) this.hueco(B, nmax); const mete = (L, i, M, o, C, q) => { L.im.array.set(M.subarray(o, o + 16), i * 16); L.tin.array.set(C.subarray(q, q + 4), i * 4) }
+      const dentro = (x, y, z, r) => { for (let i = 0; i < 6; i++) if (pl[i].normal.x * x + pl[i].normal.y * y + pl[i].normal.z * z + pl[i].constant < -r) return false; return true }
+      for (let i = 0; i < t.n; i++) { const x = t.P[i * 4]; const y = t.P[i * 4 + 1]; const z = t.P[i * 4 + 2]; const e = t.P[i * 4 + 3]; const d = Math.hypot(x - c.x, y - c.y, z - c.z); if (sombra ? Math.hypot(x - c.x, z - c.z) > sombra.r * 1.45 || gr < sombra.min : d > dl * e || !dentro(x, y + t.a * e * 0.5, z, gr * e)) continue; if (d < dc * e || A === B) mete(A, a++, t.M, i * 16, t.C, i * 4); else mete(B, b++, t.M, i * 16, t.C, i * 4) }
+      if (!sombra) for (const v of t.din) { if (v.no) continue; const d = Math.hypot(v.x - c.x, v.y - c.y, v.z - c.z); if (d > dl * (v.e || 1) || !dentro(v.x, v.y + t.a * 0.5, v.z, gr)) continue; const L = d < dc || A === B ? A : B; const i = L === A ? a++ : b++; if (v.qx) { M4.compose(V.set(v.x, v.y, v.z), Q.setFromEuler(E.set(v.qx, v.g, v.qz, 'YXZ')), S.set(1, 1, 1)); L.im.array.set(M4.elements, i * 16) } else { const s = Math.sin(v.g) * (v.e || 1); const k = Math.cos(v.g) * (v.e || 1); const m = L.im.array; const o = i * 16; m[o] = k; m[o + 1] = 0; m[o + 2] = -s; m[o + 3] = 0; m[o + 4] = 0; m[o + 5] = v.e || 1; m[o + 6] = 0; m[o + 7] = 0; m[o + 8] = s; m[o + 9] = 0; m[o + 10] = k; m[o + 11] = 0; m[o + 12] = v.x; m[o + 13] = v.y; m[o + 14] = v.z; m[o + 15] = 1 } L.tin.array.set(v.c, i * 4); L.tin.array[i * 4 + 3] = v.f || 0 }
+      const pone = (L, n) => { for (const p of L) { p.im.count = n; p.im.visible = n > 0 } if (n) { L.im.clearUpdateRanges(); L.im.addUpdateRange(0, n * 16); L.im.needsUpdate = true; L.tin.clearUpdateRanges(); L.tin.addUpdateRange(0, n * 4); L.tin.needsUpdate = true } }
+      pone(A, a); if (A !== B) pone(B, b); total += a + b
+    } this.vistas = total
+  }
+}

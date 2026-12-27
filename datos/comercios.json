@@ -1,0 +1,1794 @@
+[
+{
+"n": "Bar Regio",
+"ar": "مقهى",
+"r": "bar",
+"doc": true
+},
+{
+"n": "Papelería Boigues y Siles",
+"ar": null,
+"r": "papeleria",
+"doc": true
+},
+{
+"n": "Relojería Suiza",
+"ar": "ساعاتي",
+"r": "relojeria",
+"doc": true
+},
+{
+"n": "Banco Hispano Americano",
+"ar": null,
+"r": "banco",
+"doc": true
+},
+{
+"n": "La Valenciana",
+"ar": null,
+"r": "heladeria",
+"doc": true
+},
+{
+"n": "El Oriente",
+"ar": null,
+"r": "tejidos",
+"doc": true
+},
+{
+"n": "La Oriental",
+"ar": null,
+"r": "tejidos",
+"doc": true
+},
+{
+"n": "Gandhi",
+"ar": null,
+"r": "bazar",
+"doc": true
+},
+{
+"n": "La Imperial",
+"ar": null,
+"r": "sastreria",
+"doc": true
+},
+{
+"n": "La Reconquista",
+"ar": null,
+"r": "ultramarinos",
+"doc": true
+},
+{
+"n": "Bar Diego",
+"ar": "مقهى",
+"r": "bar",
+"doc": true
+},
+{
+"n": "Los Leones",
+"ar": null,
+"r": "bar",
+"doc": true
+},
+{
+"n": "La Ilicitana",
+"ar": "أحذية",
+"r": "zapateria",
+"doc": true
+},
+{
+"n": "El 95 Restaurante Económico",
+"ar": "مطعم",
+"r": "restaurante",
+"doc": true
+},
+{
+"n": "Pastelería Boyuyo",
+"ar": "حلويات",
+"r": "pasteleria",
+"doc": true
+},
+{
+"n": "Radio Televisión Grau",
+"ar": null,
+"r": "radio",
+"doc": true
+},
+{
+"n": "Panadería Luna",
+"ar": "مخبزة",
+"r": "panaderia",
+"doc": true
+},
+{
+"n": "Foto España",
+"doc": true,
+"fachada": "foto_espana"
+},
+{
+"n": "Farmacia Moderna",
+"doc": true,
+"fachada": "farmacia"
+},
+{
+"n": "Singer · Narcisa Castaño",
+"doc": true,
+"fachada": "singer"
+},
+{
+"n": "Casa Navazo",
+"doc": true,
+"fachada": "navazo"
+},
+{
+"n": "Bar Exprés",
+"doc": true,
+"fachada": "bar_expres"
+},
+{
+"n": "Pensión Tejera",
+"doc": true,
+"fachada": "tejera"
+},
+{
+"n": "Casa de España",
+"doc": true,
+"fachada": "casa_espana"
+},
+{
+"n": "Club Deportivo",
+"doc": true,
+"fachada": "club_deportivo"
+},
+{
+"n": "Zapatería La Gaditana",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Alpargatería El Barato",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Coiffeur Targuist",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Coloniales La Moderna",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Mercería Almería",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Coloniales Montoya",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Carpintería El Peñón",
+"ar": null,
+"r": "carpinteria"
+},
+{
+"n": "Coiffeur El Globo",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Pescadería Tetuán",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Calzados Márquez",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "La Económica",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Muebles Málaga",
+"ar": "نجارة",
+"r": "carpinteria"
+},
+{
+"n": "Zapatería El Progreso",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Bazar La Esperanza",
+"ar": null,
+"r": "bazar"
+},
+{
+"n": "Artículos Morunos",
+"ar": null,
+"r": "bazar"
+},
+{
+"n": "Café Montoya",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Barbería El Águila",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Bodega Hassan",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Mercería El Águila",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Paquetería La Alhambra",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Calzados El Peñón",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Novedades Targuist",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Zapatería La Unión",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Foto La Estrella",
+"ar": "مصور",
+"r": "fotografia"
+},
+{
+"n": "Sastre La Estrella",
+"ar": null,
+"r": "sastreria"
+},
+{
+"n": "Sastrería El Rif",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Carpintería La Palma",
+"ar": "نجارة",
+"r": "carpinteria"
+},
+{
+"n": "Mercería El Peñón",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Almacenes Granada",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Zapatería El Peñón",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Joyería El Uariachi",
+"ar": "ساعاتي",
+"r": "relojeria"
+},
+{
+"n": "Joyería Cádiz",
+"ar": "ساعاتي",
+"r": "relojeria"
+},
+{
+"n": "Novedades Heredia",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Bicicletas El Sol",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Café Málaga",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Almacenes Cortés",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Recambios La Perla",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Librería Cádiz",
+"ar": null,
+"r": "libreria"
+},
+{
+"n": "Bazar Nador",
+"ar": null,
+"r": "bazar"
+},
+{
+"n": "Ferretería Cádiz",
+"ar": "خردوات",
+"r": "ferreteria"
+},
+{
+"n": "Bodega Ibáñez",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Café El Globo",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Horno Rueda",
+"ar": null,
+"r": "panaderia"
+},
+{
+"n": "Bodega Morro Nuevo",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Sastre La Estrella",
+"ar": null,
+"r": "sastreria"
+},
+{
+"n": "Sastrería Ibáñez",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Novedades Granada",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Recambios El Rif",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Ultramarinos Ceuta",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Almacenes Ceuta",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Bodega La Bahía",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Pescadería Sevilla",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Paquetería Nador",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Novedades Rueda",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Bar Ibáñez",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Panadería Morro Nuevo",
+"ar": null,
+"r": "panaderia"
+},
+{
+"n": "Zapatería Hassan",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Tejidos Morro Nuevo",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Carpintería Ceuta",
+"ar": null,
+"r": "carpinteria"
+},
+{
+"n": "Alpargatería Melilla",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Horno Montoya",
+"ar": "مخبزة",
+"r": "panaderia"
+},
+{
+"n": "Sastrería Salinas",
+"ar": null,
+"r": "sastreria"
+},
+{
+"n": "Alpargatería El Uariachi",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Coiffeur Almería",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Bicicletas La Bahía",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Confitería La Malagueña",
+"ar": "حلويات",
+"r": "pasteleria"
+},
+{
+"n": "Carnicería Cortés",
+"ar": "جزار",
+"r": "carniceria"
+},
+{
+"n": "Café Granada",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Foto Cádiz",
+"ar": null,
+"r": "fotografia"
+},
+{
+"n": "Épicerie El Cisne",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Mercería El Cisne",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Zapatería La Alhambra",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Foto La Rosa",
+"ar": null,
+"r": "fotografia"
+},
+{
+"n": "Pastelería Tetuán",
+"ar": "حلويات",
+"r": "pasteleria"
+},
+{
+"n": "Panadería Sevilla",
+"ar": "مخبزة",
+"r": "panaderia"
+},
+{
+"n": "Peluquería La Estrella",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Carnicería Hassan",
+"ar": null,
+"r": "carniceria"
+},
+{
+"n": "Lechería La Gaditana",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Barbería La Alhambra",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Café La Perla",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Taller Granada",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Coloniales Morro Nuevo",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Coiffeur El Faro",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Lechería Sevilla",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Mercería Cortés",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Comestibles El Barato",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Café París",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Sastre Buenavista",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Panadería Abdeslam",
+"ar": null,
+"r": "panaderia"
+},
+{
+"n": "Pastelería La Bahía",
+"ar": "حلويات",
+"r": "pasteleria"
+},
+{
+"n": "Coiffeur Mediterráneo",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Almacenes Targuist",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Café Tetuán",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Sastre Nador",
+"ar": null,
+"r": "sastreria"
+},
+{
+"n": "Lechería El Globo",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Lechería El Barato",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Carnicería El Peñón",
+"ar": "جزار",
+"r": "carniceria"
+},
+{
+"n": "Carnicería Ceuta",
+"ar": "جزار",
+"r": "carniceria"
+},
+{
+"n": "Bicicletas Ceuta",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Paquetería Márquez",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Tejidos El Globo",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Pescadería La Unión",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Calzados Rueda",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Almacenes La Española",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Panadería Granada",
+"ar": "مخبزة",
+"r": "panaderia"
+},
+{
+"n": "Bodega Mohtar",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Ultramarinos Granada",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Bar Ceuta",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Zapatería Almería",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Sastre El Rif",
+"ar": null,
+"r": "sastreria"
+},
+{
+"n": "Tejidos Hassan",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Ultramarinos La Palma",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Comestibles París",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Carnicería El Globo",
+"ar": "جزار",
+"r": "carniceria"
+},
+{
+"n": "Pescadería La Perla",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Ferretería Mohtar",
+"ar": null,
+"r": "ferreteria"
+},
+{
+"n": "Mercería La Perla",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Comestibles Granada",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Sastre La Esperanza",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Tejidos Tetuán",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Novedades Robles",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Taller Márquez",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Café Mediterráneo",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Tabacos",
+"ar": null,
+"r": "estanco"
+},
+{
+"n": "Ultramarinos El Sol",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Bodega El Uariachi",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Bazar La Malagueña",
+"ar": null,
+"r": "bazar"
+},
+{
+"n": "Pescadería Abdeslam",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Alpargatería Morro Nuevo",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Carnicería París",
+"ar": null,
+"r": "carniceria"
+},
+{
+"n": "Carnicería Márquez",
+"ar": null,
+"r": "carniceria"
+},
+{
+"n": "Novedades La Moderna",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Carpintería La Esperanza",
+"ar": null,
+"r": "carpinteria"
+},
+{
+"n": "Carnicería Mediterráneo",
+"ar": "جزار",
+"r": "carniceria"
+},
+{
+"n": "Novedades Montoya",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Pescadería La Marina",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Recambios Nador",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Lechería Almería",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Bodega El Barato",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Novedades La Perla",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Panadería El Faro",
+"ar": null,
+"r": "panaderia"
+},
+{
+"n": "Bodega Granada",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Confitería El Globo",
+"ar": null,
+"r": "pasteleria"
+},
+{
+"n": "Épicerie Salinas",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Imprenta Mohtar",
+"ar": null,
+"r": "libreria"
+},
+{
+"n": "Confitería La Esperanza",
+"ar": "حلويات",
+"r": "pasteleria"
+},
+{
+"n": "Carnicería El Rif",
+"ar": null,
+"r": "carniceria"
+},
+{
+"n": "Novedades El Uariachi",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Estanco",
+"ar": null,
+"r": "estanco"
+},
+{
+"n": "Coloniales Robles",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Relojería Márquez",
+"ar": "ساعاتي",
+"r": "relojeria"
+},
+{
+"n": "Panadería Nador",
+"ar": null,
+"r": "panaderia"
+},
+{
+"n": "Lechería Buenavista",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Muebles Nador",
+"ar": "نجارة",
+"r": "carpinteria"
+},
+{
+"n": "Ultramarinos Cádiz",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Droguería Mohtar",
+"ar": "خردوات",
+"r": "ferreteria"
+},
+{
+"n": "Relojería Montoya",
+"ar": null,
+"r": "relojeria"
+},
+{
+"n": "Panadería El Rif",
+"ar": "مخبزة",
+"r": "panaderia"
+},
+{
+"n": "Pescadería El Barato",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Sastrería París",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Café La Esperanza",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Peluquería La Esperanza",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Ferretería Ben Aisa",
+"ar": null,
+"r": "ferreteria"
+},
+{
+"n": "Lechería Márquez",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Mercería Rueda",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Sastre La Marina",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Panadería La Española",
+"ar": "مخبزة",
+"r": "panaderia"
+},
+{
+"n": "Estanco",
+"ar": null,
+"r": "estanco"
+},
+{
+"n": "Barbería Morro Nuevo",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Café El Rif",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Sastre Hassan",
+"ar": null,
+"r": "sastreria"
+},
+{
+"n": "Barbería El Uariachi",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Joyería Málaga",
+"ar": null,
+"r": "relojeria"
+},
+{
+"n": "Tejidos El Uariachi",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Lechería Ben Aisa",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Comestibles La Palma",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Carnicería La Marina",
+"ar": "جزار",
+"r": "carniceria"
+},
+{
+"n": "Calzados Tetuán",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Paquetería La Esperanza",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Confitería La Estrella",
+"ar": "حلويات",
+"r": "pasteleria"
+},
+{
+"n": "Recambios El Uariachi",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Ultramarinos El Peñón",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Pescadería El Globo",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Carnicería Cádiz",
+"ar": null,
+"r": "carniceria"
+},
+{
+"n": "Librería Ceuta",
+"ar": null,
+"r": "libreria"
+},
+{
+"n": "Tejidos La Unión",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Coloniales La Malagueña",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Lechería Rueda",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Calzados Salinas",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Confitería Málaga",
+"ar": null,
+"r": "pasteleria"
+},
+{
+"n": "Ultramarinos La Malagueña",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Bar Almería",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Pastelería La Perla",
+"ar": "حلويات",
+"r": "pasteleria"
+},
+{
+"n": "Paquetería Salinas",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Coloniales Abdeslam",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Pescadería El Peñón",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Bodega Targuist",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Ferretería Mediterráneo",
+"ar": null,
+"r": "ferreteria"
+},
+{
+"n": "Librería Hassan",
+"ar": "مكتبة",
+"r": "libreria"
+},
+{
+"n": "Mercería La Malagueña",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Recambios Almería",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Horno El Uariachi",
+"ar": "مخبزة",
+"r": "panaderia"
+},
+{
+"n": "Droguería Heredia",
+"ar": "خردوات",
+"r": "ferreteria"
+},
+{
+"n": "Pastelería El Sol",
+"ar": null,
+"r": "pasteleria"
+},
+{
+"n": "Recambios El Águila",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Peluquería Ben Aisa",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Lechería El Águila",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Comestibles La Española",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Bar La Bahía",
+"ar": null,
+"r": "bar"
+},
+{
+"n": "Mercería Sevilla",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Novedades La Esperanza",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Café Targuist",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Horno Heredia",
+"ar": null,
+"r": "panaderia"
+},
+{
+"n": "Paquetería Morro Nuevo",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Panadería La Esperanza",
+"ar": "مخبزة",
+"r": "panaderia"
+},
+{
+"n": "Almacenes Hassan",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Bar Montoya",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Estanco",
+"ar": null,
+"r": "estanco"
+},
+{
+"n": "Coiffeur La Gaditana",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Bicicletas Montoya",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Librería La Bahía",
+"ar": null,
+"r": "libreria"
+},
+{
+"n": "Sastrería La Paloma",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Joyería Abdeslam",
+"ar": "ساعاتي",
+"r": "relojeria"
+},
+{
+"n": "Sastre Si Mohamed",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Sastrería Tetuán",
+"ar": null,
+"r": "sastreria"
+},
+{
+"n": "Carpintería El Globo",
+"ar": "نجارة",
+"r": "carpinteria"
+},
+{
+"n": "Sastrería La Española",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Alpargatería Salinas",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Sastre Salinas",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Carpintería Málaga",
+"ar": null,
+"r": "carpinteria"
+},
+{
+"n": "Carpintería París",
+"ar": "نجارة",
+"r": "carpinteria"
+},
+{
+"n": "Mercería La Paloma",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Mercería Buenavista",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Bazar Málaga",
+"ar": null,
+"r": "bazar"
+},
+{
+"n": "Épicerie La Bahía",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Café Almería",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Almacenes La Palma",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Coiffeur Málaga",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Almacenes Abdeslam",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Droguería Málaga",
+"ar": "خردوات",
+"r": "ferreteria"
+},
+{
+"n": "Foto El Uariachi",
+"ar": null,
+"r": "fotografia"
+},
+{
+"n": "Barbería Cádiz",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Bodega Buenavista",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Pescadería Cortés",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Épicerie Rueda",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Barbería Ibáñez",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Coloniales La Palma",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Ultramarinos Targuist",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Almacenes La Moderna",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Comestibles El Cisne",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Panadería Málaga",
+"ar": "مخبزة",
+"r": "panaderia"
+},
+{
+"n": "Confitería Márquez",
+"ar": null,
+"r": "pasteleria"
+},
+{
+"n": "Bazar La Unión",
+"ar": null,
+"r": "bazar"
+},
+{
+"n": "Sastrería Sevilla",
+"ar": null,
+"r": "sastreria"
+},
+{
+"n": "Calzados La Moderna",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Ferretería Ibáñez",
+"ar": null,
+"r": "ferreteria"
+},
+{
+"n": "Carpintería Buenavista",
+"ar": "نجارة",
+"r": "carpinteria"
+},
+{
+"n": "Bazar Márquez",
+"ar": null,
+"r": "bazar"
+},
+{
+"n": "Paquetería La Bahía",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Carnicería Melilla",
+"ar": null,
+"r": "carniceria"
+},
+{
+"n": "Horno Málaga",
+"ar": null,
+"r": "panaderia"
+},
+{
+"n": "Coiffeur La Marina",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Bodega El Globo",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Sastrería La Moderna",
+"ar": "خياط",
+"r": "sastreria"
+},
+{
+"n": "Pescadería La Malagueña",
+"ar": null,
+"r": "pescaderia"
+},
+{
+"n": "Comestibles Abdeslam",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Peluquería Ceuta",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Estanco",
+"ar": null,
+"r": "estanco"
+},
+{
+"n": "Muebles La Española",
+"ar": "نجارة",
+"r": "carpinteria"
+},
+{
+"n": "Sastre La Unión",
+"ar": null,
+"r": "sastreria"
+},
+{
+"n": "Imprenta Targuist",
+"ar": null,
+"r": "libreria"
+},
+{
+"n": "Ultramarinos Cortés",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Alpargatería Buenavista",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Tejidos La Malagueña",
+"ar": null,
+"r": "tejidos"
+},
+{
+"n": "Carpintería La Moderna",
+"ar": null,
+"r": "carpinteria"
+},
+{
+"n": "Mercería La Madrileña",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Estanco",
+"ar": null,
+"r": "estanco"
+},
+{
+"n": "Calzados El Cisne",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Mercería El Progreso",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Coiffeur Rueda",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Peluquería Si Mohamed",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Artículos Morunos",
+"ar": null,
+"r": "bazar"
+},
+{
+"n": "Comestibles Málaga",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Sastrería Cádiz",
+"ar": null,
+"r": "sastreria"
+},
+{
+"n": "Épicerie La Malagueña",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Tejidos La Marina",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Carnicería La Alhambra",
+"ar": null,
+"r": "carniceria"
+},
+{
+"n": "Estanco",
+"ar": null,
+"r": "estanco"
+},
+{
+"n": "Peluquería Targuist",
+"ar": "حلاق",
+"r": "barberia"
+},
+{
+"n": "Barbería La Española",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Almacenes Salinas",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Droguería El Cisne",
+"ar": "خردوات",
+"r": "ferreteria"
+},
+{
+"n": "Calzados Montoya",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Mercería La Esperanza",
+"ar": null,
+"r": "merceria"
+},
+{
+"n": "Pastelería Márquez",
+"ar": null,
+"r": "pasteleria"
+},
+{
+"n": "Épicerie La Estrella",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Alpargatería La Paloma",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Horno Targuist",
+"ar": "مخبزة",
+"r": "panaderia"
+},
+{
+"n": "Peluquería Salinas",
+"ar": null,
+"r": "barberia"
+},
+{
+"n": "Estanco",
+"ar": null,
+"r": "estanco"
+},
+{
+"n": "Imprenta El Globo",
+"ar": "مكتبة",
+"r": "libreria"
+},
+{
+"n": "Ultramarinos La Alhambra",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Foto La Gaditana",
+"ar": "مصور",
+"r": "fotografia"
+},
+{
+"n": "Novedades La Malagueña",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Lechería Tetuán",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Librería La Malagueña",
+"ar": "مكتبة",
+"r": "libreria"
+},
+{
+"n": "Foto La Madrileña",
+"ar": null,
+"r": "fotografia"
+},
+{
+"n": "Ferretería Almería",
+"ar": null,
+"r": "ferreteria"
+},
+{
+"n": "Tabacos",
+"ar": null,
+"r": "estanco"
+},
+{
+"n": "Café Hassan",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Novedades Málaga",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Taller La Marina",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Bazar Mediterráneo",
+"ar": null,
+"r": "bazar"
+},
+{
+"n": "Comestibles La Gaditana",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Librería Sevilla",
+"ar": "مكتبة",
+"r": "libreria"
+},
+{
+"n": "Alpargatería El Globo",
+"ar": "أحذية",
+"r": "zapateria"
+},
+{
+"n": "Coloniales La Esperanza",
+"ar": null,
+"r": "ultramarinos"
+},
+{
+"n": "Zapatería Mediterráneo",
+"ar": null,
+"r": "zapateria"
+},
+{
+"n": "Confitería Mediterráneo",
+"ar": null,
+"r": "pasteleria"
+},
+{
+"n": "Ultramarinos La Paloma",
+"ar": "بقالة",
+"r": "ultramarinos"
+},
+{
+"n": "Novedades La Marina",
+"ar": "أقمشة",
+"r": "tejidos"
+},
+{
+"n": "Taller La Gaditana",
+"ar": null,
+"r": "taller"
+},
+{
+"n": "Ferretería Nador",
+"ar": "خردوات",
+"r": "ferreteria"
+},
+{
+"n": "Relojería El Faro",
+"ar": "ساعاتي",
+"r": "relojeria"
+},
+{
+"n": "Estanco",
+"ar": null,
+"r": "estanco"
+},
+{
+"n": "Café La Marina",
+"ar": "مقهى",
+"r": "bar"
+},
+{
+"n": "Horno El Globo",
+"ar": null,
+"r": "panaderia"
+},
+{
+"n": "Lechería Ben Aisa",
+"ar": null,
+"r": "lecheria"
+},
+{
+"n": "Bazar Buenavista",
+"ar": null,
+"r": "bazar"
+},
+{
+"n": "Pescadería Buenavista",
+"ar": null,
+"r": "pescaderia"
+}
+]

@@ -1,0 +1,180 @@
+{
+ "tex": [
+  {
+   "n": "Plaster001",
+   "a": "Lennart Demes (ambientCG)",
+   "s": "ambientCG",
+   "l": "CC0",
+   "u": "https://ambientcg.com/view?id=Plaster001"
+  },
+  {
+   "n": "PaintedPlaster015",
+   "a": "Lennart Demes (ambientCG)",
+   "s": "ambientCG",
+   "l": "CC0",
+   "u": "https://ambientcg.com/view?id=PaintedPlaster015"
+  },
+  {
+   "n": "yellow_plaster",
+   "a": "Rob Tuytel",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/yellow_plaster"
+  },
+  {
+   "n": "dirt_floor",
+   "a": "eye-candy.xyz",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/dirt_floor"
+  },
+  {
+   "n": "Ground079S",
+   "a": "Lennart Demes (ambientCG)",
+   "s": "ambientCG",
+   "l": "CC0",
+   "u": "https://ambientcg.com/view?id=Ground079S"
+  },
+  {
+   "n": "Ground054",
+   "a": "Lennart Demes (ambientCG)",
+   "s": "ambientCG",
+   "l": "CC0",
+   "u": "https://ambientcg.com/view?id=Ground054"
+  },
+  {
+   "n": "damp_beach_sand",
+   "a": "Dimitrios Savva",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/damp_beach_sand"
+  },
+  {
+   "n": "marble_cliff_03",
+   "a": "Amal Kumar",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/marble_cliff_03"
+  },
+  {
+   "n": "cobblestone_floor_08",
+   "a": "Rob Tuytel",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/cobblestone_floor_08"
+  },
+  {
+   "n": "Concrete012",
+   "a": "Lennart Demes (ambientCG)",
+   "s": "ambientCG",
+   "l": "CC0",
+   "u": "https://ambientcg.com/view?id=Concrete012"
+  },
+  {
+   "n": "stone_wall",
+   "a": "Dario Barresi; Charlotte Baglioni",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/stone_wall"
+  },
+  {
+   "n": "Bricks102",
+   "a": "Lennart Demes (ambientCG)",
+   "s": "ambientCG",
+   "l": "CC0",
+   "u": "https://ambientcg.com/view?id=Bricks102"
+  },
+  {
+   "n": "brick_wall_02",
+   "a": "Dimitrios Savva",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/brick_wall_02"
+  },
+  {
+   "n": "clay_roof_tiles_02",
+   "a": "Amal Kumar",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/clay_roof_tiles_02"
+  },
+  {
+   "n": "wood_planks_grey",
+   "a": "Rob Tuytel",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/wood_planks_grey"
+  },
+  {
+   "n": "rusty_metal_02",
+   "a": "Rob Tuytel",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/rusty_metal_02"
+  },
+  {
+   "n": "withered_grass",
+   "a": "Charlotte Baglioni",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/withered_grass"
+  },
+  {
+   "n": "pine_bark",
+   "a": "Dimitrios Savva",
+   "s": "Poly Haven",
+   "l": "CC0",
+   "u": "https://polyhaven.com/a/pine_bark"
+  }
+ ],
+ "mod": [
+  {
+   "n": "Wooden Boat",
+   "a": "Karolina Renkiewicz",
+   "l": "CC BY 4.0",
+   "u": "https://sketchfab.com/3d-models/f8d88ab5d42649c588e721ac63835182"
+  },
+  {
+   "n": "Rowing Boat",
+   "a": "J.J.West",
+   "l": "CC BY 4.0",
+   "u": "https://sketchfab.com/3d-models/748e9f5262a24a489d10af0d87e0e9f7"
+  },
+  {
+   "n": "Cypress tree",
+   "a": "ElectroNick",
+   "l": "CC BY 4.0",
+   "u": "https://sketchfab.com/3d-models/249d8cb553a8469e9d645713f8e96ed1"
+  },
+  {
+   "n": "Donkey",
+   "a": "heileh",
+   "l": "CC BY 4.0",
+   "u": "https://sketchfab.com/3d-models/eb00752a9ef54ce6aacd6885e0cb915e"
+  },
+  {
+   "n": "Seagull",
+   "a": "Bwinji Shamutete",
+   "l": "CC BY 4.0",
+   "u": "https://sketchfab.com/3d-models/dd79fddb754f47caa3145e7d184e3e58"
+  },
+  {
+   "n": "Goat",
+   "a": "hendrikReyneke",
+   "l": "CC BY 4.0",
+   "u": "https://sketchfab.com/3d-models/2624ac2ce2364930ba2d5f70eb7aa1ea"
+  },
+  {
+   "n": "Dog",
+   "a": "Diversant-ka",
+   "l": "CC BY 4.0",
+   "u": "https://sketchfab.com/3d-models/f4717c17bd614437a4dbf58ed1d62ea9"
+  },
+  {
+   "n": "Cat(Nana)",
+   "a": "Yu",
+   "l": "CC BY 4.0",
+   "u": "https://sketchfab.com/3d-models/eceaf20563ce4ab1908119a04a79f3be"
+  }
+ ]
+}

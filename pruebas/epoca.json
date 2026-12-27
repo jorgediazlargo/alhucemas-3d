@@ -1,0 +1,12 @@
+[
+{"n":"Florido y plaza del Rif","foto":145,"x":427.6,"z":524.6,"y":5.9,"mira":[418.9,568.7,89],"fov":37.8,"h":11},
+{"n":"puerto desde la punta","foto":147,"aire":1,"x":1032,"y":19,"z":-512,"mira":[840,-395,8],"fov":54,"h":10},
+{"n":"puerto desde la ladera","foto":129,"aire":1,"x":1050,"y":42,"z":-590,"mira":[850,-370,4],"fov":46,"h":10},
+{"n":"depósitos e islotes","foto":136,"aire":1,"x":768,"y":40,"z":-62,"mira":[1040,-190,6],"fov":48,"h":15},
+{"n":"desde Morro Nuevo","foto":153,"aire":1,"x":1130,"y":122,"z":-640,"mira":[560,260,40],"fov":52,"h":9},
+{"n":"cala desde el sur","foto":51,"aire":1,"x":850,"y":78,"z":470,"mira":[500,170,26],"fov":46,"h":11},
+{"n":"playa desde el mar","foto":50,"aire":1,"x":802,"y":2.2,"z":441,"mira":[600,225,14],"fov":50,"h":9.5},
+{"n":"ladera con bungalows","foto":143,"aire":1,"x":800,"y":74,"z":60,"mira":[450,330,48],"fov":46,"h":11},
+{"n":"ciudad y Morro","foto":22,"aire":1,"x":175,"y":142,"z":830,"mira":[660,-40,62],"fov":48,"h":15},
+{"n":"plaza e iglesia desde el aire","foto":126,"aire":1,"x":190,"y":100,"z":330,"mira":[70,170,76],"fov":50,"h":10}
+]

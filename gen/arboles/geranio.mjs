@@ -1,0 +1,21 @@
+// Tiesto de geranios: maceta de barro o lata de aceite reaprovechada, hojas redondas y cabezuelas rojas en lo alto de su tallo.
+// op.tipo: 'barro' (por defecto) o 'lata'. op.flor: color de la flor ('#d98aa0' rosa, '#efe9e4' blanca).
+import { tarjeta, uni, mez, hex } from './pino.mjs'
+export const id = 'geranio'
+export const huella = [[-0.15, -0.15], [0.15, -0.15], [0.15, 0.15], [-0.15, 0.15]]
+export const instancia = true
+export const vistas = [{ desde: [0.35, 0.75, 1.1], a: [0, 0.27, 0], fov: 40, hora: 10.5 }, { desde: [1.3, 1.65, 2.6], a: [0, 0.27, 0], fov: 24, hora: 17 }, { desde: [9, 1.7, 18], a: [0, 0.3, 0], fov: 5, hora: 10.5 }]
+export function construye (M, { azar, hojas: H, op = {} }) {
+  const e = azar.entre; const lata = op.tipo === 'lata'; const alto = lata ? 0.24 : 0.215; const f0 = azar() * 6
+  if (M.lod) M.mat('revoco', lata ? '#9aa39c' : '#b0684a').cilindro(0, 0, 0, lata ? 0.1 : 0.085, alto, lata ? 0.1 : 0.13, 8, { tapa: false })
+  else if (lata) { // lata con bordones, tapa cortada y restos de pintura
+    const c = azar.de(['#b9a23c', '#3f6f8d', '#a8493a']); M.mat('metal', '#a9aca6').torno([[0.098, 0], [0.101, 0.008], [0.098, 0.016]], 14); M.mat('metal', c).torno([[0.098, 0.016], [0.098, 0.075], [0.1015, 0.082], [0.098, 0.089], [0.098, 0.15], [0.1015, 0.157], [0.098, 0.164], [0.098, 0.225]], 14); M.mat('metal', '#a9aca6').torno([[0.098, 0.225], [0.102, 0.232], [0.1, alto], [0.096, alto], [0.095, alto - 0.03]], 14)
+  } else M.mat('revoco', '#b56b4b').torno([[0.078, 0], [0.084, 0.004], [0.112, 0.155], [0.127, 0.157], [0.133, 0.163], [0.135, 0.205], [0.131, alto], [0.12, alto], [0.116, 0.18]], 16)
+  M.mat('tierra', '#5b4636'); if (!M.lod) M.poligono(Array.from({ length: 10 }, (_, i) => [Math.sin(i * 0.628) * (lata ? 0.095 : 0.117), Math.cos(i * 0.628) * (lata ? 0.095 : 0.117)]), alto - 0.03)
+  const claro = hex('#556e3b'); const medio = hex('#385029'); const hondo = hex('#18250f'); const roja = typeof op.flor === 'string' ? hex(op.flor) : hex('#c22a22'); const cy = alto + 0.09; H.mat('liso')
+  const nor = p => uni([p[0], (p[1] - alto) * 0.9 + 0.08, p[2]]); const tinte = (p, k) => { const t = Math.max(0, Math.min(1, Math.hypot(p[0], p[1] - alto, p[2]) / 0.25 * 0.75 + (p[1] - alto) * 0.9 + k)); return t < 0.5 ? mez(hondo, medio, t * 2) : mez(medio, claro, t * 2 - 1) }
+  const flor = (c, w, n) => { for (let j = 0; j < n; j++) { const a = j * 2.4 + e(0, 0.6); const z = 1 - j / n * 1.25; const s = Math.sqrt(1 - z * z); const d = [Math.sin(a) * s, z, Math.cos(a) * s]; const k = e(0.85, 1.15); const m = w * e(0.72, 0.9); tarjeta(H, 'flor', c.map((v, q) => v + d[q] * w * 0.24), [e(-1, 1), e(-1, 1), e(-1, 1)], d, m, m, p => uni([p[0] - c[0], p[1] - c[1] + w * 0.25, p[2] - c[2]]), p => roja.map(v => Math.min(1, v * k * (0.82 + (p[1] - c[1]) / w * 0.6))), azar.si(0.5)) } } // cabezuela: bola de ramilletes
+  if (M.lod) { for (let i = 0; i < 4; i++) { const a = i * 1.57; const d = [Math.sin(a), 0.5, Math.cos(a)]; tarjeta(H, 'geranio', [d[0] * 0.09, cy + 0.02, d[2] * 0.09], [0, 1, 0], d, 0.34, 0.28, nor, p => tinte(p, 0)) } for (let i = 0; i < 3; i++) { const a = i * 2.1 + f0; tarjeta(H, 'flor', [Math.sin(a) * 0.11, cy + 0.15, Math.cos(a) * 0.11], [0, 1, 0], [Math.sin(a), 0.5, Math.cos(a)], 0.13, 0.1, nor, () => roja) } return }
+  for (let i = 0; i < 74; i++) { const t = (i + 0.5) / 74; const a = i * 2.39996; const z = -0.38 + t * 1.36; const s = Math.sqrt(1 - z * z); const r = 0.185 * (1 + 0.15 * Math.sin(a * 2 + f0) + 0.1 * Math.sin(a * 5)) * (i % 4 ? e(0.72, 1.04) : 0.5); const c = [Math.sin(a) * s * r, cy + z * r * 0.82, Math.cos(a) * s * r]; const w = e(0.11, 0.185); const g = e(-0.15, 0.13); tarjeta(H, 'geranio', c, [Math.sin(a) * s * 0.4 + e(-0.5, 0.5), 1, Math.cos(a) * s * 0.4 + e(-0.5, 0.5)], uni([Math.sin(a) * s + e(-0.4, 0.4), z + 0.45, Math.cos(a) * s + e(-0.4, 0.4)]), w, w, nor, p => tinte(p, g + (p[1] - c[1]) * 1.4), azar.si(0.5)) }
+  for (let i = 0; i < 8; i++) { const a = i * 2.4 + f0; const q = 0.05 + (i / 8) * 0.13; const y = cy + 0.235 - i * 0.013 + e(-0.03, 0.02); const p = [Math.sin(a) * q, y, Math.cos(a) * q]; M.mat('liso', '#71864a').tubo([[p[0] * 0.4, cy, p[2] * 0.4], p], 0.0032, 3); flor(p, e(0.085, 0.11), 6) }
+}
