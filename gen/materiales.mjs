@@ -25,7 +25,7 @@ const L = [
   ['arena', '#cdb996', 2.4, 1, 0.03, 0],
   ['arena_mojada', '#9c8260', 2.4, 0.35, 0.5, 0],
   ['roca', '#9a8872', 6, 0.95, 0.05, 0],
-  ['monte', '#a08c62', 6, 1, 0.02, 0], // hierba seca y tierra
+  ['monte', '#a08c62', 6, 1, 0.02, 0], // hierba seca y tierra. Sólo para el terreno: el azul es la fracción de roca y en lo vertical sale peña. Para hierba en un edificio, «tierra» con azul = 0,3 x verde
   ['tela', '#d8d2c0', 1, 0.95, 0.03, 0], // lona, toldos, ropa
   ['azulejo', '#e6e6df', 1, 0.25, 0.5, 0], // azulejo de 20 cm
   ['corteza', '#7d6a56', 1, 1, 0.02, 0],

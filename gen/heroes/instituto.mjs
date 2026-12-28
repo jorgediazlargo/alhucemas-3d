@@ -248,7 +248,7 @@ function jardin (M, H, P, azar, op) {
   suelo('tierra', '#c9b792', -3.1, 2.2, 3.1, J); suelo('losa', '#d3c8b0', -4.7, 5, -3.3, J, 0.13); suelo('losa', '#d3c8b0', 3.3, 5, 4.7, J, 0.13); suelo('losa', '#d6cab0', -L, 0.5, L, 5, 0.05)
   for (const s of [-1, 1]) {
     const c = (a, y0, z0, b, y1, z1, sin) => M.caja(Math.min(s * a, s * b), y0, z0, Math.max(s * a, s * b), y1, z1, sin)
-    M.mat('sillar', '#d8ccb2'); c(3.1, 0, 5, 3.3, 0.15, J, 'b'); suelo('monte', '#8f7d58', Math.min(s * 4.95, s * L), 5.3, Math.max(s * 4.95, s * L), J - 0.3, 0.1)
+    M.mat('sillar', '#d8ccb2'); c(3.1, 0, 5, 3.3, 0.15, J, 'b'); suelo('tierra', '#8f7d26', Math.min(s * 4.95, s * L), 5.3, Math.max(s * 4.95, s * L), J - 0.3, 0.1)
     M.mat('ladrillo', '#c08a6a'); c(4.7, 0, 5, 4.95, 0.3, J - 0.3, 'b'); c(4.95, 0, 5, L - 0.3, 0.3, 5.25, 'b')
     if (!lejos) farolJardin(M, s * 4.83, 7), M.en(s * 5.7, 0.05, 1.5, 0, () => { M.mat('liso', '#a9694c').torno([[0.22, 0], [0.3, 0.42], [0.36, 0.46], [0.36, 0.52], [0.3, 0.5]], 10); M.mat('tierra', '#5a4632').torno([[0.3, 0.44], [0, 0.46]], 8); const [u0, v0, u1, v1] = HUECO.palma; H.mat('liso', [0.4, 0.5, 0.3]); for (let k = 0; k < 9; k++) { const a = k * 2.4; const c = Math.cos(a); const n = Math.sin(a); const g = 0.11; const f = 0.4 + (k % 3) * 0.12; const A = [0, 0.45, 0]; const m = [c * f * 0.6, 0.85 + (k % 3) * 0.12, n * f * 0.6]; const q = (o, e) => [s * 5.7 + o[0] - n * e, 0.05 + o[1], 1.5 + o[2] + c * e]; /* H no sigue el origen de M */ H.cuad(q(A, -g), q(A, g), q(m, g), q(m, -g), { uv: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], n: [c * 0.4, 1, n * 0.4] }) } })
     // tapia baja con verja, a los lados y al frente (dibujo supuesto)

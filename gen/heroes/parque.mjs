@@ -73,7 +73,7 @@ function parterres (M, H, r) {
     const p = contorno(d, M.lod ? 3.9 : 1.4); const N = fuera(p); const alto = r.entre(0.36, 0.46)
     M.mat('tierra', d[6] === 'hierba' ? '#6d6846' : '#6c5743'); const e = p.map((v, i) => [v[0] - N[i][0] * 0.5, 0.04, v[1] - N[i][1] * 0.5]); const cc = [d[1], 0.05, d[2]]; e.forEach((v, i) => M.tri(e[(i + 1) % e.length], v, cc)) // en abanico: el centro recibe su propia luz
     if (!M.lod) { M.mat('sillar', '#d6cdba'); aro(M, p, [[0.15, -0.06], [0.1, 0.1], [-0.06, 0.1]]) }
-    M.mat('monte', tono('#36462a', r.entre(0.88, 1.12)))
+    M.mat('corteza', tono('#36462a', r.entre(0.88, 1.12))) // el seto; «monte» es sólo del terreno: en lo vertical pinta peña
     if (M.lod) { aro(M, p, [[0, -0.1], [0, alto], [-0.62, alto], [-0.62, 0]], { uvx: 3 }); continue }
     aro(M, p, [[-0.03, 0], [0.01, alto - 0.05], [-0.04, alto], [-0.62, alto], [-0.66, alto - 0.05], [-0.62, 0.03]], { alza: p.map(() => r.entre(-0.015, 0.015)), uvx: 3.4 }) // recortado a escuadra (070)
     // hoja menuda de boj: arista de fuera, cara y arista de dentro

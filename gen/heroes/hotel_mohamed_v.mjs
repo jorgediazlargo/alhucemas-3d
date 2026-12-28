@@ -94,7 +94,7 @@ export function construye (M, { azar }) {
       M.mat('cal', BLANCO); for (let i = 1; i < N1; i++) M.caja(x0 + B1 * i - 0.1, Z, -0.95, x0 + B1 * i + 0.1, 2.8, -0.72, 'ab')
     })
     if (!L) { M.mat('cal', '#efeadf'); for (let i = 0; i < N1; i++) techo(M, x0 + B1 * i, -1.3, x0 + B1 * (i + 1), 0, 2.8) }
-    M.mat('monte', '#9c8f63'); const h = x => 0.12 + 1.7 * Math.max(0, (-32 - x) / (-32 - x0)) ** 1.3 // ladera de hierba
+    M.mat('tierra', '#9c8f2b'); const h = x => 0.12 + 1.7 * Math.max(0, (-32 - x) / (-32 - x0)) ** 1.3 // ladera de hierba
     const nt = L ? 4 : 15; for (let i = 0; i < nt; i++) { const a = x0 - 0.2 + (w + 0.2) * i / nt; const b = x0 - 0.2 + (w + 0.2) * (i + 1) / nt; M.cuad([a, 0, 3], [b, 0, 3], [b, h(b), -0.27], [a, h(a), -0.27]) }
     M.cuad([x0 - 0.33, -1, -1.3], [x0 - 0.33, -1, 3], [x0 - 0.33, 0, 3], [x0 - 0.33, h(x0), -0.27]) // canto
     // muro de contención de piedra
@@ -113,7 +113,7 @@ export function construye (M, { azar }) {
     // andén de la calle: losa, bordillo y baranda; muro de piedra por debajo
     M.mat('losa', '#cfc8ba'); suelo(M, x0 - 0.3, -FO - 3.6, x1 + 5, -FO, CALLE, L ? 1 : 12)
     M.mat('piedra').caja(x0 - 0.3, -1, -FO - 3.6, x1 + 5, CALLE - 0.004, -FO, 'fabd')
-    M.mat('monte', '#8b8a5a'); if (!L) M.caja(x0 + 0.5, CALLE, -FO - 1.1, -T - 3.4, CALLE + 0.12, -FO - 0.02, 'fb')
+    M.mat('tierra', '#8b8a29'); if (!L) M.caja(x0 + 0.5, CALLE, -FO - 1.1, -T - 3.4, CALLE + 0.12, -FO - 0.02, 'fb')
     baranda(M, [[x0, CALLE, -FO - 1.5], [-T - 2.2, CALLE, -FO - 1.5]])
   })
   // ---------- ALA CORTA ----------
