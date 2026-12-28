@@ -51,6 +51,7 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
   - [yellow_plaster](https://polyhaven.com/a/yellow_plaster)
   - [dirt_floor](https://polyhaven.com/a/dirt_floor)
   - [Ground079S](https://ambientcg.com/view?id=Ground079S)
+  - [Ground080](https://ambientcg.com/view?id=Ground080)
   - [Ground054](https://ambientcg.com/view?id=Ground054)
   - [damp_beach_sand](https://polyhaven.com/a/damp_beach_sand)
   - [marble_cliff_03](https://polyhaven.com/a/marble_cliff_03)

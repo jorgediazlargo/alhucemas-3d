@@ -69,6 +69,7 @@
 },
 "arena": {
 "dir": "arena-seca-b",
+"relieve": "arena-seca-a",
 "gris": 0.3
 },
 "arena_mojada": {

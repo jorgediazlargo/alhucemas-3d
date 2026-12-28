@@ -2,7 +2,9 @@
 import * as T from 'three'
 import { U } from './material.js'
 import { LUZ } from './luz.glsl.js'
+import { ola, calma } from './mar.js'
 import VD from '../../datos/vida.json'
+const AGUA = [0, 0, 0]
 const az = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return s / 2147483647 } })(); const de = l => l[Math.floor(az() * l.length)]; const ent = (a, b) => a + (b - a) * az()
 const ROPA = [[0.93, 0.92, 0.88], [0.82, 0.78, 0.68], [0.35, 0.42, 0.52], [0.55, 0.48, 0.4], [0.72, 0.36, 0.3], [0.45, 0.55, 0.5], [0.88, 0.76, 0.5], [0.62, 0.7, 0.78], [0.3, 0.28, 0.27]]
 const LANA = [[0.93, 0.9, 0.82], [0.78, 0.7, 0.58], [0.62, 0.54, 0.45], [0.88, 0.85, 0.78], [0.55, 0.52, 0.5]]; const BANO = [[0.86, 0.24, 0.2], [0.16, 0.28, 0.5], [0.1, 0.1, 0.12], [0.92, 0.78, 0.3], [0.2, 0.5, 0.42], [0.92, 0.9, 0.86]]
@@ -108,7 +110,8 @@ export class Vida {
       w.g += Math.max(-1.2, Math.min(1.2, e * 2.6)) * dt * Math.min(1, w.v / 2); w.x += Math.sin(w.g) * w.v * dt; w.z += Math.cos(w.g) * w.v * dt; const y1 = S.alto(w.x + fx * 1.3, w.z + fz * 1.3); const y2 = S.alto(w.x - fx * 1.3, w.z - fz * 1.3); w.y += ((y1 + y2) / 2 - w.y) * Math.min(1, dt * 9); w.qx = (w.qx || 0.001) + (Math.atan2(y2 - y1, 2.6) - (w.qx || 0)) * Math.min(1, dt * 6) || 0.001; w.qz = 0.0001; mancha(w.x, w.y, w.z, w.g, 1.0, 2.25, 0.62, -Math.tan(w.qx)) }
     this.juega(dt, p, mancha); this.enciende()
     this.ma.needsUpdate = this.mb.needsUpdate = true; this.mm.geometry.instanceCount = n; this.mm.visible = n > 0
-    const t = U.uT.value; for (const b of this.barcas) { const k = 1 / (1 + b.r * 0.25); b.y = b.y0 + Math.sin(t * 0.9 + b.w) * 0.07; b.qx = 0.001 + Math.sin(t * 0.7 + b.w * 2) * 0.05 * k; b.qz = 0.001 + Math.sin(t * 0.83 + b.w * 3) * 0.09 * k; b.g = b.g0 + Math.sin(t * 0.13 + b.w) * 0.05 }
+    const t = U.uT.value; for (const b of this.barcas) { if (Math.abs(b.x - p.x) > 700 || Math.abs(b.z - p.z) > 700) continue; if (b.cal === undefined) b.cal = calma(b.x, b.z); ola(AGUA, b.x, b.z, t, b.cal, b.r); const k = (0.25 + 0.35 * b.cal) / (1 + b.r * 0.25); b.g = b.g0 + Math.sin(t * 0.13 + b.w) * 0.05; const s = Math.sin(b.g); const c = Math.cos(b.g)
+      b.y = b.y0 + AGUA[0] - 0.05 * b.cal + Math.sin(t * 0.9 + b.w) * 0.012; b.qx = 0.0001 - (AGUA[1] * s + AGUA[2] * c) + Math.sin(t * 0.7 + b.w * 2) * 0.03 * k; b.qz = AGUA[1] * c - AGUA[2] * s + Math.sin(t * 1.15 + b.w * 3) * 0.07 * k }
   }
 
   sigue (v) { // al acabar un tramo, sigue por el que empieza ahí, o se da la vuelta

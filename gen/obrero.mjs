@@ -11,7 +11,7 @@ import { trenza, une, ordena, sella } from './compacta.mjs'
 import { T, altura, mSuelo, mCiudad, normaliza } from './fuentes.mjs'
 import { rasteriza } from './choque.mjs'
 import { CAPAS } from './materiales.mjs'
-const VER = 'v8'; const LAMPARAS = workerData.luces
+const VER = 'v9'; const LAMPARAS = workerData.luces
 const memo = new Map()
 function tesela (x, z) { // geometría cruda (terreno + casas), con memoria corta
   const k = x + ',' + z; if (memo.has(k)) { const v = memo.get(k); memo.delete(k); memo.set(k, v); return v }

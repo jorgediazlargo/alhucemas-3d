@@ -12,7 +12,7 @@ const v4 = LISTA.map(n => { const c = CAPAS[n]; return new T.Vector4(1 / c.m, c.
 export const U = { // compartidos por todos los programas
   uSol: { value: new T.Vector3(0.4, 0.8, 0.4).normalize() }, uSolCol: { value: new T.Vector3(3, 2.8, 2.5) }, uCieloA: { value: new T.Vector3() }, uCieloH: { value: new T.Vector3() }, uCieloS: { value: new T.Vector3() }, uSuelo: { value: new T.Vector3() }, uNiebla: { value: new T.Vector3() },
   uNoche: { value: 0 }, uLuz: { value: 0 }, tFoco: { value: null }, uCajaF: { value: new T.Vector4(0, 0, 1, 0) }, tVia: { value: null }, uCajaV: { value: new T.Vector4(0, 0, 0, 0) }, uExp: { value: 1 }, uT: { value: 0 }, uDensidad: { value: 0.00012 }, tS0: { value: null }, tS1: { value: null }, mS0: { value: new T.Matrix4() }, mS1: { value: new T.Matrix4() }, uTexS: { value: new T.Vector2(1 / 2048, 1 / 2048) },
-  tColor: { value: null }, tNormal: { value: null }, tRotulo: { value: null }, tRuido: { value: null }, tHoja: { value: null }, tPiso: { value: null }, tPisoN: { value: null }, tBorde: { value: null }, tModelo: { value: null }, uCapa: { value: v4 }, uFar: { value: 1 }, uFoto: { value: new T.Vector2(0, 0) } // x: blanco y negro, y: película en color de los sesenta
+  tColor: { value: null }, tNormal: { value: null }, tRotulo: { value: null }, tRuido: { value: null }, tHoja: { value: null }, tPiso: { value: null }, tPisoN: { value: null }, tBorde: { value: null }, tPlaya: { value: null }, tModelo: { value: null }, uCapa: { value: v4 }, uFar: { value: 1 }, uFoto: { value: new T.Vector2(0, 0) } // x: blanco y negro, y: película en color de los sesenta
 }
 Object.assign(U, UT) // terreno
 const VERT = /* glsl */`
@@ -64,7 +64,7 @@ float foco(vec3 w,vec3 n,float envuelve){ // la farola más cercana, por píxel:
   vec2 m=uCajaF.xy+(vec2(c)+0.5)*uCajaF.z; vec3 d=vec3(m.x+f.x-w.x,f.y-w.y,m.y+f.z-w.z); float D=dot(d,d); float k=1.0-D/196.0; if(k<=0.0) return 0.0; float g=dot(n,d)/sqrt(D+0.01); return f.a*max(mix(g,1.0,envuelve),0.0)/(1.0+D*0.16)*k*k; }
 ${P === 'terreno' ? TERRENO : ''}
 const vec3 BOMBILLA=vec3(1.0,0.70,0.40);
-`+ COMUN + (P === 'obra' ? ACERA + ARENA : P === 'asfalto' ? ASFALTO : P === 'tierra' ? TIERRA : P === 'losa' ? LOSA_GLSL : '') + /* glsl */`
+`+ COMUN + (P === 'obra' ? ACERA : P === 'playa' ? ARENA : P === 'asfalto' ? ASFALTO : P === 'tierra' ? TIERRA : P === 'losa' ? LOSA_GLSL : '') + /* glsl */`
 void main(){
   vec3 v=normalize(cameraPosition-vW); vec3 n=normalize(vN); float ao=vC.a; vec3 a=lin(vC.rgb); float rug=0.9, esp=0.05, tipo=0.0; float cav=1.0;
   #ifdef HOJA
@@ -74,7 +74,7 @@ void main(){
     vec4 k=uCapa[vK]; rug=k.y; esp=k.z; ${P === 'obra' ? 'tipo=k.w;' : ''} vec2 t=vUv*k.x; float dist=length(cameraPosition-vW);
     ${P === 'terreno' ? 'terreno(vW,vC,vK,dist,v,n,a,ao,rug,cav);' : P === 'losa' ? 'losa(a,n,ao,rug,esp,cav,dist);' : `
     if(tipo<0.5){ gA=a; gN=n; gAo=ao; gRug=rug; gEsp=esp; gCav=1.0; // suelos: cada uno, en su archivo de web/src/suelos/
-      ${P === 'asfalto' ? 'pisoAsfalto(t,dist);' : P === 'tierra' ? 'pisoTierra(t,dist);' : 'if(vK==ADOQUIN||vK==HORMIGON&&n.y>0.45) pisoAcera(t,dist); else if(vK==ARENA||vK==ARENA_MOJADA) pisoArena(t,dist); else general(t,dist);'}
+      ${P === 'asfalto' ? 'pisoAsfalto(t,dist);' : P === 'tierra' ? 'pisoTierra(t,dist);' : P === 'playa' ? 'pisoArena(t,dist);' : 'if(vK==ADOQUIN||vK==HORMIGON&&n.y>0.45) pisoAcera(t,dist); else general(t,dist);'}
       a=gA; n=gN; ao=gAo; rug=gRug; esp=gEsp; cav=gCav;
     }${P === 'obra' ? ' else if(tipo>1.5&&tipo<2.5){ vec4 c=texture(tRotulo,vUv/128.0); a=lin(c.rgb)*lin(vC.rgb); }' : ''}`}
     tinte=tipo>2.5; }
@@ -115,6 +115,7 @@ void main(){
     vec3 r=reflect(-v,n); vec3 e=r.y>0.0?cielo(r):mix(uCieloH*0.6,uSuelo*0.7,min(-r.y*3.0,1.0)); float f=tipo>2.5?mix(0.05,1.0,fr)*0.75:(esp>0.95?0.75:max(fr,0.10)); c=mix(c,e*(0.35+0.65*ao),f); 
     if(tipo<1.5&&esp<0.95&&vL>0.2&&uLuz>0.0){ float h=fract(vL*61.0+0.13); float b=fract(h*7.31); c+=mix(vec3(1.0,0.46,0.15),vec3(1.0,0.78,0.48),h)*uLuz*(0.10+0.42*b*b)*(0.75+0.5*texture(tRuido,vUv/3.0).r); } } // cada ventana, su bombilla
   else c+=mix(uCieloH,uCieloA,0.5)*fr*esp*ab*0.5;
+  ${P === 'playa' ? 'if(gLam.x>0.0){ vec3 r=reflect(-v,n); r.y=abs(r.y)+0.02; c=mix(c,cielo(normalize(r)),gLam.x*(0.02+0.98*pow(1.0-max(dot(n,v),0.0),5.0))); } // arena con agua encima: espejo del cielo' : ''}
   c+=uSolCol*brillo(n,v,uSol,max(rug,0.12))*esp*s;
   #ifdef HOJA
   sale=vec4(revela(niebla(c,vW)),clamp(al,0.0,1.0));
