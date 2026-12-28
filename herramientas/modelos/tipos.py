@@ -3,7 +3,7 @@ import numpy as np
 from gente import craneo as _cr,trozo,base,mascara,cabeza
 def craneo(n): return _cr({'Male_Adult_21':'Male_Adult_20','Female_Adult_10':'Female_Adult_02','Female_Adult_06':'Female_Adult_02'}.get(n,n)) # los que iban tapados no tienen cráneo
 QH=['m_quieto1','m_habla1','m_quieto2','m_oye']; QM=['f_quieto1','f_habla1','f_quieto2','f_oye']; SH=['m_sienta1','m_sienta2']; SM=['f_sienta1','f_sienta2']
-CERCA={11:260,10:120,9:160,8:300,1:1500,2:260,3:640,4:1500,5:420,6:500}; LEJOS={11:24,10:16,9:10,8:40,1:170,2:24,3:26,4:90,5:34,6:40}
+CERCA={13:90,12:130,11:260,10:120,9:160,8:300,1:1500,2:260,3:640,4:1500,5:420,6:500}; LEJOS={13:10,12:20,11:24,10:20,9:20,8:48,1:220,2:44,3:44,4:170,5:50,6:84}
 EU=['euro1','euro2','euro4','euro5','euro3','euro7','euro6','rif7']; RI=['rif1','rif3','rif5','rif4','rif7','rif8','rif2','rif6']; MAR=['rif7','euro2','rif5','euro6','rif8','euro3','rif2','euro1']; MU=['mujer1','mujer3','mujer5','mujer2','mujer4','mujer6','mujer7','mujer3']; VE=['velo1','velo2','velo1','mujer7','velo2','mujer1','velo1','mujer5']
 PANT=[[.30,.29,.27],[.36,.33,.28],[.22,.23,.26],[.46,.42,.34],[.26,.22,.19],[.52,.50,.45]]; FAENA=[[.28,.33,.42],[.35,.32,.27],[.22,.25,.31],[.45,.42,.36],[.30,.27,.24],[.38,.42,.47]]
 FALDA=[[.20,.22,.29],[.42,.33,.26],[.26,.27,.27],[.50,.24,.22],[.30,.36,.31],[.55,.50,.42]]; CORTO=[[.36,.34,.30],[.24,.26,.32],[.45,.39,.30],[.30,.26,.22],[.50,.48,.44],[.27,.31,.27]]
@@ -33,6 +33,11 @@ def mono(c,n,alto=.095,r=.042): # moño en la nuca, con el pelo de cada cara
     y0,f=craneo(n); x,z,cz=f(alto); from caras import mapa
     def forma(P,a,v): P[...,2]+=cz-z-r*.45; P[...,0]*=1.15; return P
     T=np.linspace(-1,1,7); return c.torno([(max(.001,r*np.sqrt(max(0,1-t*t))),max(.001,r*.8*np.sqrt(max(0,1-t*t))),y0-alto+r*.85*t) for t in T],lambda a,v:tuple(np.moveaxis(mapa(np.stack([.06+.10*np.abs((a*2)%2-1),.72+.16*v],-1).reshape(-1,2)).reshape(*a.shape,2),-1,0)),4,g=5,foto=1,forma=forma,n=12)
+def coleta(c,n,ids): # el pelo recogido del propio avatar, con el pelo de cada cara
+    from caras import mapa
+    k=len(c.p); c.de(n,{i:4 for i in ids},5)
+    for i in range(k,len(c.p)): p=c.p[i]; a=np.abs(np.arctan2(p[...,0],p[...,2]+.155))/np.pi; v=(p[...,1]-p[...,1].min())/np.ptp(p[...,1]); c.uv[i]=mapa(np.stack([.06+.10*a,.72+.16*v],-1).reshape(-1,2)).reshape(-1,3,2)
+    return c
 def de_otro(c,n,ids,parte,g,uv,mueve=None): # una pieza de otro avatar, con la foto lisa de éste
     d=base(n); t=np.isin(d['I'],ids); P=d['V'][d['T'][t]].reshape(-1,3); lo,hi=P.min(0),P.max(0); U0,V0,L=uv; A=[0]
     def planta(u): return u
@@ -112,12 +117,13 @@ def hfaena_paja(K): return paja(hfaena(K),FAE,uv=hueco(FAE,range(17)))
 def htraje(K): return P(K,TRA,{**une(CHA,1),3:1,4:1,**une([11,12,13,14,15,18,23,24,27],0)},[7,8,16,17])
 def hboina(K): return boina(htraje(K),TRA,T(TRA,[2]))
 def capucha(c,n,uv): return de_otro(c,'Male_Adult_20',[3],1,6,uv,lambda p,q:(p*[1.02,1,1.02]+q*.012+[0,.012,-.006],q))
-def hlana(K): return P(K,THO,une(THT,1),[2,3,12,13])
+def hlana(K): # el avatar 21 iba tapado hasta los hombros: no tiene cráneo ni espalda arriba. La cabeza es la del 20 y la espalda, la del 15 por dentro
+    c=K(); c.de(THO,une(THT,1),1); c.corta(1,lambda x,y,z:np.maximum(np.maximum(z-.02,1.365-y),np.abs(x)-.20)); c.de(THO,une([2,3,12,13],0),2); c.de(THO,{0:3,1:3},3); u=T(THO,[9]); k=len(c.p); c.de(KUR,{2:1,5:1,6:1},12)
+    for i in range(k,len(c.p)): p=c.p[i]; c.uv[i]=np.stack([u[0]+u[2]*np.clip(p[...,0]/.56+.5,0,1),u[1]+u[2]*np.clip((p[...,1]-1.2)/.4,0,1)],-1)
+    return c.corta(12,lambda x,y,z:np.minimum(np.minimum(y-1.345,.035-z),.235-np.abs(x))).infla(12,.003).cabeza('Male_Adult_20')
 def hturbante(K): return turbante(capucha(hlana(K),THO,T(THO,[8])),THO,T(THO,[9]))
 def hturbante2(K): return turbante(hlana(K),THO,T(THO,[9]),s=2.2,grueso=.030)
-def hcapucha(K): return capucha(P(K,THO,une(THT,1),[2,3,12,13]),THO,T(THO,[8]))
-def pelado(K): # la cabeza del 21 no tiene cráneo (iba tapado): toma la del 15
-    c=K(); c.de(THO,une(THT,1),1); c.de(THO,une([2,3,12,13],0),2); c.de(THO,{0:3,1:3},3); c.cabeza('Male_Adult_20'); return capucha(c,THO,T(THO,[8]))
+def pelado(K): return capucha(hlana(K),THO,T(THO,[8]))
 def hfez(K): return fez(P(K,KUR,{**une([2,5,6,9,10,11,12,15,16],1),7:0,8:0},[3,4,13,14]),KUR,T(KUR,[2]))
 def hguardia(K): return gorra(P(K,GUA,une([2,3,4,5,6,7,8,15,16],0),[9,10,11,12,13,14]),GUA,T(GUA,[2]))
 def _brazo(c): 
@@ -131,8 +137,8 @@ def vuelo(k): # la falda se abre hacia abajo
 def mvestido(K,partes=1): c=K(); c.de(VES,{0:1,8:1},1); c.de(VES,une([9,10,13],partes),6,mueve=vuelo(.34 if partes==1 else .16)); _brazo(c); c.de(VES,une(ZV,0),2); c.de(VES,une([1,2,6,7,11,12],3),3); return c.cabeza(VES)
 def mvestido_mono(K): return mono(mvestido(K),VES)
 def mfalda(K): return mono(mvestido(K,2),VES)
-def mluto(K): # vestido por media pierna, medias negras y toquilla
-    c=K(); c.de(VES,{0:1,8:1,14:1,15:1},1); f=vuelo(.26); c.de(VES,{9:1,10:1,13:1},6,mueve=lambda p,n:f(np.stack([p[...,0],np.where(p[...,1]<.9,.9-(.9-p[...,1])*1.28,p[...,1]),p[...,2]],-1),n)); c.de(VES,une(ZV,0),2); c.de(VES,{6:0,7:0,11:0,12:0},9); c.de(VES,{1:3,2:3},3); c.cabeza(VES); de_otro(c,'Female_Adult_06',[16],5,5,T(VES,[0]),lambda p,q:(p*[1.04,1,1.04]+q*.012+[0,-.012,0],q)); return mono(c,VES)
+def mluto(K): # vestido por media pierna, medias negras y pañuelo negro sobre la cabeza y los hombros
+    c=K(); c.de(VES,{0:1,8:1,14:1,15:1},1); f=vuelo(.26); c.de(VES,{9:1,10:1,13:1},6,mueve=lambda p,n:f(np.stack([p[...,0],np.where(p[...,1]<.9,.9-(.9-p[...,1])*1.28,p[...,1]),p[...,2]],-1),n)); c.de(VES,une(ZV,0),2); c.de(VES,{6:0,7:0,11:0,12:0},9); c.de(VES,{1:3,2:3},3); c.cabeza('Female_Adult_06'); return de_otro(c,'Female_Adult_06',[15,16,21,22,27,28],5,8,T(VES,[0]),lambda p,q:(p+q*.007,q))
 def mhaik(K): return P(K,HAI,une(HAT,1),[*range(11,27)],[0,1,6,7])
 def mrifena(K):
     c=K(); c.de(VES,{0:1,8:1,14:1,15:1},1); 
@@ -155,14 +161,14 @@ def cnina(K):
     liso=lambda q:np.stack([u[0]+u[2]*(.5+.4*np.sin(q[...,0]*20)),u[1]+u[2]*(.5+.4*np.sin(q[...,1]*20))],-1)
     c.de(NNA,{3:3,6:3},7,uv=liso,mueve=flaco); c.corta(7,lambda x,y,z:np.abs(x)-.225); c.de(n,{3:3,4:3},3,uv=liso,mueve=lambda p,q:(p-q*.010,q)); c.corta(3,lambda x,y,z:.60-y)
     for i in range(len(c.g)): c.g[i][c.g[i]==7]=3
-    c.de(NNA,{0:3,1:3},3); c.de(NNA,une([7,8,11,12],0),2); c.cabeza(n); V=base(n)['V'][np.unique(base(n)['T'][base(n)['I']==cabeza(n)[0]])]; q=V[(V[:,1]<1.215)&(np.abs(V[:,0])<.05)]; z=q[:,2].mean()
+    c.de(NNA,{0:3,1:3},3); c.de(NNA,une([7,8,11,12],0),2); c.cabeza(n); coleta(c,n,[16,17]); V=base(n)['V'][np.unique(base(n)['T'][base(n)['I']==cabeza(n)[0]])]; q=V[(V[:,1]<1.215)&(np.abs(V[:,0])<.05)]; z=q[:,2].mean()
     def cue(P,a,v): P[...,2]+=z-.004; return P
-    return c.torno([(.108,.050,1.095),(.096,.050,1.132),(.072,.052,1.162),(.047,.050,1.190),(.036,.040,1.215)],lambda a,v:(u[0]+u[2]*np.abs((a*2)%2-1),u[1]+u[2]*v),3,hueso=3,g=10,n=14,forma=cue)
+    return c.torno([(.112,.062,1.050),(.110,.056,1.095),(.096,.050,1.132),(.072,.052,1.162),(.047,.050,1.190),(.036,.040,1.215)],lambda a,v:(u[0]+u[2]*np.abs((a*2)%2-1),u[1]+u[2]*v),3,hueso=3,g=10,n=14,forma=cue)
 def _bano(K,n,cuerpo,cab,mas=()): c=K(); c.de(n,une(cuerpo,3),1); c.de(n,une(cab,3),3); return c.cabeza(n,mas=mas)
 def bhombre(K):
     n=HOM; c=_bano(K,n,[2,3,4],[0,1,5,6,7,8]); u=trozo(n,[0]); h,_=cabeza(n); c.corta(4,lambda x,y,z:y-1.515); c.de(n,{h:3},9,uv=lambda q:np.stack([u[0]+u[2]*(.5+.4*np.sin(q[...,0]*7)),u[1]+u[2]*(.5+.4*np.sin(q[...,1]*7))],-1)); c.corta(9,lambda x,y,z:1.515-y); c.de(n,{2:1,3:1,4:1},6); c.corta(6,lambda x,y,z:1.045-y); c.corta(6,lambda x,y,z:y-.60-.0*x); return c.infla(6,lambda y:.008+.022*np.clip((.86-y)/.2,0,1))
 def bmujer(K):
-    c=_bano(K,SPO,[0,4,5,6],[1,2,7,8,10,11],(27,28)); c.de(SPO,{0:1,4:1,5:1,6:1},6); c.corta(6,_traje); c.de(SPO,{3:1,9:1,12:1,13:1,14:1},11); c.corta(1,lambda x,y,z:.014-_traje(x,y,z)); return c.infla(6,lambda y:.005+.010*np.clip((.95-y)/.12,0,1))
+    c=_bano(K,SPO,[0,4,5,6],[1,2,7,8,10,11],(27,28)); u=trozo(SPO,[1]); h,_=cabeza(SPO); nuca=lambda x,y,z:y-1.462+.45*z; c.corta(4,nuca); c.de(SPO,{h:3,27:3,28:3},9,uv=lambda q:np.stack([u[0]+u[2]*(.5+.4*np.sin(q[...,0]*7)),u[1]+u[2]*(.5+.4*np.sin(q[...,1]*7))],-1)); c.corta(9,lambda x,y,z:-nuca(x,y,z)); c.de(SPO,{0:1,4:1,5:1,6:1},6); c.corta(6,_traje); c.de(SPO,{3:1,9:1,12:1,13:1,14:1},11); c.corta(1,lambda x,y,z:.014-_traje(x,y,z)); c.de(SPO,{0:1,6:1},13); c.corta(13,lambda x,y,z:np.minimum(np.minimum(y-1.16,1.275-y),.16-np.abs(x))); c.infla(13,.001); return c.infla(6,lambda y:.005+.010*np.clip((.95-y)/.12,0,1))
 ROPA=dict(ropa_camisa=camisa,ropa_faena=faena,ropa_traje=traje,ropa_lana=lana,ropa_rayas=rayas,ropa_kurta=kurta,ropa_guardia=guardia,ropa_flores=flores,ropa_falda=falda,ropa_luto=luto,ropa_haik=haik,ropa_rifena=rifena,ropa_nino=nino,ropa_nina=nina,ropa_banador_h=banador_h,ropa_banador_m=banador_m)
 PAJ=[[1,1,1],[.92,.90,.84],[1,.97,.90],[.85,.83,.80]]; BLA=[[.93,.91,.86],[.88,.85,.77],[.95,.94,.92],[.80,.72,.55]]; NEG=[[.13,.13,.14],[.17,.16,.16],[.12,.13,.18],[.20,.18,.16]]; ROJ=[[.55,.10,.10],[.48,.08,.10],[.60,.13,.11],[.42,.09,.11]]; AZU=[[.15,.18,.27],[.17,.19,.24],[.13,.16,.24],[.20,.22,.28]]; CAQ=[[.70,.62,.48]]*4; EE='h'
 TIPOS={

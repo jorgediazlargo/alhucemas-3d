@@ -6,7 +6,7 @@ import { pon, huella, lee } from '../modelos.mjs'
 import { lee as leeHuesos, posturas, gira } from '../../web/src/huesos.js'
 export const SUELO = 31; export const [CADERA, ESPALDA, CABEZA, MANO_I, MANO_D] = [0, 3, 5, 9, 13]
 let H; const hoja = () => { if (!H) { const b = fs.readFileSync('datos/gente/huesos.bin'); H = leeHuesos(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)) } return H }
-const PIEZAS = 8 // súbase al cambiar los dibujos de abajo: la caché mira este número
+const PIEZAS = 9 // súbase al cambiar los dibujos de abajo: la caché mira este número
 export function con (id, base, cosas, extra = {}) {
   const b = persona(id, extra); const hb = [[], []]; const { rig } = b
   const cuadro = (h, clip, fila = 0) => { const P = posturas(hoja(), rig.esq, clip || rig.quieto[0]); const i = (fila * 22 + h) * 8; return [[...P.slice(i, i + 4)], [...P.slice(i + 4, i + 7)]] }

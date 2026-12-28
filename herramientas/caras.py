@@ -21,8 +21,15 @@ def relleno(im): # el fondo negro toma el color de la orilla: así un cuello ala
 def warp(im,S):
     N=im.width; y=np.interp((np.arange(S*2)+.5)/S/2,V[1],V[0])*N-.5; x=np.interp((np.arange(S*2)+.5)/S/2,U[1],U[0])*N-.5; from scipy.ndimage import map_coordinates as mc
     a=np.asarray(im.resize((1024,1024),Image.LANCZOS) if S<=512 else im).astype(np.float32); k=a.shape[0]/N; Y,X=np.meshgrid(y*k,x*k,indexing='ij'); a=np.stack([mc(a[...,c],[Y,X],order=1,mode='nearest') for c in range(3)],-1); return a.reshape(S,2,S,2,3).mean((1,3))
+def limpia(a,n): # fuera adornos que no son de 1965: la flor del pelo y los hilos de los collares, que quedaban pintados en la espalda
+    from scipy.ndimage import distance_transform_edt as edt,grey_closing as gc,binary_dilation as bd
+    S=len(a); y=np.arange(S)[:,None]/S; L=a@[.3,.59,.11]
+    if n=='Female_Adult_11': m=bd((y<.09)&(a[...,0]>.10)&(a[...,0]>a[...,2]*2.6),iterations=3)&(y<.09)
+    elif n.startswith('Female') or n.startswith('Medical_F') or n.startswith('Sports_F'): m=bd((y>.60)&(y<.80)&(gc(L,(9,9))-L>.05),iterations=2)
+    else: return a
+    i=edt(m,return_distances=False,return_indices=True); return a[i[0],i[1]]
 def cara(R,n,tono=None,pelo=None,S=512):
-    a=lin(warp(relleno(lee(R,n,'head_color').resize((1024,1024),Image.LANCZOS)),S)/255); p=a[int(S*.40):int(S*.52),int(S*.30):int(S*.36)]; p=np.concatenate([p,a[int(S*.40):int(S*.52),int(S*.64):int(S*.70)]]).reshape(-1,3); piel=np.median(p,0)
+    a=lin(warp(relleno(lee(R,n,'head_color').resize((1024,1024),Image.LANCZOS)),S)/255); a=limpia(a,n); p=a[int(S*.40):int(S*.52),int(S*.30):int(S*.36)]; p=np.concatenate([p,a[int(S*.40):int(S*.52),int(S*.64):int(S*.70)]]).reshape(-1,3); piel=np.median(p,0)
     L=a@[.3,.59,.11]; Lp=piel@[.3,.59,.11]; r=a[...,0]/(a[...,2]+.004); y,x=np.mgrid[:S,:S]/S; m=1/(1+np.exp((L/Lp-.42)*14)); dentro=np.exp(-(((x-.5)/.25)**4+((y-.42)/.22)**4)); m=m*(1-.75*dentro)*(y<.84)
     if tono is not None: a=a*(np.array(tono)/piel*(1-m[...,None])+.55*m[...,None]); piel=np.array(tono)
     if pelo=='canas': m=m*(1-dentro)**.5; g=(.25+.75*np.clip(L/np.percentile(L[(m>.6)],90),0,.95))[...,None]*np.array([.30,.29,.275]); a=a*(1-m[...,None])+g*m[...,None]

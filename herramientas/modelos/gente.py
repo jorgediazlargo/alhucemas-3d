@@ -50,7 +50,23 @@ class Cuerpo:
             if s.g[i][0]==g: s.p[i]=s.p[i]+s.n[i]*(m(s.p[i][...,1:2]) if callable(m) else m)
         return s
     def cabeza(s,n,g=4,mas=()): # la cabeza y los dos ojos del avatar n
-        c,o=cabeza(n); s.de(n,{i:4 for i in [c,*o,*mas]},g); return s
+        c,o=cabeza(n); s.de(n,{c:4},g); s.tapa(); s.de(n,{i:4 for i in [*o,*mas]},g); return s
+    def tapa(s): # cierra el agujero de la nuca, donde el avatar llevaba cosido el moño o la coleta: el pelo del borde se junta en el centro
+        P,N,U,W=s.p[-1],s.n[-1],s.uv[-1],s.w[-1]; k=s.k[-1][0]; g=s.g[-1][0]; q=np.round(P.reshape(-1,3)*20000).astype(int); _,ip=np.unique(q,axis=0,return_inverse=True); ip=ip.reshape(-1,3); e={}
+        for t in range(len(ip)):
+            for i in range(3): e[(ip[t,i],ip[t,(i+1)%3])]=(t,i)
+        nx={b:(a,e[(a,b)]) for a,b in e if (b,a) not in e and a!=b}; y1=P[...,1].max() # al revés que la malla, para que mire hacia fuera
+        while nx:
+            i=next(iter(nx)); L=[]
+            while i in nx: i,x=nx.pop(i); L.append(x)
+            if not 5<len(L)<16: continue
+            t,c=np.array(L).T; d=(c+1)%3; A,B=[[X[t,j] for X in (P,N,U,W)] for j in (d,c)]; m=[a.mean(0) for a in A]
+            if m[0][2]>-.09 or m[0][1]<y1-.20: continue
+            m[1]=np.array([0,.25,-.97]); m[0]=m[0]+m[1]*.004; A[1]=A[1]*.5+m[1]*.5; B[1]=B[1]*.5+m[1]*.5; pelo=lambda p: mapa(np.stack([.11+(p[...,0]-m[0][0])*.9,.80+(p[...,1]-m[0][1])*.9],-1).reshape(-1,2)); A[2],B[2],m[2]=pelo(A[0]),pelo(B[0]),pelo(m[0])[0] # con el pelo de cada cara, como el moño
+            X=[np.stack([a,b,np.broadcast_to(z,a.shape)],1) for a,b,z in zip(A,B,m)]; f=np.cross(X[0][:,1]-X[0][:,0],X[0][:,2]-X[0][:,0]).sum(0)@m[1]
+            if f<0: X=[x[:,::-1] for x in X]
+            s.pon(*X,k//2,k%2,g)
+        return s
     def torno(s,perfil,uv,parte,hueso=5,g=5,n=20,foto=0,forma=None): # perfil: [(x,z,y)] medios ejes y altura, ya en metros; uv(a,v) de 0 a 1
         A=np.linspace(0,2*np.pi,n+1); m=len(perfil); P=np.array([[(x*np.sin(a),y,z*np.cos(a)) for a in A] for x,z,y in perfil]); a,v=np.meshgrid(np.linspace(0,1,n+1),np.linspace(0,1,m)); 
         if forma: P=forma(P,a,v)
