@@ -25,6 +25,7 @@ const memoP = new Map()
 export function peso (x, z) { // 0: no se toca · 1: peña viva
   const k = Math.round(x * 100) * 1e7 + Math.round(z * 100); let w = memoP.get(k); if (w !== undefined) return w
   w = Math.max(pr(0.62, 1.05, cuesta(x, z, 3)[2]), pr(0.7, 1.2, cuesta(x, z, 6)[2])); if (w > 0) w *= pr(0.25, 2.2, altura(x, z)); if (w > 0) { if (!enMonte(x, z)) w = 0; else { let d = 4.2; for (const r of [0.5, 1.2, 2, 3, 4]) if (d > 4 && GI.some(([a, b]) => !enMonte(x + a * r, z + b * r))) d = r; w *= d < 0.6 ? 0 : pr(0.6, 4.2, d) } }
+  if (w > 0 && x > 590 && x < 870 && z < 90) { let m = 0; for (const [a, b] of GI) m += altura(x + a * 6, z + b * 6); w *= 1 - 0.5 * pr(0.8, 2.6, altura(x, z) - m / 12) } // la cumbre del morro es roma: sin esto quedaba una sierra de picos sueltos
   if (w > 0) w *= libre(x, z); if (memoP.size > 4e5) memoP.clear(); memoP.set(k, w); return w
 }
 // Cuánto se parte: cerca de donde se pasea, caras de poco más de medio metro; en lo que sólo se ve de lejos, grandes
@@ -52,7 +53,7 @@ export function mueve (p, w, lej = 0) { // p: punto de la malla de siempre · w:
 }
 // Parte un triángulo por las aristas que pasen de largas. T: [[p,w] x3]; pone(a,b,c) recibe los de salida
 export function parte (T, lej, pone, medio, hondo = 0) {
-  const [a, b, c] = T; const larga = (p, q) => { const orilla = p.a * q.a < 0; if (p.w + q.w < 0.02 && !orilla) return false; const L = largo((p.p[0] + q.p[0]) / 2, (p.p[2] + q.p[2]) / 2, lej) * 1.45; return Math.hypot(p.p[0] - q.p[0], p.p[1] - q.p[1], p.p[2] - q.p[2]) > L }
+  const [a, b, c] = T; const larga = (p, q) => { const orilla = p.a * q.a < 0; const X = (p.p[0] + q.p[0]) / 2; const Z = (p.p[2] + q.p[2]) / 2; const pe = p.w + q.w >= 0.02 || orilla; const ti = !lej && (p.t || 0) + (q.t || 0) >= 0.02; if (!pe && !ti) return false; const L = Math.min(pe ? largo(X, Z, lej) : 99, ti ? largoT(X, Z) : 99) * 1.45; return Math.hypot(p.p[0] - q.p[0], p.p[1] - q.p[1], p.p[2] - q.p[2]) > L }
   const ab = hondo < 14 && larga(a, b); const bc = hondo < 14 && larga(b, c); const ca = hondo < 14 && larga(c, a); const n = ab + bc + ca; if (!n) return pone(a, b, c); const k = hondo + 1; const f = (...t) => parte(t, lej, pone, medio, k)
   const A = ab && medio(a, b); const B = bc && medio(b, c); const D = ca && medio(c, a)
   if (n === 3) { f(a, A, D); f(A, b, B); f(D, B, c); f(A, B, D); return }
@@ -60,3 +61,29 @@ export function parte (T, lej, pone, medio, hondo = 0) {
   const dos = (p, q, r, M, N) => { const d1 = Math.hypot(p.p[0] - N.p[0], p.p[1] - N.p[1], p.p[2] - N.p[2]); const d2 = Math.hypot(M.p[0] - r.p[0], M.p[1] - r.p[1], M.p[2] - r.p[2]); f(M, q, N); if (d1 < d2) { f(p, M, N); f(p, N, r) } else { f(p, M, r); f(M, N, r) } } // parte p-q (M) y q-r (N)
   if (ab && bc) dos(a, b, c, A, B); else if (bc && ca) dos(b, c, a, B, D); else dos(c, a, b, D, A)
 }
+
+// --- la tierra: regueros, lomos y asomos de roca. El agua se hace correr de verdad sobre las cotas (con un poco de desorden) y donde se junta, muerde.
+const RE = { x0: -760, z0: -900, p: 1.5, w: 1394, h: 1354 }
+const regueros = () => { if (RE.f) return RE.f; const { x0, z0, p, w, h } = RE; const n = w * h; const Y = new Float32Array(n); let lo = 1e9; let hi = -1e9
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = x0 + i * p; const z = z0 + j * p; const y = altura(x, z) + (r3(x / 7, 3.3, z / 7) - 0.5) * 1.3 + (r3(x / 2.6, 8.1, z / 2.6) - 0.5) * 0.45; Y[j * w + i] = y; if (y < lo) lo = y; if (y > hi) hi = y }
+  const K = 65535; const k = K / (hi - lo); const c = new Uint32Array(K + 2); for (let i = 0; i < n; i++) c[K - ((Y[i] - lo) * k | 0) + 1]++; for (let i = 0; i <= K; i++) c[i + 1] += c[i]; const O = new Uint32Array(n); for (let i = 0; i < n; i++) O[c[K - ((Y[i] - lo) * k | 0)]++] = i // de lo más alto a lo más bajo
+  const A = new Float32Array(n).fill(1); const D = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]]
+  for (const q of O) { const i = q % w; const j = (q - i) / w; if (!i || !j || i === w - 1 || j === h - 1) continue; let m = 0; let v = -1; for (const [a, b, l] of D) { const t = q + a + b * w; const d = (Y[q] - Y[t]) / l; if (d > m) { m = d; v = t } } if (v >= 0) A[v] += A[q] }
+  let F = new Float32Array(n); for (let i = 0; i < n; i++) F[i] = pr(4.2, 10.5, Math.log2(A[i])); for (let v = 0; v < 2; v++) { const G = new Float32Array(n); for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const q = j * w + i; G[q] = Math.max(F[q] * 0.8, F[q] * 0.36 + (F[q - 1] + F[q + 1] + F[q - w] + F[q + w]) * 0.12 + (F[q - w - 1] + F[q - w + 1] + F[q + w - 1] + F[q + w + 1]) * 0.04) } F = G }
+  return (RE.f = F) }
+export function reguero (x, z) { const F = regueros(); const u = (x - RE.x0) / RE.p; const v = (z - RE.z0) / RE.p; const i = Math.floor(u); const j = Math.floor(v); if (i < 0 || j < 0 || i >= RE.w - 1 || j >= RE.h - 1) return 0; const a = u - i; const b = v - j; const q = j * RE.w + i; return (F[q] * (1 - a) + F[q + 1] * a) * (1 - b) + (F[q + RE.w] * (1 - a) + F[q + RE.w + 1] * a) * b } // 0: lomo · 1: donde se junta el agua
+const memoR = new Map()
+export function roma (x, z) { // cuánto se rebaja en la malla un pico suelto de la cumbre del morro (la cota no se toca)
+  if (x < 590 || x > 870 || z > 90 || z < -260) return 0; const k = Math.round(x * 100) * 1e7 + Math.round(z * 100); let r = memoR.get(k); if (r !== undefined) return r; let m = 0; for (const [a, b] of GI) m += altura(x + a * 5, z + b * 5) + altura(x + a * 9, z + b * 9); r = altura(x, z) - m / 24; r = r > 1 ? 0.75 * (r - 1) * libre(x, z) * (enMonte(x, z) ? 1 : 0) : 0; if (memoR.size > 4e5) memoR.clear(); memoR.set(k, r); return r }
+export const asomo = (x, z) => pr(0.50, 0.64, r3(x / 4.6, 21, z / 4.6) * 0.55 + r3(x / 1.9, 33, z / 1.9) * 0.45) // dónde asoma la roca en lo tendido
+const ANDA = [...PASEOS, [[590, 480], [640, 470], [700, 462]], [[560, 450], [520, 420]]] // por donde se anda o se pasea la cámara cerca del monte
+export const dAnda = (x, z) => { let d = 1e9; for (const L of ANDA) for (let i = 0; i < L.length - 1; i++) d = Math.min(d, dSeg(x, z, L[i], L[i + 1])); return d }
+export const largoT = (x, z) => { const d = dAnda(x, z); return d < 12 ? 0.85 : Math.min(5, 0.85 + (d - 12) * 0.028) }
+const memoT = new Map()
+export function pesoT (x, z) { // cuánto se mueve la tierra: nada en lo llano del todo, junto a otra clase, junto a una casa ni donde ya es peña
+  const k = Math.round(x * 100) * 1e7 + Math.round(z * 100); let t = memoT.get(k); if (t !== undefined) return t
+  const s = cuesta(x, z, 3)[2]; t = pr(0.05, 0.2, s) * (1 - pr(0.02, 0.3, peso(x, z))) * (1 - pr(170, 215, dAnda(x, z))) * pr(1.2, 3, altura(x, z))
+  if (t > 0) { if (!enMonte(x, z)) t = 0; else { let d = 4; for (const r of [0.5, 1.2, 2, 3]) if (d > 3.9 && GI.some(([a, b]) => !enMonte(x + a * r, z + b * r))) d = r; t *= d < 0.6 ? 0 : pr(0.4, 4, d) } } if (t > 0) t *= libre(x, z); if (memoT.size > 4e5) memoT.clear(); memoT.set(k, t); return t }
+export function relieve (x, z, t = pesoT(x, z)) { // metros que sube o baja
+  if (t < 0.01) return 0; const s = cuesta(x, z, 4)[2]; const g = reguero(x, z); const a = asomo(x, z) * pr(0.3, 0.7, s)
+  return t * (-(0.25 + 0.75 * pr(0.1, 0.5, s)) * g * 1.0 + (r3(x / 6, 11, z / 6) - 0.5) * 0.55 + (r3(x / 2.3, 14, z / 2.3) - 0.5) * 0.26 + a * (0.05 + 0.75 * Math.max(-0.1, bloques(x / 2.4, 0.5, z / 2.4, 5, 1.2, 1.4) + 0.15))) }

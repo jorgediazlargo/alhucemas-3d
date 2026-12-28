@@ -24,13 +24,17 @@ vec3 az(vec2 c){ vec3 q=fract(vec3(c.xyx)*vec3(0.1031,0.1030,0.0973)); q+=dot(q,
 vec2 mata(vec2 p,vec2 s,vec2 u,float k,float L,float den,float roto){ // una mata por casilla, vista como la bola que es (u: hacia donde se mira, k: cuánto se alarga): x, la mata; y, su sombra en el suelo
   vec2 c=floor(p/L); vec3 h=az(c); if(h.z>den) return vec2(0.0); vec2 q=p/L-c-0.32-0.36*h.xy; float R=0.13+0.22*fract(h.z*37.7+h.x*3.1); float e=clamp((fwidth(p.x)+fwidth(p.y))/L,0.03,8.0)*0.30; vec2 l=vec2(-u.y,u.x); float d=length(vec2((dot(q,u)-R*0.7*(k-1.0))/k,dot(q,l)))+roto; float d2=length(q-s*R*0.9)+roto; float m=min(1.0,R*2.0/e);
   return vec2(1.0-smoothstep(R-e,R+e,d),1.0-smoothstep(R-e,R+e,d2))*m; }
+vec4 guijo(vec2 p,vec2 s,float L,float den){ // un canto por casilla, anguloso: x, el canto; y, su sombra; zw, hacia dónde cae su cara
+  vec2 c=floor(p/L); vec3 h=az(c+L*91.7); if(h.z>den) return vec4(0.0); vec2 q=p/L-c-0.28-0.44*h.xy; float R=0.07+0.17*h.x*fract(h.z*51.3); float a=h.y*6.283; vec2 k=vec2(cos(a),sin(a)); mat2 G=mat2(k.x,-k.y,k.y,k.x); vec2 o=G*q; o.y*=1.0+0.8*h.x; vec2 b=abs(o); float d=max(max(b.x,b.y),dot(b,vec2(0.78,0.62))); vec2 o2=G*(q-s*R*0.55); o2.y*=1.0+0.8*h.x; float d2=length(o2); float e=clamp((fwidth(p.x)+fwidth(p.y))/L,0.004,2.0)*0.6; float m=min(1.0,R*1.6/e);
+  return vec4(1.0-smoothstep(R-e,R+e,d),1.0-smoothstep(R*0.75-e,R*1.25+e,d2),(b.x>b.y?vec2(sign(o.x),0.0):vec2(0.0,sign(o.y)))*G*smoothstep(R*0.25,R*0.8,d))*m; }
 void terreno(vec3 p,vec4 vc,int k,float dist,vec3 v,inout vec3 n,inout vec3 a,inout float ao,inout float rug,inout float cav){
   float td=0.2+dist*0.3; vec3 dx=clamp(dFdx(p),-td,td),dy=clamp(dFdy(p),-td,td); bool mon=k==MONTE; float r=mon?vc.b:1.0; vec3 ns=n;
   vec3 ng=cross(dx,dy); float lg=dot(ng,ng); ng=lg>1e-14?ng/sqrt(lg):n; if(dot(ng,v)<0.0) ng=-ng; // la cara de verdad: aristas vivas sin mandar un vértice de más
   n=normalize(mix(n,ng,smoothstep(0.15,0.6,r)*mix(0.92,0.45,smoothstep(60.0,260.0,dist))));
   float e=p.y+p.x*0.16-p.z*0.10; float t=p.x*0.8+p.z*0.6; vec3 q=vec3(p.x,e,p.z); vec3 qx=vec3(dx.x,dx.y+dx.x*0.16-dx.z*0.10,dx.z),qy=vec3(dy.x,dy.y+dy.x*0.16-dy.z*0.10,dy.z); // los estratos buzan igual que en gen/pena.mjs
   vec3 z=texture(tRuido,p.xz/71.0+p.y*0.004).rgb; vec4 m1=vec4(0.0); float nr=texture(tRuido,vec2(t/19.0,(e+p.z*0.75-p.x*0.55)/15.0)+0.11).r; // en lo llano manda la planta; en la pared, la altura
-  float llano=smoothstep(0.62,0.88,n.y+(nr-0.47)*0.25); float x=mon?r*1.12-llano*0.62*(1.0-0.25*r)+(1.0-smoothstep(0.42,0.68,n.y))*(0.35+0.45*(1.0-r))+(nr-0.47)*0.7:1.0+0.0*r;
+  float llano=smoothstep(0.62,0.88,n.y+(nr-0.47)*0.25); float nz=mix(nr,z.r,smoothstep(260.0,700.0,dist)); float af=smoothstep(0.52,0.66,nr+(z.r-0.47)*0.35); // de muy lejos mandan las masas grandes; en lo tendido la roca sólo asoma a trozos
+  float x=mon?mix(r*1.12,r*(0.10+0.62*af),llano)+(1.0-smoothstep(0.42,0.68,n.y))*(0.35+0.45*(1.0-r))+(nz-0.47)*0.7*(1.0-0.75*llano)+(af-0.6)*0.7*smoothstep(0.60,0.74,n.y)*(1.0-smoothstep(0.90,1.0,r)):1.0;
   vec3 cr=vec3(0.0),cs=vec3(0.0); vec3 gr=vec3(0.0),gs=vec3(0.0); float cr1=1.0; float X=1.0;
   if(x>0.12){ // --- peña
     vec2 o=(z.rg-0.5)*0.35; vec4 m2=pena(q.zyx*vec3(-1,1,1),qx.zyx*vec3(-1,1,1),qy.zyx*vec3(-1,1,1),n.zyx,1.0/21.0,o); m2.xyz=m2.zyx*vec3(1,1,-1); float to=m2.w; gr=m2.xyz*0.9;
@@ -41,19 +45,22 @@ void terreno(vec3 p,vec4 vc,int k,float dist,vec3 v,inout vec3 n,inout vec3 a,in
     cr=mix(vec3(0.300,0.238,0.166),vec3(0.445,0.383,0.292),smoothstep(0.38,0.62,z.r)); cr=mix(cr,vec3(0.262,0.240,0.208),smoothstep(0.50,0.66,ba)*0.65); cr=mix(cr,vec3(0.330,0.205,0.112),smoothstep(0.56,0.74,nr)*0.5);
     float lj=smoothstep(110.0,420.0,dist); cr*=mix(mix(0.50,0.86,lj),1.0,smoothstep(0.26,0.50,st))*mix(mix(0.70,0.9,lj),1.06,smoothstep(0.30,0.46,ba)); // chorreones del agua y lechos oscuros
     float fi=abs(st+(nr-0.47)*0.10-0.50); float fw=clamp(fwidth(fi),0.004,1.0); cr*=1.0-0.62*(1.0-smoothstep(0.004,0.004+fw*1.6,fi))*min(1.0,0.010/fw)*(1.0-llano)*smoothstep(0.42,0.58,z.b); // fisuras de arriba abajo (foto 187)
+    cr=mix(cr,vec3(dot(cr,vec3(0.33)))*vec3(0.62,0.575,0.50),llano*0.85*(1.0-smoothstep(150.0,400.0,dist))); // lo tendido, gris de intemperie
     float lv=dot(vc.rg,vec2(0.5)); cr*=mon?mix(1.0,lv/0.47,0.45):lv/0.52; cr1=to; cr*=0.10+0.90*to;
     float mo=smoothstep(0.1,1.7,p.y+(nr-0.5)*1.3); cr*=mix(vec3(0.17,0.165,0.15),vec3(1.0),mo); rug=mix(0.45,0.95,mo); }
-  if(mon){ float h=x+(X-1.0)*0.38+(z.g-0.47)*0.3; float an=0.10+min(fwidth(h)*0.7,0.3); X=smoothstep(0.5-an,0.5+an,h); } else X=1.0;
-  if(X<0.995){ // --- monte: tierra pedregosa, hierba seca y mata baja
+  if(mon){ float h=x+(X-1.0)*mix(0.38,0.95,llano*(1.0-smoothstep(0.90,1.0,r)))+(z.g-0.47)*0.3; float an=0.10+min(fwidth(h)*0.7,0.3); X=smoothstep(0.5-an,0.5+an,h); } else X=1.0;
+  if(X<0.995){ // --- monte: tierra pedregosa parda, hierba seca grisácea y mata baja (fotos 50, 51, 115 y 146: la ladera es mucho más oscura que la arena)
     vec2 w=mat2(0.8,0.6,-0.6,0.8)*p.xz; float lej=smoothstep(25.0,140.0,dist); vec4 c1=texture(tColor,vec3(p.xz/3.1,float(TIERRA))); vec3 c2=texture(tColor,vec3(w/2.3,float(MONTE))).rgb*2.857; vec3 tt=mix(vec3(dot(c1.rgb,vec3(0.3,0.6,0.1))),c1.rgb,0.35)*2.857; tt*=tt;
-    float g1=texture(tRuido,w/9.0).r; float g2=texture(tRuido,w.yx/37.0+0.2).r; float hi=smoothstep(0.40,0.60,g1*0.55+g2*0.45+(c2.g-1.0)*0.10+(z.b-0.47)*0.25); hi=mix(hi,0.45,lej*0.6);
-    if(dist<90.0){ vec3 c3=texture(tColor,vec3(w/2.7+0.4,float(GRAVA))).ggg*2.857; float pi=smoothstep(0.50,0.66,texture(tRuido,p.zx/5.3+0.6).r+(c3.g-1.0)*0.12)*(1.0-smoothstep(45.0,90.0,dist)); tt=mix(tt,c3*1.12,pi); 
-      vec3 nm=mix(texture(tNormal,vec3(p.xz/3.1,float(TIERRA))).xyz,vec3(0.5,0.5,1.0),0.0)*2.0-1.0; gs=vec3(-nm.x,0.0,-nm.y)*(1.0-smoothstep(40.0,90.0,dist))*0.9; }
-    vec3 ti=vec3(vc.rg,vc.g*(0.66+0.35*(vc.r/max(vc.g,0.05)-1.0))); ti=pow(max(ti,vec3(0.0)),vec3(2.2)); float lt=dot(ti,vec3(0.4,0.5,0.1)); vec3 so=mix(vec3(0.222,0.174,0.122),ti/max(lt,0.02)*0.165,0.35)*clamp(0.40+lt*3.6,0.45,1.25);
-    cs=mix(so*tt,vec3(0.285,0.228,0.130)*clamp(0.50+lt*2.8,0.55,1.2)*c2,hi*0.80); cs*=mix(0.74+0.52*z.r,0.86+0.28*z.r,lej);
-    float ma=texture(tRuido,w/61.0+0.31).r*0.5+g2*0.3+g1*0.2; float den=smoothstep(0.28,0.55,ma+(0.45-vc.r)*0.7); vec2 so2=-uSol.xz/max(uSol.y,0.35); float ro=(c2.g-1.0)*0.05+(g1-0.47)*0.12; float fl=1.0-smoothstep(900.0,2400.0,dist); // la vegetación de verdad va sembrada; esto es la que no cabe en la cuenta
-    vec2 m=vec2(den*0.22); if(fl>0.0&&dist>35.0){ vec2 u=-normalize(v.xz+1e-5); float kv=clamp(0.9/max(dot(v,ns),0.05),1.0,2.4); const mat2 G=mat2(0.8,0.6,-0.6,0.8); vec2 A=mata(p.xz,so2,u,kv,3.6,den*0.80,ro),B=mata(w+7.0,G*so2,G*u,kv,7.1,den*0.62,ro); if(dist>180.0){ vec2 C=mata(w.yx+3.0,(G*so2).yx,(G*u).yx,kv,15.0,den*0.58,ro*1.5+(g2-0.47)*0.2); A=mix(A,C,smoothstep(180.0,420.0,dist)); } m=mix(m,max(A,B)+m*0.4,fl)*smoothstep(35.0,95.0,dist); } else if(dist<=35.0) m=vec2(0.0);
-    cs*=1.0-0.45*m.y*(1.0-m.x); cs=mix(cs,mix(vec3(0.078,0.076,0.040),vec3(0.128,0.112,0.060),z.b)*(0.40+0.60*c2.g),m.x*0.86*(1.0-0.5*X)); cs*=mix(1.0,0.80,den*0.6); }
-  a=mix(cs,cr,X); vec3 g=mix(gs,gr*(1.0-0.75*smoothstep(120.0,420.0,dist)),X); n=normalize(n-(g-dot(g,n)*n)); cav=mix(1.0,clamp(cr1*1.05,0.15,1.2),0.72*X); rug=mix(1.0,rug,X);
+    float g1=texture(tRuido,w/9.0).r; float g2=texture(tRuido,w.yx/37.0+0.2).r; float hi=smoothstep(0.42,0.58,g1*0.55+g2*0.45+(c2.g-1.0)*0.16+(z.b-0.47)*0.25); hi=mix(hi,0.45,lej*0.6); vec2 so2=-uSol.xz/max(uSol.y,0.35); float pg=0.0; vec4 k1=vec4(0.0);
+    if(dist<90.0){ vec3 c3=texture(tColor,vec3(w/2.7+0.4,float(GRAVA))).ggg*2.857; pg=smoothstep(0.44,0.62,texture(tRuido,p.zx/5.3+0.6).r+(c3.g-1.0)*0.14+r*0.10); float pi=pg*(1.0-smoothstep(45.0,90.0,dist)); tt=mix(tt,c3*c3*1.08,pi); hi*=1.0-0.6*pi;
+      vec3 nm=texture(tNormal,vec3(p.xz/3.1,float(TIERRA))).xyz*2.0-1.0; gs=vec3(-nm.x,0.0,-nm.y)*(1.0-smoothstep(40.0,90.0,dist))*0.9;
+      if(dist<55.0){ float dn=0.25+0.70*pg; k1=guijo(w,mat2(0.8,0.6,-0.6,0.8)*so2,0.93,dn*0.35)*(1.0-smoothstep(38.0,55.0,dist)); if(dist<26.0){ vec4 k2=guijo(p.xz,so2,0.29,dn)*(1.0-smoothstep(17.0,26.0,dist)); k1=k2.x>k1.x?vec4(k2.x,max(k1.y,k2.y),k2.zw):vec4(k1.x,max(k1.y,k2.y),k1.zw); } } }
+    vec3 ti=vec3(vc.rg,vc.g*(0.66+0.35*(vc.r/max(vc.g,0.05)-1.0))); ti=pow(max(ti,vec3(0.0)),vec3(2.2)); float lt=dot(ti,vec3(0.4,0.5,0.1)); vec3 so=mix(vec3(0.140,0.114,0.086),ti/max(lt,0.02)*0.115,0.35)*clamp(0.44+lt*3.6,0.50,1.45);
+    cs=mix(so*tt,vec3(0.168,0.147,0.101)*clamp(0.55+lt*2.6,0.6,1.25)*c2,hi*0.80); cs*=mix(0.70+0.60*z.r,0.80+0.40*z.r,lej);
+    if(k1.y>0.0||k1.x>0.0){ cs*=1.0-0.55*k1.y; cs=mix(cs,mix(vec3(0.150,0.130,0.104),vec3(0.262,0.232,0.186),g1)*(0.55+0.45*c2.g),k1.x); vec2 kn=k1.zw; gs=mix(gs,vec3(-kn.x,0.0,-kn.y)*0.9,k1.x); }
+    float ma=texture(tRuido,w/61.0+0.31).r*0.5+g2*0.3+g1*0.2; float den=smoothstep(0.26,0.52,ma+(0.45-vc.r)*0.7); float ro=(c2.g-1.0)*0.05+(g1-0.47)*0.12; float fl=1.0-smoothstep(900.0,2400.0,dist); // la vegetación de verdad va sembrada; esto es la que no cabe en la cuenta
+    vec2 m=vec2(den*0.30); if(fl>0.0&&dist>35.0){ vec2 u=-normalize(v.xz+1e-5); float kv=clamp(0.9/max(dot(v,ns),0.05),1.0,2.4); const mat2 G=mat2(0.8,0.6,-0.6,0.8); vec2 A=mata(p.xz,so2,u,kv,2.9,den*0.92,ro),B=mata(w+7.0,G*so2,G*u,kv,5.3,den*0.80,ro); if(dist>180.0){ vec2 C=mata(w.yx+3.0,(G*so2).yx,(G*u).yx,kv,11.0,den*0.75,ro*1.5+(g2-0.47)*0.2); A=mix(A,C,smoothstep(180.0,420.0,dist)); } m=mix(m,max(A,B)+m*0.4,fl)*smoothstep(35.0,95.0,dist); } else if(dist<=35.0) m=vec2(0.0);
+    cs*=1.0-0.50*m.y*(1.0-m.x); cs=mix(cs,mix(vec3(0.022,0.024,0.013),vec3(0.054,0.052,0.030),z.b)*(0.40+0.60*c2.g),min(m.x,1.0)*0.90*(1.0-0.5*X)); cs*=mix(1.0,0.80,den*0.6); }
+  a=mix(cs,cr,X); vec3 g=mix(gs,gr*(1.0-0.75*smoothstep(120.0,420.0,dist)),X); n=normalize(n-(g-dot(g,n)*n)); float som=1.0-smoothstep(-0.05,0.25,dot(ns,uSol)); cav=mix(1.0,clamp(mix(cr1*1.05,cr1*cr1*1.12,som),0.10,1.25),(0.72+0.23*som)*X); // en la umbría no hay sol que marque el relieve: lo marcan las grietas rug=mix(1.0,rug,X);
   ao=mix(ao,sqrt(max(ao,0.0)),X*0.6); ao=mix(mix(ao,0.72+0.28*ao,smoothstep(20.0,110.0,dist)),ao,X*0.85); }
 `
