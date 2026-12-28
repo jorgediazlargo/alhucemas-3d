@@ -48,7 +48,7 @@ const cielo = creaCielo(); e.add(cielo); if (pHo) for (const q of (await pHo).p)
 { let t; if (pFo) { t = new T.Texture(await pFo); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; J.mar = creaMar(t, ind.fondo.caja); J.mar.userData.sinSombra = 1; e.add(J.mar) } }
 const S = J.sombras = new Sombras(r, movil); te.cambio = (x, z, l) => S.toca(x, z, l); const sombrea = fuerza => { const h = S.actualiza(e, foco, fuerza); if (!S.hechas) { const c = U.uSolCol.value; const x = c.x; c.x = 0.01; S.actualiza(e, foco, true); c.x = x } return h } // si se arranca de noche, los mapas de sombra hay que dibujarlos una vez: sin ellos la tarjeta no pinta nada
 S.antes = (p, M, i) => { const min = i ? 0.9 : 0; co.llena(null, { p, r: M, min }) }
-const red = JSON.parse(new TextDecoder().decode(await pMa)); const andar = J.andar = new Andar(lienzo, suelo, cam); andar.palosi = tactil || movil; const plano = J.plano = new Plano(J, red, B.m + R('mapa.webp'))
+const red = JSON.parse(new TextDecoder().decode(await pMa)); const andar = J.andar = new Andar(lienzo, suelo, cam); andar.palosi = tactil || movil; andar.puede = () => J.modo === 'libre' && !J.antigua && !cubre.tapado && $('#hoja').hidden; andar.alCoger = si => ui.cogido(si); const plano = J.plano = new Plano(J, red, B.m + R('mapa.webp'))
 const vida = J.vida = new Vida(J, red.calles, movil); const guia = J.guia = ind.paseo ? new Guia(J, ind.paseo, trae(B.m + R('paseo.bin'), false)) : null; const son = J.son = new Sonido(J)
 
 // --- hora y color ---
