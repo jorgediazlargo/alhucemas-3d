@@ -30,7 +30,7 @@ function humedad (x, z) { // dónde crece: vaguadas, umbrías y cuestas medias; 
 const enArena = (x, z) => arenaF(x, altura(x, z), z) > -0.05
 const prueba = (id, x, z, e, v) => { const r = RAD[id] * e; if (id !== 'hierba' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => enArena(x + a * r * 0.75, z + b * r * 0.75))) return false; if (!monte(x, z) || arenaF(x, altura(x, z), z) > -0.12 || !cabe(x, z, r) || !despejado(x, z, r * 0.55) || cajas.some(c => x > c[0] && z > c[1] && x < c[2] && z < c[3])) return false; const q = pisa(x, z, Math.min(1.6, r * 0.6)); if (!q || q.y < 2.6 || q.n < (id === 'mancha' ? 0.66 : 0.6) || q.bajo > (id === 'mancha' ? 2.2 : 0.75) * Math.max(0.6, e) || q.alto > 2.6) return false; pon(id, x, z, e, q.y - q.bajo * (id === 'mancha' ? 0.6 : 0.5) - 0.04 * e, v); return true }
 // --- la siembra, por zonas: [caja, manchas, corros de matorral]
-const ZONAS = [[[378, 20, 700, 470], 760, 900], [[590, 380, 930, 680], 360, 520], [[600, -300, 860, 70], 250, 330], [[890, -820, 1330, -500], 290, 260], [[540, 640, 1010, 1110], 260, 260], [[-760, -900, 1330, 1130], 300, 1100]]
+const ZONAS = [[[378, 20, 700, 470], 760, 900], [[590, 380, 930, 680], 360, 520], [[600, -300, 860, 70], 250, 330], [[890, -820, 1330, -500], 290, 260], [[540, 640, 1010, 1110], 260, 260], [[-760, -900, 1330, 1130], 300, 1100], [[60, 760, 480, 1125], 150, 650]]
 for (const [[x0, z0, x1, z1], nm, nc] of ZONAS) {
   const al = () => [A.entre(x0, x1), A.entre(z0, z1)]; let n = 0
   for (let k = 0; k < nm * 60 && n < nm; k++) { const [x, z] = al(); const h = humedad(x, z); if (h.v < A.entre(0.5, 0.95) || h.s > 1.25) continue; const e = Math.min(1.5, (0.42 + 0.75 * A() ** 1.6) * (0.75 + 0.5 * h.v)); n += prueba('mancha', x, z, e, h.s > 0.9 || A.si(0.4) ? 1 : 0) }
