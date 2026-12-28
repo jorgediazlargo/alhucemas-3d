@@ -4,6 +4,7 @@ import { LUZ } from './luz.glsl.js'
 import { LISTA, CAPAS } from '../../gen/materiales.mjs'
 import { COMUN } from './suelos/comun.glsl.js'; import { ACERA } from './suelos/acera.glsl.js'; import { ASFALTO } from './suelos/asfalto.glsl.js'; import { TIERRA } from './suelos/tierra.glsl.js'; import { ARENA } from './suelos/arena.glsl.js'
 import { TERRENO, UT } from './terreno.glsl.js' // terreno
+import { LOSA_GLSL } from './glsl/losa.js' // aceras
 
 export const N = LISTA.length
 const v4 = LISTA.map(n => { const c = CAPAS[n]; return new T.Vector4(1 / c.m, c.rug, c.esp, c.tipo) })
@@ -60,7 +61,7 @@ float foco(vec3 w,vec3 n,float envuelve){ // la farola más cercana, por píxel:
   vec2 m=uCajaF.xy+(vec2(c)+0.5)*uCajaF.z; vec3 d=vec3(m.x+f.x-w.x,f.y-w.y,m.y+f.z-w.z); float D=dot(d,d); float k=1.0-D/196.0; if(k<=0.0) return 0.0; float g=dot(n,d)/sqrt(D+0.01); return f.a*max(mix(g,1.0,envuelve),0.0)/(1.0+D*0.16)*k*k; }
 ${TERRENO}
 const vec3 BOMBILLA=vec3(1.0,0.70,0.40);
-`+ COMUN + ACERA + ASFALTO + TIERRA + ARENA + /* glsl */`
+`+ COMUN + ACERA + ASFALTO + TIERRA + ARENA + LOSA_GLSL + /* glsl */`
 void main(){
   vec3 v=normalize(cameraPosition-vW); vec3 n=normalize(vN); float ao=vC.a; vec3 a=lin(vC.rgb); float rug=0.9, esp=0.05, tipo=0.0; float cav=1.0;
   #ifdef HOJA
@@ -69,8 +70,9 @@ void main(){
     bool tinte=false; if(vK>=32){ vec4 c=texture(tModelo,vec3(vUv/128.0,float(vK-32))); a*=c.rgb; float q=c.a; tinte=q>0.13&&q<0.6; if(q>0.85){ tipo=1.0; esp=0.9; rug=0.08; } else if(q>0.38){ tipo=3.0; esp=0.7; rug=0.25; } } else {
     vec4 k=uCapa[vK]; rug=k.y; esp=k.z; tipo=k.w; vec2 t=vUv*k.x; float dist=length(cameraPosition-vW);
     if(vK==MONTE||vK==ROCA) terreno(vW,vC,vK,dist,v,n,a,ao,rug,cav); else // terreno
+    if(vK==LOSA) losa(a,n,ao,rug,esp,cav,dist); else // aceras
     if(tipo<0.5){ gA=a; gN=n; gAo=ao; gRug=rug; gEsp=esp; gCav=1.0; // suelos: cada uno, en su archivo de web/src/suelos/
-      if(vK==ASFALTO) pisoAsfalto(t,dist); else if(vK==LOSA||vK==ADOQUIN||vK==HORMIGON&&n.y>0.45) pisoAcera(t,dist); else if(vK==TIERRA||vK==GRAVA) pisoTierra(t,dist); else if(vK==ARENA||vK==ARENA_MOJADA) pisoArena(t,dist); else general(t,dist);
+      if(vK==ASFALTO) pisoAsfalto(t,dist); else if(vK==ADOQUIN||vK==HORMIGON&&n.y>0.45) pisoAcera(t,dist); else if(vK==TIERRA||vK==GRAVA) pisoTierra(t,dist); else if(vK==ARENA||vK==ARENA_MOJADA) pisoArena(t,dist); else general(t,dist);
       a=gA; n=gN; ao=gAo; rug=gRug; esp=gEsp; cav=gCav;
     } else if(tipo>1.5&&tipo<2.5){ vec4 c=texture(tRotulo,vUv/128.0); a=lin(c.rgb)*lin(vC.rgb); }
     tinte=tipo>2.5; }
