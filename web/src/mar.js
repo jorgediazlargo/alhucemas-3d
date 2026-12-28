@@ -8,6 +8,7 @@ import { RESACA } from './glsl/resaca.js'
 const OLAS = [[38, 0.13, 148], [23, 0.085, 127], [14, 0.054, 166], [8.5, 0.033, 112], [5.3, 0.02, 151], [3.1, 0.011, 184]].map(([l, a, g]) => { const k = 2 * Math.PI / l; const r = g * Math.PI / 180; return { l, a, x: Math.cos(r) * k, z: Math.sin(r) * k, w: Math.sqrt(9.8 * k) } })
 const HAY = f => LUZ.includes(f + '(') // funciones que llegan con la luz nueva: sin ella el mar también se dibuja
 const n4 = v => v.toFixed(5)
+const giro = g => `vec2(${n4(Math.cos(g))},${n4(Math.sin(g))})`
 const cada = f => OLAS.map(f).join('\n')
 // Bajo 3 m de agua se van apagando (nunca asoma el fondo) y en el puerto queda sólo un resto. b: tFondo
 const CALMA = 'float calma(vec4 b){ return smoothstep(0.15,3.2,b.r*b.r*40.0)*(1.0-0.88*smoothstep(0.05,0.6,b.b)); }'
@@ -71,8 +72,10 @@ void main(){ vec3 d=vW-cameraPosition; float l=length(d); vec3 v=-d/l; vec2 p=vW
   float perd=0.0, alt=0.0; vec2 pen=vec2(0.0); vec4 ori=vec4(0.0); vec2 G=vec2(0.0);
   if(o>0.25&&o<27.0&&b.b<0.3&&lej>0.0){ ori=orilla(p,o,h); ori.yw*=0.25+0.75*playa; vec2 e=2.0/(uCaja.zw-uCaja.xy); G=vec2(textureLod(tFondo,u+vec2(e.x,0.0),0.0).g,textureLod(tFondo,u+vec2(0.0,e.y),0.0).g)-b.g; G/=max(length(G),0.004); }
 #ifdef OLAS
+  // Desde lo alto, seis senos puros se cruzan y parecen una tela. A partir de 60 m cada ola va por grupos, con la cresta ondulada, y se va borrando
+  float le=smoothstep(60.0,200.0,l), bo=1.0-0.9*smoothstep(120.0,500.0,l); vec2 gr=le>0.0?vec2(textureLod(tRuido,p/263.0+uT*vec2(0.0052,-0.0036),1.0).r,textureLod(tRuido,G1*p/197.0+0.4+uT*vec2(0.0061,-0.0022),1.0).r)-0.47:vec2(0.0);
   float cal=calma(b); vec2 px=dFdx(vP),py=dFdy(vP); float F,q; vec2 K; // pen: pendiente de las olas que caben en el píxel; perd: lo inclinadas que son las que ya no caben, que pasa a ser aspereza
-  ${cada(o => `K=vec2(${n4(o.x)},${n4(o.z)}); F=dot(K,vP)-${n4(o.w)}*uT; q=1.0-smoothstep(0.8,2.6,abs(dot(K,px))+abs(dot(K,py))); pen-=K*sin(F)*${n4(o.a)}*q; alt+=cos(F)*${n4(o.a)}*q; perd+=${(o.a * o.a * (o.x * o.x + o.z * o.z) / 2).toFixed(7)}*(1.0-q);`)}
+  ${cada((o, i) => `K=vec2(${n4(o.x)},${n4(o.z)}); F=dot(K,vP)-${n4(o.w)}*uT+le*12.0*dot(gr,${giro(i * 2.4)}); q=(1.0-smoothstep(0.8,2.6,abs(dot(K,px))+abs(dot(K,py))))*mix(1.0,smoothstep(-0.02,0.20,dot(gr,${giro(i * 2.4 + 2.171)}))*bo,le); pen-=K*sin(F)*${n4(o.a)}*q; alt+=cos(F)*${n4(o.a)}*q; perd+=${(o.a * o.a * (o.x * o.x + o.z * o.z) / 2).toFixed(7)}*(1.0-q);`)}
   pen*=cal; alt=alt*cal+ori.z; perd=perd*cal*cal+(0.0030*(1.0-f)*(1.0-f)+0.0014*(1.0-g))*(1.0-0.8*b.b)*vi*vi; pen+=G*ori.w*(1.0-smoothstep(120.0,300.0,l));
 #endif
   vec3 n=normalize(vec3(-s.x-pen.x,1.0,-s.y-pen.y)); n=normalize(n+v*max(0.0,0.05-dot(n,v))); // la cara de la ola que mira para otro lado no se ve: sin esto sale una mancha del azul de lo alto
