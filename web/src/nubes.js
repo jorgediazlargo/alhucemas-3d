@@ -42,10 +42,11 @@ void main(){ sale=vec4(0.0); vec2 x=vec2(gl_FragCoord.x,gl_FragCoord.y+uLam.y); 
   float t=(BASE-uOjo.y)/d.y,fin=min((BASE+ALTO-uOjo.y)/d.y,${LEJOS}.0); if(t>=fin) return; float llano=max(length(d.xz),0.05);
   ivec2 k=ivec2(x)&1; t+=max(uPaso,t*0.005)*(float((k.x^k.y)*2+k.y)*0.25+0.125); // trama de 2x2 que al pasar la tira a la lámina se promedia justa: vale por cuatro veces más pasos
   float pasa=1.0,hondo=0.0,alto=0.0,cerca=0.0,cada=0.0; vec2 L=vec2(0.0),l=vec2(0.0);
-  for(int i=0;i<${movil ? 72 : 120}&&t<fin;i++){ vec3 p=uOjo+d*t; float s=max(uPaso,t*0.005);
-    if(cerca<0.5){ float h=(texture(tHueco,sitioN(p.xz+VUELCO*(p.y-BASE))).r*${VACIO}.0-60.0)/llano; if(h>s*3.0){ t+=h; continue; } if(densidadN(p,false)<=0.0){ t+=s*3.0; continue; } t-=s*2.0; cerca=5.0; continue; }
-    float q=densidadN(p,true); if(q>0.0){ cerca=5.0; if(cada<0.5){ l=luceN(p,d,hondo); cada=uLam.z<0.5?99.0:pasa>0.6?1.0:pasa>0.2?2.0:4.0; } cada-=1.0;
-      float f=pasa*(1.0-exp(-q*s*0.026)); L+=f*l; alto+=f*p.y; pasa-=f; hondo+=q*s; if(pasa<0.02) break; } else if(eN<=0.0) cerca-=1.0; t+=s; }
+  // Vueltas fijas y sin break: en algunas tarjetas (la del iMac), un bucle que se corta cuesta mucho más. Al acabar, las que sobran no hacen nada
+  for(int i=0;i<${movil ? 72 : 120};i++) if(t<fin&&pasa>=0.02){ vec3 p=uOjo+d*t; float s=max(uPaso,t*0.005);
+    if(cerca<0.5){ float h=(texture(tHueco,sitioN(p.xz+VUELCO*(p.y-BASE))).r*${VACIO}.0-60.0)/llano; if(h>s*3.0) t+=h; else if(densidadN(p,false)<=0.0) t+=s*3.0; else { t-=s*2.0; cerca=5.0; } }
+    else { float q=densidadN(p,true); if(q>0.0){ cerca=5.0; if(cada<0.5){ l=luceN(p,d,hondo); cada=uLam.z<0.5?99.0:pasa>0.6?1.0:pasa>0.2?2.0:4.0; } cada-=1.0;
+      float f=pasa*(1.0-exp(-q*s*0.026)); L+=f*l; alto+=f*p.y; pasa-=f; hondo+=q*s; } else if(eN<=0.0) cerca-=1.0; t+=s; } }
   float A=1.0-pasa; if(A<0.002) return; float h=(alto/A-BASE)/ALTO; float B=min(A/0.98,1.0)*(1.0-smoothstep(0.7,1.0,(alto/A-uOjo.y)/d.y/${LEJOS}.0)); sale=vec4(sqrt(min(L/A*B*0.5,1.0)),h*B,B); }`, this.u)
     this.mL = crea(`uniform sampler2D tTira; void main(){ sale=texture(tTira,(gl_FragCoord.xy+0.5)/vec2(textureSize(tTira,0))); }`, { tTira: { value: this.tira.texture } }) // de la tira a la lámina, promediando de cuatro en cuatro
     this.mH = crea('uniform sampler2D tHoja; uniform float uL; void main(){ vec2 q=vec2(0.0056,0.02); for(int i=0;i<256;i++){ vec2 o=(vec2(i&15,i>>4)-7.5)/7.5; q+=textureLod(tHoja,clamp((gl_FragCoord.xy+o*2.0)/64.0,0.0,1.0)*uL,0.0).ba*(1.0-abs(o.x))*(1.0-abs(o.y))/64.0; } sale=vec4(q.x/q.y,0.0,0.0,1.0); }', { tHoja: { value: null }, uL: { value: 1 } }) // la altura suavizada
