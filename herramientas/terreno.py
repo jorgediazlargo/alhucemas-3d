@@ -45,7 +45,8 @@ for n,g,alto in ISLOTES:
 GX,GZ=1034,-221;e=((X-GX)/28)**2+((Z-GZ)/17)**2;H=np.where(e<1.5,7.5+(H-7.5)*np.clip((e-1)/.5,0,1),H);u=(X-GX)*.45+(Z-GZ)*.9;m=ras(GRANDE);H=np.where(m&(u>-6),np.minimum(H,7.5+np.maximum(0,-u)*.8),H) # la explanada se abre al sur; el peñón queda al norte
 # --- relieve de roca y monte
 gz,gx=np.gradient(desv(H,1.5),PS);pen=np.hypot(gx,gz)
-roc=np.clip((pen-.5)/.5,0,1)*T;roc=np.maximum(roc,desv(ras(U_(ROCOSAS)),5)*np.clip((pen-.12)/.25,0,1)*.75);H+=roc*(rc*2.6+r2*1.0)*np.clip(d/6,0,1)*np.clip(H/6,0,1)*(1-pl)
+roc=np.clip((pen-.5)/.5,0,1)*T;roc=np.maximum(roc,desv(ras(U_(ROCOSAS)),5)*np.clip((pen-.12)/.25,0,1)*.75);rf=ruido(8,12,2,True);rb_=ruido(19,13,2,True);cala=np.clip((X-560)/60,0,1)*(Z>-760)*(Z<700) # los cantiles de las dos calas y de Morro Nuevo, más rotos: crestas, canales y repisas (fotos 153, 51 y 147)
+H+=roc*(rc*(2.6+1.9*cala)+r2*(1.0+.8*cala)+(rf*1.5+rb_*2.4)*cala)*np.clip(d/6,0,1)*np.clip(H/6,0,1)*(1-pl)
 C=json.load(open(REPO+'datos/calles.json'));MZ=json.load(open(REPO+'datos/manzanas.json'))
 urb=unary_union([Polygon(m['p']).buffer(14) for m in MZ['man']]);ur=np.clip(desv(ras(urb),5),0,1)
 H=H*(1-ur)+desv(H,7)*ur
@@ -60,6 +61,8 @@ dq=cv2.distanceTransform((~ras(LineString(PIE).buffer(1.5))).astype(np.uint8),cv
 fx=np.clip((-52-Z)/34,0,1)*np.clip((X-640)/56,0,1)*m;H=H+fx*(sb(1,30,dq)*(13+r1*4+r2*1.5)+(rc*5+r2*1.6)*sb(3,9,dq)*(1-sb(40,75,dq)))*(1-sb(46,125,dq))
 for x,z,r,f,k_ in((106,205,56,78,.95),(441,580,24,45,.6)): # el parque y la plaza del Rif piden suelo casi llano
     q=np.hypot(X-x,Z-z);u=np.clip(1-(q-r)/f,0,1);u=u*u*(3-2*u)*k_;y=H[q<r].mean();H=H*(1-u)+y*u
+for x,z,_,e in CASITAS: # cada casita, en su rellano
+    q=np.hypot(X-x,Z-z);u=np.clip(1-(q-6*e)/6,0,1);u=u*u*(3-2*u);y=float(np.median(H[q<5]));H=H*(1-u)+(y+(H-y)*.12)*u
 base=H.copy()
 # --- plataformas de los edificios singulares: primera pasada, para que las calles las tengan en cuenta
 HU=json.load(open(S+'huellas.json'))
@@ -186,7 +189,7 @@ for b,p in zip(BUN,BP): # muro detrás y a los lados, donde el monte queda por e
     if len(l_)>1:MUROS.append(l_)
 # --- muretes de piedra seca de los bancales, siguiendo las curvas de nivel (fotos 51, 146 y 115)
 from skimage import measure
-BANC=[(Polygon([(408,64),(455,44),(484,52),(478,100),(478,150),(476,178),(466,196),(440,210),(418,230),(408,180),(400,120)]),range(28,50,3)),(Polygon([(500,84),(545,66),(590,60),(612,80),(584,100),(566,122),(560,104),(541,94),(516,132),(500,150),(497,120)]),range(11,24,2)),(Polygon([(410,250),(434,236),(446,262),(462,300),(480,330),(505,360),(545,372),(570,388),(520,404),(470,392),(430,340)]),range(40,62,5))]
+BANC=[(Polygon([(408,64),(455,44),(484,52),(478,100),(478,150),(476,178),(466,196),(440,210),(418,230),(408,180),(400,120)]),np.arange(26,50,2.0)),(Polygon([(500,84),(545,66),(590,60),(612,80),(584,100),(566,122),(560,104),(541,94),(516,132),(500,150),(497,120)]),np.arange(11,24,1.9)),(Polygon([(410,250),(434,236),(446,262),(462,300),(480,330),(505,360),(545,372),(570,388),(520,404),(470,392),(430,340)]),np.arange(38,62,3.0))]
 libre_=unary_union([estorba.buffer(2)]+[p.buffer(5) for p in BP]);Hm=desv(H,1.2);BANCALES=[];rz=np.random.default_rng(3)
 for po,ni in BANC:
     for L_ in ni:
@@ -196,8 +199,8 @@ for po,ni in BANC:
                 if t.is_empty or t.length<9:continue
                 s_=rz.uniform(0,4)
                 while s_<t.length-6: # tramos rotos: un muro abandonado a trozos
-                    f_=min(t.length,s_+rz.uniform(22,85));n=max(2,int((f_-s_)/3.2));q_=[t.interpolate(s_+(f_-s_)*i/n) for i in range(n+1)];al_=rz.uniform(.8,1.35)
-                    BANCALES.append([[round(p.x,2),round(p.y,2),round(alt(H,p.x,p.y),2),round(al_*(.85+.3*rz.random()),2)] for p in q_]);s_=f_+rz.uniform(1.5,8)
+                    f_=min(t.length,s_+rz.uniform(30,120));n=max(2,int((f_-s_)/3.2));q_=[t.interpolate(s_+(f_-s_)*i/n) for i in range(n+1)];al_=rz.uniform(.8,1.35)
+                    BANCALES.append([[round(p.x,2),round(p.y,2),round(alt(H,p.x,p.y),2),round(al_*(.85+.3*rz.random()),2)] for p in q_]);s_=f_+rz.uniform(1,5)
 print('muros de bancal',len(BANCALES),'tramos,',round(sum(len(b) for b in BANCALES)*3.2),'m')
 def plazas(P,paso,des,ab):return [dict(x=round(P[0](s)[0],2),z=round(P[0](s)[1],2),g=round(P[0](s)[2],3)) for s in np.arange(ab[0],ab[1],paso)]
 LC=LineString(CARRETERA)

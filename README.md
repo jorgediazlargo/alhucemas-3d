@@ -13,6 +13,8 @@ node build.mjs               # la web definitiva, en docs/
 node pruebas/robot.mjs       # la recorre entera: ordenador, teléfono y red mala
 ```
 
+Si se mueve un edificio o el terreno, antes: `sh herramientas/relieve.sh` y, siempre el último, `python3 herramientas/fotos.py` (bungalows, monte bajo y puerto, tal como salen en las fotos antiguas; se puede repetir). `node pruebas/hoja.mjs salida.jpg --puntos=epoca` pone cada foto antigua al lado de la misma vista del mundo, con la cámara ya medida.
+
 Si solo cambia el paseo (`datos/paseo.json`, `datos/miradores.json`): `node gen/paseo.mjs` y `node build.mjs`.
 
 Con `FALSO=gente,coches node gen/todo.mjs` se prueban muñecos y cajones en lugar de personas y coches. No publicar así.

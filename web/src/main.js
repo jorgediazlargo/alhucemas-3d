@@ -10,7 +10,7 @@ import { Copias } from './copias.js'
 import { creaMar } from './mar.js'
 import { Andar, Suelo } from './andar.js'
 import { Vida } from './vida.js'
-import { Guia, cubre } from './guia.js'
+import { Guia, cubre, destapa } from './guia.js'
 import { Sonido } from './sonido.js'
 import { Plano } from './mapa.js'
 import { Interfaz } from './interfaz.js'
@@ -35,7 +35,7 @@ const vuelta = (() => { try { const v = JSON.parse(sessionStorage.getItem('vuelt
 const INI = FOTO ? { x: num('x', 0), z: num('z', 0), y: num('y', 1.7) } : ui.portada
 const pideT = f => trae(f); const suma = n => { cuenta.total += n || 0 }; cuenta.total = cuenta.bajado; for (const f of ['color.webp', 'rugosidad.webp', 'normal.webp', movil ? 'rotulos_m.webp' : 'rotulos.webp', 'ruido.webp', 'hojas.webp']) suma(ind.tex[f]); for (const k of [...FOTO ? ['choque'] : [], 'objL', 'copias', 'horizonte', 'fondo']) if (ind[k]) suma(ind[k].b); suma(ind.mapa.j)
 const pide = (f, modo, b, orden) => { suma(b); return baja.pide(B.m + R(f), modo, !J.listo, orden) }
-const te = J.te = new Teselas(e, ind, { pide: (u, m, a, o) => baja.pide(u, m, a, o) }, { base: B.m, nombre: R, radio: num('radio', movil ? 125 : 235), lejos: movil ? 1500 : 4000 })
+const te = J.te = new Teselas(e, ind, baja, { base: B.m, nombre: R, radio: num('radio', movil ? 125 : 235), lejos: movil ? 1500 : 4000 })
 te.suma = suma
 const im = async f => createImageBitmap(new Blob([await trae(B.m + R(f))]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
 const tex = cargaTexturas(r, pideT, B.t, movil, R); const fotos = () => ind.mod?.n ? cargaModelos(r, f => trae(f, false), B.t, movil, R, ind.mod) : null; const pOL = ind.objL ? baja.pide(B.m + R(ind.objL.f), 'tesela', true, -9) : null; const pCo = baja.pide(B.m + R(ind.copias.f), 'crudo', true, -9); const pHo = ind.horizonte ? baja.pide(B.m + R(ind.horizonte.f), 'tesela', true, -8) : null; const pFo = ind.fondo ? im('fondo.webp') : null; const pMa = trae(B.m + R('mapa.json'))
@@ -59,7 +59,7 @@ U.uFoto.value.set(FOTO ? num('bn', 0) : 1, num('film', 0))
 
 // --- cambiar de modo ---
 const objetosCerca = () => { if (J.pedidos || !ind.obj) return; J.pedidos = true; baja.pide(B.m + R(ind.obj.f), 'tesela', false, movil ? 40 : 5).then(c => { co.modelos(c, 'cerca'); S.sol() }).catch(() => { J.pedidos = false }) }
-const velo = async f => { await cubre(); f(); const t0 = performance.now(); te.actualiza(cam.position, true); while (te.falta(movil ? 45 : 80) >= 1 && performance.now() - t0 < 15000) { await new Promise(s => setTimeout(s, 80)); if (performance.now() - t0 > 2500) ui.aviso('Un momento, estamos llegando…', 900) } await new Promise(s => setTimeout(s, 60)); S.sol(); $('#velo').classList.remove('si') }
+const velo = async f => { await cubre(); f(); const t0 = performance.now(); te.actualiza(cam.position, true); const r = () => { const t = performance.now() - t0; return t < 2500 ? (movil ? 45 : 80) : t < 5000 ? 40 : 14 }; while (te.falta(r()) >= 1 && performance.now() - t0 < 15000) { await new Promise(s => setTimeout(s, 80)); if (performance.now() - t0 > 2500) ui.aviso('Un momento, estamos llegando…', 900) } S.sol(); await destapa() }
 // Al entrar, todo es una foto antigua; se queda así un momento y el color va llegando despacio
 let tEs; const estrena = () => { clearTimeout(tEs); delete ani.foto; J.color = 0; U.uFoto.value.set(1, 0); document.body.classList.add('estreno'); J.estreno = true; return () => { clearTimeout(tEs); tEs = setTimeout(() => { document.body.classList.remove('estreno'); J.estreno = false; if (!J.antigua) J.ponColor(0, 9) }, 2800) } }
 J.empieza = async (modo, q, sigue) => { if (J.modo !== 'portada' || J.entrando) return; J.entrando = true; son.enciende(); son.calla(false); objetosCerca(); ui.cierra(); const suelta = estrena(); ui.sal(); try { if (history.state !== 'dentro') history.pushState('dentro', '') } catch {} try { await J.va(modo, q, sigue) } finally { J.entrando = false; suelta() } }
@@ -69,7 +69,7 @@ addEventListener('popstate', () => { if (J.modo === 'portada') return; if (ui.ci
 // «Ver como foto antigua»: blanco y negro, marco de postal y todo lo demás fuera
 J.antigua = false; J.ponAntigua = (si, ya) => { if (si === J.antigua) return; J.antigua = si; clearTimeout(tEs); J.estreno = false; document.body.classList.remove('estreno'); document.body.classList.toggle('antigua', si); if (si) { J.antes = { color: J.color, seguia: J.modo === 'paseo' && !guia.parado }; if (J.modo === 'paseo') guia.pausa(true); andar.quieto(); J.ponColor(2, 1.6); ui.marco() } else { if (!ya) J.ponColor(J.antes.color, 2.5); if (!ya && J.antes.seguia && J.modo === 'paseo') guia.pausa(false) } }
 // Los coches frenan antes de echarse encima de la cámara del paseo; tras un fundido no hay ninguno a menos de r metros
-J.despeja = r => { const p = cam.position; for (const w of vida.rueda) { if (w.no) continue; const d = Math.hypot(w.x - p.x, w.z - p.z); if (d < 22 && Math.abs(w.y - p.y) < 8) w.v = Math.min(w.v, Math.max(0, (d - r) * 0.7)) }
+J.despeja = r => { const p = cam.position; for (const w of vida.rueda) { if (w.no) continue; const d = Math.hypot(w.x - p.x, w.z - p.z); if (d > 22 || Math.abs(w.y - p.y) > 8) continue; const detras = (w.x - p.x) * Math.sin(cam.rotation.y) + (w.z - p.z) * Math.cos(cam.rotation.y) > 0; if (d < (detras ? 14 : 8.2)) w.no = true; else w.v = Math.min(w.v, Math.max(0, (d - r) * 0.7)) }
   const ya = U.uT.value; const mx = -Math.sin(cam.rotation.y); const mz = -Math.cos(cam.rotation.y); for (const v of vida.pasea) { if (v.no || v.jefe || !v.t) continue; const dx = v.x - p.x; const dz = v.z - p.z; const d = Math.hypot(dx, dz); if (d > 6 || Math.abs(v.y - p.y) > 5) continue; if (d < 3.5 && dx * mx + dz * mz < d * 0.4) { v.no = true; continue } const ux = (v.t.b[0] - v.t.a[0]) * v.dir; const uz = (v.t.b[1] - v.t.a[1]) * v.dir; if (ux * dx + uz * dz < 0 && !(ya - v.vuelto < 4)) { v.dir *= -1; v.vuelto = ya } } } // quien viene hacia la cámara se da la vuelta antes de taparla; el que ya no se ve, se quita
 J.aparta = r => { const p = cam.position; for (const w of vida.rueda) if (!w.no && Math.hypot(w.x - p.x, w.z - p.z) < r) w.no = true; for (const v of vida.pasea) if (!v.no && Math.hypot(v.x - p.x, v.z - p.z) < 5) v.no = true }
 J.va = async (modo, q, sigue) => { // modo: 'paseo' | 'libre'
@@ -92,17 +92,17 @@ const paso = (dt, solo) => {
   U.uT.value += dt; for (const k in ani) { const a = ani[k]; a.t += (k === 'foto' ? Math.min(0.5, (performance.now() - (a.ya || performance.now())) / 1000) : dt) / a.s; a.ya = performance.now(); const f = Math.min(1, a.t); const s = f * f * (3 - 2 * f); if (k === 'foto') U.uFoto.value.set(a.de[0] + (a.a[0] - a.de[0]) * s, a.de[1] + (a.a[1] - a.de[1]) * s); if (k === 'hora') J.ponHora(a.de + (a.a - a.de) * s); if (f >= 1) delete ani[k] }
   if (J.modo === 'paseo') guia.mueve(dt); else if (J.modo === 'libre') { andar.mueve(dt); if (marca.visible && !andar.ruta) marca.visible = false } else if (J.modo === 'portada') { const p = ui.portada; const a = Math.sin(U.uT.value * 0.05) * 0.03; cam.position.set(p.x + Math.sin(U.uT.value * 0.07) * 4, p.y, p.z); cam.rotation.set(p.i, p.g + a, 0, 'YXZ') }
   { const c = cam.position; const n = J.modo !== 'libre' || andar.vuela ? (c.y - suelo.tejado(c.x, c.z) > 10 ? 1 : 0.12) : 0.12; if (n !== cam.near) { cam.near = n; cam.updateProjectionMatrix() } }
-  cam.updateMatrixWorld(); foco.set(cam.position.x, suelo.alto(cam.position.x, cam.position.z), cam.position.z); te.actualiza(cam.position); te.sube(); vida.mueve(dt, cam); sombrea(); co.llena(cam)
+  cam.updateMatrixWorld(); foco.set(cam.position.x, suelo.alto(cam.position.x, cam.position.z), cam.position.z); te.actualiza(cam.position); if (te.sube() && cubre.tapado) { const t0 = performance.now(); while (performance.now() - t0 < 14 && te.sube()); } vida.mueve(dt, cam); sombrea(); co.llena(cam)
 }
 const dibuja = () => { r.info.reset(); r.render(e, cam) }
 const cuadro = t => {
-  requestAnimationFrame(cuadro); if (J.parado) return; const dt = Math.min(0.06, (t - ta) / 1000 || 0.016); const real = t - ta; ta = t; const a = performance.now(); paso(dt); dibuja(); med.js += (performance.now() - a - med.js) * 0.05; plano.mueve(t); son.mueve(dt)
+  requestAnimationFrame(cuadro); if (J.parado) return; const dt = Math.min(0.06, (t - ta) / 1000 || 0.016); const real = t - ta; ta = t; const a = performance.now(); paso(dt); if (cubre.tapado) { plano.mueve(t); son.mueve(dt); med.t = []; return } dibuja(); med.js += (performance.now() - a - med.js) * 0.05; plano.mueve(t); son.mueve(dt)
   if (real < 250 && J.listo && !J.fija) { med.t.push(real); if (med.t.length >= 45) { const o = med.t.sort((a, b) => a - b)[28]; med.ms = o; med.t = []; if (o > 25) { med.malo++; med.bueno = 0 } else { med.malo = 0; if (o < 17.6) med.bueno++ } if (med.malo >= 2) { med.malo = 0; if (pr > prMax * 0.6) { pr = Math.max(prMax * 0.6, pr * 0.84); med.tope = pr; mide() } else if (te.radio > 90) { te.radio *= 0.8; te.actualiza(cam.position, true) } } else if (med.bueno > 30 && pr < prMax && !med.subido) { med.subido = true; med.bueno = 0; pr = Math.min(prMax, pr * 1.18); mide() } } }
 }
 J.toma = async (q = 0.86) => { te.actualiza(cam.position, true); const t0 = performance.now(); while (te.falta(1e9) > 0.001 && performance.now() - t0 < 20000) { te.sube(); await new Promise(s => setTimeout(s, 5)) } vida.nuevo = true; vida.tn = 0; vida.mueve(0.02, cam); cam.updateMatrixWorld(); foco.set(cam.position.x, suelo.alto(cam.position.x, cam.position.z), cam.position.z); sombrea(true); co.llena(cam); dibuja(); return lienzo.toDataURL('image/jpeg', q) } // para las pruebas y las miniaturas
 J.paso = paso; J.dibuja = dibuja; J.pr = v => { if (v) { pr = v; J.fija = true; mide() } return pr }
 if (FOTO) { document.body.className = 'foto'; J.modo = 'foto'; J.parado = true; const y0 = Q.has('aire') ? 0 : suelo.alto(INI.x, INI.z); cam.position.set(INI.x, y0 + INI.y, INI.z); cam.rotation.set(num('t', 0), num('a', 0), 0, 'YXZ'); cam.updateMatrixWorld(); if (ind.obj && !Q.has('sinobj')) { co.modelos(await baja.pide(B.m + R(ind.obj.f), 'tesela', false), 'cerca') } te.actualiza(cam.position, true) } else requestAnimationFrame(cuadro)
-const t1 = performance.now(); for (;;) { if (FOTO) while (te.sube()); if (te.falta(FOTO ? 1e9 : 120) <= (FOTO ? 0.001 : 0.9)) break; if (performance.now() - t1 > 60000) break; await new Promise(s => setTimeout(s, FOTO ? 10 : 60)) }
+const t1 = performance.now(); for (;;) { if (FOTO) while (te.sube()); if (te.falta(FOTO ? 1e9 : 120, true) <= (FOTO ? 0.001 : 0.9)) break; if (performance.now() - t1 > 60000) break; await new Promise(s => setTimeout(s, FOTO ? 10 : 60)) }
 if (FOTO) { vida.puebla(cam, 60); vida.mueve(0.01, cam); S.sucio = true; foco.set(INI.x, suelo.alto(INI.x, INI.z), INI.z); sombrea(true); co.llena(cam); dibuja(); J.foto = (x, y, z, a, t, h, fov) => { if (h) J.ponHora(h); cam.position.set(x, y, z); cam.rotation.set(t, a, 0, 'YXZ'); if (fov) { cam.fov = fov; cam.updateProjectionMatrix() } cam.updateMatrixWorld() } }
 clearInterval(lento); J.listo = te.listo = true; ui.carga(1); ui.preparado(); if (!FOTO) fotos()?.catch(() => {})
 if (vuelta && !FOTO) J.empieza('libre', { x: vuelta[0], z: vuelta[1], g: vuelta[2], h: vuelta[3] }); else if (Q.has('ir') && !FOTO) { const l = ui.lugar(Q.get('ir')); if (l) J.empieza('libre', l) }

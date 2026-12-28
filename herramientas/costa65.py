@@ -11,6 +11,7 @@ def ancho(l,w):return LineString(l).buffer(w/2,cap_style='flat',join_style='mitr
 # camino de ribera, del muelle al espigón por el pie del morro (fotos 153, 129 y 138). Es calle de datos/calles.json; aquí se le da firme sobre el agua
 RIBERA=[(745,-326),(761,-303),(776,-281),(792,-258),(806,-240),(824,-229),(841,-215),(829,-203),(815,-190),(812,-176),(803,-160),(800,-140),(803,-116),(804,-92)]
 tierra=unary_union([Polygon(costa+[(-2893,1730)]).buffer(0),LineString(RIBERA).buffer(5.2,join_style='round')]).buffer(0)
+tierra=tierra.difference(Polygon([(683,368),(724,368),(724,411),(698,411),(684,397)]).buffer(2)) # la punta del Quemado no tapa el club desde el agua (foto 50)
 CARRETERA=[(558,165),(566,172),(575,170),(584,157),(592,141),(601,124),(612,109),(624,98),(635,91.5),(646,88)] # la Bajada sigue por detrás de la playa (fotos 149 y 45)
 def lado(l,a,b,s0,s1,pas=2.): # franja junto a una línea, entre a y b metros a la derecha del avance, de s0 a s1
     L=LineString(l);n=max(2,int((s1-s0)/pas));P=[]
@@ -32,9 +33,10 @@ ESCOLLERA=unary_union(ESC).difference(unary_union([ESPIGON,TERRAZA,DIQUE,MUELLE]
 OBRA=unary_union([MUELLE,ESPIGON,TERRAZA,DIQUE])
 TODO=unary_union([tierra,OBRA]+[g for _,g,_ in ISLOTES])
 PLAYA=Polygon([(692,88),(662,93),(641,111),(625,136),(616,180),(613,224),(614,268),(617,304),(625,345),(636,372),(648,386),(655,400),(630,398),(600,360),(582,300),(570,240),(566,190),(570,140),(590,105),(620,86),(655,72),(690,74)]).buffer(6)
-ROCAS=[(787,415,4.2,8.3,1),(723,420,5.5,9.5,2),(711,404,3,4,3),(748,440,3,3.5,4),(745,28,4,3,5),(790,-58,3.5,3,6),(1006,-287,3,1.6,7),(1116,-190,4,2.5,8),(1302,560,6,5,9)] # x,z,radio,alto,semilla: peñascos sueltos (foto 50)
+ROCAS=[(786,417,5.6,12.4,1),(723,420,5.5,9.5,2),(711,404,3,4,3),(748,440,3,3.5,4),(745,28,4,3,5),(790,-58,3.5,3,6),(1006,-287,3,1.6,7),(1116,-190,4,2.5,8),(1302,560,6,5,9),(872,-265,9,7,11),(858,-269,13,11,12),(842,-275,10,8.5,13)] # x,z,radio,alto,semilla: peñascos sueltos (foto 50); los tres últimos, la peña negra que entra en la dársena (foto 153)
+CASITAS=[(727,-214,0,1),(712,-226,2,.95),(670,-259,2,.85),(663,-283,2,1),(652,-285,0,.9),(643,-291,0,1),(806,-211,2,1),(782,-192,0,1),(797,-205,0,.85)] # x,z,tipo,escala: casas blancas de la ladera del puerto, medidas en las fotos 147 y 153
 MORRO=Polygon([(662,-262),(690,-285),(720,-268),(760,-262),(800,-250),(850,-214),(830,-180),(830,-60),(780,60),(690,70),(650,20),(700,-60),(690,-90),(682,-160),(672,-225)]) # peña pelada que mira al puerto (fotos 147, 129 y 153)
-ROCOSAS=[MORRO,Polygon([(770,-405),(900,-490),(1010,-530),(1130,-480),(1190,-560),(1180,-650),(1000,-630),(850,-560),(740,-440)]),Polygon([(640,395),(700,395),(790,490),(760,520),(660,470),(600,430)])] # peña viva en las fotos 147, 153 y 51
+ROCOSAS=[MORRO,Polygon([(770,-405),(900,-490),(1010,-530),(1130,-480),(1190,-560),(1180,-650),(1000,-630),(850,-560),(740,-440)]),Polygon([(620,392),(700,392),(800,455),(885,540),(930,660),(850,720),(760,640),(690,540),(600,440)])] # peña viva en las fotos 147, 153 y 51
 LADERA=Polygon([(398,60),(455,40),(520,36),(600,30),(655,20),(690,20),(700,72),(655,72),(616,86),(585,108),(568,140),(560,186),(552,230),(552,300),(585,305),(602,350),(625,392),(655,402),(620,440),(560,440),(480,440),(410,412),(388,330),(378,180)]) # ladera del Quemado: parda, oscura y con mata (fotos 51, 143 y 149)
 PINAR=Polygon([(330,-330),(520,-345),(640,-318),(672,-262),(676,-160),(692,-95),(600,-20),(540,20),(480,-60),(400,-140),(330,-190)]) # el pinar cierra la cumbre y la espalda, no la cara al puerto
 PINAR_HOTEL=Polygon([(495,35),(560,32),(600,70),(590,110),(520,105)])

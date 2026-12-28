@@ -1,10 +1,11 @@
-// Bungalows blancos de la ladera del Quemado (hacia 1963; fotos 50, 51 y 143). Dos tipos:
+// Bungalows blancos de la ladera del Quemado (hacia 1963; fotos 50, 51, 143 y 146). Dos tipos y dos arreglos del primero:
 // 0 los de abajo: cubo encalado con porche en la esquina, escalera exterior a la azotea y templete con losa volada.
 // 1 los de arriba: cuerpo blanco y porche redondo de antepecho macizo, con cubierta redonda, oscura y rebajada, y un pináculo blanco.
+// 2 el cubo en espejo (porche y escalera a la izquierda), con toldo de caña en la azotea. 3 el cubo más ancho, de cuatro huecos, sin escalera exterior.
 // Origen: centro de la fachada, a ras del bancal; +z mira al mar. Los muros de piedra bajan a y=-3 para agarrar en la pendiente.
 export const id = 'bungalow'
 export const instancia = true
-export const variantes = 2
+export const variantes = 4
 export const huella = [[-3.7, -8.4], [5, -8.4], [5, 1.3], [-3.7, 1.3]]
 export const copias = [[0, 0, 0, 0, 1, [0.32, 0.45, 0.42, 0]], [-13, 0, -4, 0.25, 1, [0.3, 0.42, 0.52, 0.3]], [13, 0, -5, -0.2, 1, [0.5, 0.36, 0.24, 0.6]], [3, 3, -15, 0.1, 1, [0.32, 0.45, 0.42, 0.8]]]
 export const vistas = [
@@ -23,7 +24,11 @@ const R = T + 0.16
 const X0 = -3.4; const X1 = 3.4; const Z1 = -8.2; const PX = 0.95; const PZ = -2.1 // porche: de PX a X1, hondo hasta PZ
 
 export function construye (M, { op = {} } = {}) {
-  if (+(op.variante || 0) === 1) return redondo(M)
+  const v = +(op.variante || 0); if (v === 1) return redondo(M); if (v !== 2) return cubo(M, v)
+  const n = M.nv; const i0 = M.ind.length; cubo(M, 2); for (let i = n; i < M.nv; i++) { M.pos[i * 3] *= -1; M.nor[i * 3] *= -1 } for (let i = i0; i < M.ind.length; i += 3) [M.ind[i], M.ind[i + 1]] = [M.ind[i + 1], M.ind[i]] // espejo
+}
+
+function cubo (M, tipo) {
   const lod = M.lod; const cal = () => M.mat('cal', '#f7f4ec')
   const hueco = (q, z, partes) => { // ventanal: cristal, marco y parteluces
     const g = lod ? 0.03 : z; M.mat('vidrio').cuad([q.x, q.y, g], [q.x + q.w, q.y, g], [q.x + q.w, q.y + q.h, g], [q.x, q.y + q.h, g]); if (lod) return
@@ -54,12 +59,24 @@ export function construye (M, { op = {} } = {}) {
   cal(); M.caja(X0 - 0.28, T, Z1 - 0.1, X1 + 0.12, R, 0.42, lod ? 'b' : ''); const h = R + 0.42
   M.caja(X0, R, -0.14, X1, h, 0, 'b'); M.caja(X0, R, Z1, X0 + 0.14, h, -0.14, 'bf'); M.caja(X0 + 0.14, R, Z1, X1, h, Z1 + 0.14, 'bi'); M.caja(X1 - 0.14, R, -3.45, X1, h, -0.14, 'bf'); if (!lod) M.caja(X1 - 0.14, R, Z1 + 0.14, X1, h, -4.1, 'bt')
   // escalera a la azotea, maciza, pegada al costado derecho: sube de delante hacia atrás
+  if (tipo !== 3) {
   const n = 11; const za = -0.5; const zb = -3.45; const e = 0.75; const xs = X1; const xe = X1 + e; const A = (x, y, z) => [x, y, z]
   if (lod) M.cuad(A(xs, 0.2, za), A(xe, 0.2, za), A(xe, R, zb), A(xs, R, zb))
   else for (let i = 0; i < n; i++) { const y0 = R * i / n; const y1 = R * (i + 1) / n; const z0 = za + (zb - za) * i / n; const z1 = za + (zb - za) * (i + 1) / n; M.cuad(A(xs, y0, z0), A(xe, y0, z0), A(xe, y1, z0), A(xs, y1, z0)); M.cuad(A(xs, y1, z0), A(xe, y1, z0), A(xe, y1, z1), A(xs, y1, z1)) }
   M.caja(xs, 0, zb - 0.65, xe, R, zb, 'bif'); const y9 = 0.75
   M.cuad(A(xe + 0.08, 0, za + 0.05), A(xe + 0.08, 0, zb), A(xe + 0.08, R + 0.6, zb), A(xe + 0.08, y9, za + 0.05)); M.cuad(A(xe, 0, zb), A(xe, 0, za + 0.05), A(xe, y9, za + 0.05), A(xe, R + 0.6, zb)) // peto
   M.cuad(A(xe, y9, za + 0.05), A(xe + 0.08, y9, za + 0.05), A(xe + 0.08, R + 0.6, zb), A(xe, R + 0.6, zb)); M.cuad(A(xe, 0, za + 0.05), A(xe + 0.08, 0, za + 0.05), A(xe + 0.08, y9, za + 0.05), A(xe, y9, za + 0.05)); M.cuad(A(xe + 0.08, 0, zb), A(xe, 0, zb), A(xe, R + 0.6, zb), A(xe + 0.08, R + 0.6, zb))
+  }
+  if (tipo === 2) { // toldo de caña sobre cuatro palos
+    M.mat('madera', '#8a765c'); for (const x of [-2.6, 1.6]) for (const z of [-5.6, -2.2]) M.caja(x - 0.05, R, z - 0.05, x + 0.05, R + 2.1, z + 0.05, 'ab')
+    M.mat('tela', '#b9aa84').caja(-2.9, R + 2.1, -5.9, 1.9, R + 2.17, -1.9, ''); if (!lod) { M.mat('madera', '#8a765c'); for (let i = 0; i < 6; i++) M.caja(-2.85 + i * 0.94, R + 2, -5.95, -2.78 + i * 0.94, R + 2.1, -1.85, '') } return
+  }
+  if (tipo === 3) { // cuarto añadido a la izquierda, más bajo, con su ventana y cubierta plana
+    const q = [{ x: -5.9, y: F + 0.85, w: 1.7, h: 1.4 }]; M.mat('piedra', '#a39684').caja(-6.75, -3, -6.7, -3.5, 0.04, -0.3, lod ? 'bt' : 'b')
+    M.en(0, 0, -0.5, 0, () => { cal().muro(-6.6, 0, X0, T - 0.55, q, { prof: 0.16, paso: 9 }); hueco(q[0], -0.14, 2) })
+    M.en(-6.6, 0, 0, -Math.PI / 2, () => cal().muro(-6.5, 0, -0.5, T - 0.55, [], { paso: 9 })); M.en(0, 0, -6.5, Math.PI, () => cal().muro(-X0, 0, 6.6, T - 0.55, [], { paso: 9 }))
+    cal().caja(-6.85, T - 0.55, -6.7, X0, T - 0.4, -0.2, lod ? 'b' : ''); if (!lod) M.caja(-5, T - 0.4, -4.6, -4.5, T + 0.5, -4.1, 'b')
+  }
   // templete de la azotea con su losa volada
   const k0 = -1.7; const k1 = 0.7; const kz = -1.7; const kt = R + 1.35
   M.en(0, 0, kz, 0, () => { const q = [{ x: k0 + 0.2, y: R + 0.55, w: k1 - k0 - 0.4, h: 0.65 }]; cal().muro(k0, R, k1, kt, q, { prof: 0.12, paso: 9 }); hueco(q[0], -0.1, 3) })

@@ -1,23 +1,24 @@
 // Hotel del Quemado (hacia 1963): dos plantas de habitaciones con aletas quebradas en diente de sierra sobre un bajo retranqueado de pilotis.
+// Medidas: comparando con el club de al lado en las fotos 51 y 146, 12 crujías de 3,4 m y unos 16 m de fondo. Delante, la terraza de sombrajos redondos (foto 146).
 // Origen: centro de la fachada, a ras de suelo; +z mira al mar. La punta de las aletas está en z=0.
 export const id = 'quemado_hotel'
-export const huella = [[-17.2, -11.2], [17.2, -11.2], [17.2, 0], [-17.2, 0]]
+export const huella = [[-20.6, -16.2], [20.6, -16.2], [20.6, 0], [22, 5.2], [22, 13.4], [-13, 13.4], [-13, 5.2], [-20.6, 0]]
 export const vistas = [
   { desde: [-27, 1.2, 15], a: [-3, 5, -3], fov: 48, hora: 15.5, foto: 115 },
-  { desde: [-42, 22, 34], a: [-1, 4, -4], fov: 36, hora: 11, foto: 51 },
+  { desde: [-88, 44, 86], a: [1, 3, 0], fov: 24, hora: 11, foto: 146 },
   { desde: [-14, 5, 48], a: [0, 5, -3], fov: 42, hora: 11, foto: 50 },
   { desde: [5, 1.7, 7], a: [-4, 4.2, -3], fov: 65, hora: 11 },
   { desde: [32, 16, -34], a: [0, 4, -6], fov: 42, hora: 16 }
 ]
-export const luces = [[-9, 2.7, -3.2, 8], [-1, 2.7, -3.2, 8], [7, 2.7, -3.2, 8], [14, 2.7, -3.2, 8], [-2, 2.6, -11.9, 6]]
+export const luces = [[-11, 2.7, -3.2, 8], [-1, 2.7, -3.2, 8], [8, 2.7, -3.2, 8], [17, 2.7, -3.2, 8], [-2, 2.6, -16.9, 6], [-6, 3.7, 9.2, 5], [12, 3.7, 9.2, 5]]
 
-const CAL = '#f7f4ec'; const Y1 = 3.25; const PL = 2.95; const N = 12; const X0 = -17; const X1 = 17; const FO = -11; const W = (X1 - X0) / N; const YT = Y1 + PL * 2
+const CAL = '#f7f4ec'; const Y1 = 3.25; const PL = 2.95; const N = 12; const X0 = -20.4; const X1 = 20.4; const FO = -16; const W = (X1 - X0) / N; const YT = Y1 + PL * 2
 const ZV = -1.75 // plano de las vidrieras, al fondo de cada terracita
 const PERFIL = [[-0.62, 0], [0, 1.95], [-0.62, PL]] // canto de la aleta en una planta: [z, y]; saca pecho a dos tercios de altura
 
 export function construye (M, { P, azar }) {
   const lod = M.lod; const cal = () => M.mat('cal', CAL)
-  bajo(); frente(); testeroIzq(); testeroDer(); trasera(); cubierta()
+  bajo(); frente(); testeroIzq(); testeroDer(); trasera(); cubierta(); sombrajos()
 
   function aleta (x0, x1, y, zi, izq = true, der = true) { // tabique entre terracitas con el canto quebrado; mira a +z
     cal(); for (let i = 0; i < 2; i++) {
@@ -57,7 +58,7 @@ export function construye (M, { P, azar }) {
   function testeroIzq () {
     const L = -FO; const b0 = 0.35; const wB = 2.2; const corte = b0 + wB * 2 + 0.3 // en coordenadas locales: s=0 es la esquina trasera, s=L la del mar
     M.en(X0, 0, FO, -Math.PI / 2, () => { // local: +x va hacia el mar (z+), +z sale a la izquierda
-      const h = [0, 1].map(p => ({ x: corte + 0.55, y: Y1 + PL * p + 0.55, w: 0.85, h: 2.05 }))
+      const h = [0, 1].map(p => ({ x: corte + 2.9, y: Y1 + PL * p + 0.55, w: 0.95, h: 2.05 }))
       cal().muro(corte, Y1, L - 0.62, YT, h, { prof: 0.2, paso: 6 })
       for (let p = 0; p < 2; p++) for (let i = 0; i < 2; i++) { const [a, b] = [PERFIL[i], PERFIL[i + 1]]; const y = Y1 + PL * p; M.cuad([L - 0.62, y + a[1], 0], [L + a[0], y + a[1], 0], [L + b[0], y + b[1], 0], [L - 0.62, y + b[1], 0]) } // quiebro de la esquina
       for (const q of h) {
@@ -84,18 +85,18 @@ export function construye (M, { P, azar }) {
   }
 
   function bajo () {
-    const zf = -4.6; const h = []; for (let i = 0; i < 8; i++) h.push({ x: -10.6 + i * 3.2, y: 0.08, w: 2.7, h: 2.55 })
+    const zf = -4.6; const h = []; for (let i = 0; i < 10; i++) h.push({ x: -13 + i * 3.2, y: 0.08, w: 2.7, h: 2.55 })
     M.en(0, 0, zf, 0, () => {
-      M.mat('cal', '#e6dfd1').muro(-11.4, -1, 15.4, Y1 - 0.3, h, { prof: 0.14, paso: 6 })
+      M.mat('cal', '#e6dfd1').muro(-13.8, -1, 18.8, Y1 - 0.3, h, { prof: 0.14, paso: 6 })
       h.forEach(q => { if (lod) { M.mat('vidrio').cuad([q.x, q.y, 0.03], [q.x + q.w, q.y, 0.03], [q.x + q.w, q.y + q.h, 0.03], [q.x, q.y + q.h, 0.03]); return } P.ventana(M, q, { hojas: 3, color: '#d8d2c2', alfeizar: false, prof: 0.12 }) })
     })
     // machón de piedra bajo el testero, costados y suelo de la galería
-    M.mat('piedra', '#857d70'); M.caja(-16.3, -1, FO + 0.6, -11.4, Y1 - 0.3, -2.2, 'ab'); M.caja(15.4, -1, FO + 0.6, 16.4, Y1 - 0.3, -2.6, 'ab')
-    M.mat('losa', '#aaa294').caja(-16.9, -1, zf, 16.9, 0.08, -0.6, 'bt')
-    for (let i = 0; i <= 5; i++) { const x = -11 + i * 5.45; if (x < -11.2 || x > 16.6) continue; cal().cilindro(x, 0.05, -1.35, 0.17, Y1 - 0.3, 0.17, 12, { tapa: false }) }
+    M.mat('piedra', '#857d70'); M.caja(-19.6, -1, FO + 0.6, -13.8, Y1 - 0.3, -2.2, 'ab'); M.caja(18.8, -1, FO + 0.6, 19.8, Y1 - 0.3, -2.6, 'ab')
+    M.mat('losa', '#aaa294').caja(-20.3, -1, zf, 20.3, 0.08, -0.6, 'bt')
+    for (let i = 0; i <= 6; i++) { const x = -13.4 + i * 5.45; cal().cilindro(x, 0.05, -1.35, 0.17, Y1 - 0.3, 0.17, 12, { tapa: false }) }
     if (lod) return
-    for (let i = 0; i < 6; i++) { // veladores bajo los pilotis
-      const x = -8 + i * 3.9 + azar.entre(-0.4, 0.4); const z = -2.8 + azar.entre(-0.3, 0.3); M.mat('metal', '#d8d5cb').cilindro(x, 0.08, z, 0.03, 0.8, 0.03, 5, { tapa: false }); M.mat('liso', '#e8e4d9').cilindro(x, 0.78, z, 0.4, 0.81, 0.4, 12, { suelo: true })
+    for (let i = 0; i < 7; i++) { // veladores bajo los pilotis
+      const x = -10 + i * 4.2 + azar.entre(-0.4, 0.4); const z = -2.8 + azar.entre(-0.3, 0.3); M.mat('metal', '#d8d5cb').cilindro(x, 0.08, z, 0.03, 0.8, 0.03, 5, { tapa: false }); M.mat('liso', '#e8e4d9').cilindro(x, 0.78, z, 0.4, 0.81, 0.4, 12, { suelo: true })
       for (let j = 0; j < 3; j++) { const g = j * 2.1 + azar(); M.en(x + Math.sin(g) * 0.8, 0.08, z + Math.cos(g) * 0.8, g + Math.PI, () => { M.mat('metal', '#3a3f3d'); for (const a of [-0.19, 0.17]) { M.caja(a, 0, -0.2, a + 0.022, 0.84, -0.18, 'b'); M.caja(a, 0, 0.17, a + 0.022, 0.44, 0.19, 'ab') } M.mat('madera', '#a8794c').caja(-0.2, 0.43, -0.2, 0.2, 0.46, 0.2, ''); M.caja(-0.19, 0.6, -0.205, 0.19, 0.83, -0.175) }) }
     }
   }
@@ -105,8 +106,8 @@ export function construye (M, { P, azar }) {
       const h = []; for (let p = 0; p < 2; p++) for (let i = 0; i < 12; i++) h.push({ x: X0 + W * i + 0.55, y: Y1 + PL * p + 1.35, w: W - 1.1, h: 0.9 })
       cal().muro(X0, Y1, X1, YT, h, { prof: 0.16, paso: 8 })
       if (lod) for (let p = 0; p < 2; p++) { const y = Y1 + PL * p + 1.35; M.mat('vidrio').cuad([X0 + 0.6, y, 0.03], [X1 - 0.6, y, 0.03], [X1 - 0.6, y + 0.9, 0.03], [X0 + 0.6, y + 0.9, 0.03]) } else for (const q of h) P.ventana(M, q, { hojas: 3, color: '#d8d2c2', prof: 0.14 })
-      const b = [{ x: 0.9, y: 0.05, w: 2.2, h: 2.4 }, { x: -9, y: 1.2, w: 1.6, h: 1 }, { x: -5, y: 1.2, w: 1.6, h: 1 }, { x: 6, y: 1.2, w: 1.6, h: 1 }, { x: 10, y: 1.2, w: 1.6, h: 1 }]
-      M.en(0, 0, -0.6, 0, () => { M.mat('cal', '#ebe5d8').muro(-15.4, -1, 11.4, Y1 - 0.3, b, { paso: 8 }); P.puerta(M, b[0], { cristal: true, color: '#58727c' }); for (const q of b.slice(1)) P.ventana(M, q, { color: '#d8d2c2' }) })
+      const b = [{ x: 0.9, y: 0.05, w: 2.2, h: 2.4 }, { x: -13, y: 1.2, w: 1.6, h: 1 }, { x: -6, y: 1.2, w: 1.6, h: 1 }, { x: 6, y: 1.2, w: 1.6, h: 1 }, { x: 11, y: 1.2, w: 1.6, h: 1 }]
+      M.en(0, 0, -0.6, 0, () => { M.mat('cal', '#ebe5d8').muro(-18.8, -1, 13.8, Y1 - 0.3, b, { paso: 8 }); P.puerta(M, b[0], { cristal: true, color: '#58727c' }); for (const q of b.slice(1)) P.ventana(M, q, { color: '#d8d2c2' }) })
       cal().caja(X0 - 0.12, Y1 - 0.3, 0, X1 + 0.12, Y1, 0.12, 't'); M.caja(X0 - 0.03, YT, 0, X1 + 0.03, YT + 0.22, 0.05, 'at')
       M.caja(0.2, 2.62, -0.6, 3.8, 2.76, 1.6, 't'); if (!lod) for (const x of [0.35, 3.55]) M.caja(x, 0, 1.4, x + 0.1, 2.62, 1.5, 'ab')
     })
@@ -114,7 +115,27 @@ export function construye (M, { P, azar }) {
 
   function cubierta () { // azotea encalada con un cuerpo corrido algo más alto, que arranca pasada la esquina izquierda (foto 51)
     M.mat('cal', '#eeeadf').cuad([X0 - 0.03, YT + 0.22, -0.5], [X1 + 0.03, YT + 0.22, -0.5], [X1 + 0.03, YT + 0.22, FO - 0.05], [X0 - 0.03, YT + 0.22, FO - 0.05])
-    cal().caja(-11.2, YT + 0.22, -10.2, 16.2, YT + 0.8, -4.4, 'b'); if (lod) return
-    cal(); for (const x of [-14, -13]) M.caja(x, YT + 0.22, -8, x + 0.5, YT + 1.1, -7.5, 'b')
+    cal().caja(-13.6, YT + 0.22, FO + 0.8, 19.6, YT + 0.8, -4.4, 'b'); if (lod) return
+    cal(); for (const x of [-17, -16]) M.caja(x, YT + 0.22, -8, x + 0.5, YT + 1.1, -7.5, 'b')
+  }
+
+  // Terraza de tierra y piedra entre el hotel y la arena: barandilla de palos, ocho sombrajos redondos de brezo encalado y una pérgola (foto 146)
+  function sombrajos () {
+    const A = -12.8; const B = 21.8; const z0 = 5.2; const z1 = 13.2; const y = 1.25; const palo = (x, z, a, b, r = 0.06) => M.mat('madera', '#7d6a52').cilindro(x, a, z, r, b, r * 0.9, 5, { tapa: false })
+    M.mat('piedra', '#8d8373').caja(A, -1.6, z0, B, y - 0.02, z1, lod ? 'bt' : 'b'); M.mat('tierra', '#a29274'); const n = lod ? 1 : 7; for (let i = 0; i < n; i++) { const a = A + (B - A) * i / n; const b = A + (B - A) * (i + 1) / n; M.cuad([a, y, z1 - 0.3], [b, y, z1 - 0.3], [b, y, z0 + 0.1], [a, y, z0 + 0.1]) }
+    if (!lod) for (let i = 0; i < 5; i++) M.mat('piedra', '#9b9080').caja(-3 - 1.4, -0.3, z0 - 0.35 * (i + 1), -3 + 1.4, y * (5 - i) / 6, z0 - 0.35 * i, 'bt')
+    const L = lod ? 6 : 18; for (let i = 0; i <= L; i++) { const x = A + 0.15 + (B - A - 0.3) * i / L; palo(x, z1 - 0.15, y - 0.4, y + 1.05) }
+    M.mat('madera', '#8a765c'); for (const h of [0.55, 1]) M.caja(A, y + h - 0.045, z1 - 0.2, B, y + h + 0.045, z1 - 0.1, '')
+    for (let i = 0; i < 8; i++) {
+      const x = A + 2.6 + i * 2.85 + azar.entre(-0.2, 0.2); const z = z1 - 2 + azar.entre(-0.35, 0.35); const g = azar() * 6; const m = lod ? 8 : 14; palo(x, z, y, y + 2.6, 0.07)
+      M.en(x, y, z, g, () => { M.mat('tela', azar.de(['#d8cdb0', '#cfc3a4', '#e2d8bf'])).torno(lod ? [[1.45, 2.02], [0, 2.85]] : [[1.45, 1.86], [1.45, 2.02], [0.85, 2.4], [0.1, 2.8], [0, 2.85]], m); if (!lod) M.mat('tela', '#8f7f5f').torno([[0, 2.7], [1.42, 1.9]], m) })
+      if (lod) continue; M.mat('liso', '#e8e4d9').cilindro(x, y + 0.7, z, 0.5, y + 0.74, 0.5, 12, { suelo: true })
+      for (let j = 0; j < 4; j++) { const a = g + j * 1.57 + azar() * 0.3; M.en(x + Math.sin(a) * 0.95, y, z + Math.cos(a) * 0.95, a + Math.PI, () => { M.mat('madera', '#a8794c'); for (const u of [-0.2, 0.17]) { M.caja(u, 0, -0.2, u + 0.03, 0.84, -0.17, 'b'); M.caja(u, 0, 0.17, u + 0.03, 0.44, 0.2, 'ab') } M.caja(-0.21, 0.43, -0.2, 0.21, 0.47, 0.2, ''); M.caja(-0.2, 0.6, -0.205, 0.2, 0.83, -0.175) }) }
+    }
+    // pérgola de cañizo al fondo, junto a la bajada de coches
+    for (const x of [11.6, 14.6, 17.6, 20.6]) for (const z of [z0 + 0.6, z0 + 4]) palo(x, z, y, y + 2.6, 0.07)
+    M.mat('tela', '#b3a47e').caja(11.2, y + 2.6, z0 + 0.2, 21, y + 2.68, z0 + 4.4, ''); if (lod) return
+    M.mat('madera', '#7d6a52'); for (let i = 0; i < 9; i++) M.caja(11.3 + i * 1.18, y + 2.5, z0 + 0.1, 11.38 + i * 1.18, y + 2.6, z0 + 4.5, '')
+    for (let i = 0; i < 9; i++) { const x = A + 1.5 + i * 3.7 + azar.entre(-0.5, 0.5); M.mat('liso', '#a5745c').cilindro(x, y, z0 + 0.6, 0.2, y + 0.4, 0.27, 9); M.mat('tela', '#4d5a35').esfera(x, y + 0.65, z0 + 0.6, 0.36, 6) }
   }
 }

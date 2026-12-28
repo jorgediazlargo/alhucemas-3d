@@ -1,16 +1,17 @@
 // Club de playa del Quemado (hacia 1963): terraza larga sobre casetas, restaurante de losa ondulada y arco acristalado.
-// Origen: nivel de la arena, centro de la fachada; +z mira al mar.
+// Origen: nivel de la arena, centro de la fachada alta; +z mira al mar. La terraza baja avanza DZ m hacia la playa: en la foto 146 es mucho más honda que el comedor.
 export const id = 'quemado_club'
-export const huella = [[-31.6, -16], [18.9, -16], [18.9, -9.4], [31.2, -9.4], [31.2, 0], [30.7, 0], [30.7, 4.4], [28.3, 4.4], [28.3, 0], [-28.3, 0], [-28.3, 4.4], [-30.7, 4.4], [-30.7, 0], [-31.6, 0]]
+export const huella = [[-31.6, -16], [18.9, -16], [18.9, -9.4], [31.2, -9.4], [31.2, 6.5], [30.7, 6.5], [30.7, 10.9], [28.3, 10.9], [28.3, 6.5], [-28.3, 6.5], [-28.3, 10.9], [-30.7, 10.9], [-30.7, 6.5], [-31.6, 6.5]]
 export const vistas = [
   { desde: [-34, 6, 62], a: [1, 4.6, -4], fov: 40, hora: 11, foto: 50 },
-  { desde: [-62, 36, 52], a: [-2, 3, -6], fov: 38, hora: 11, foto: 51 },
+  { desde: [-88, 50, 92], a: [-2, 3, -2], fov: 30, hora: 11, foto: 146 },
   { desde: [6, 1.6, 10], a: [17, 4.2, -5], fov: 60, hora: 11, foto: 115 },
   { desde: [60, 30, 62], a: [-2, 4, -6], fov: 38, hora: 11, foto: 143 },
   { desde: [-22, 4.4, -1.2], a: [2, 5.2, -7], fov: 65, hora: 17 }
 ]
 const FAROLAS = [-24, -14.5, -5, 4.5, 14, 23.5]
-export const luces = [...FAROLAS.map(x => [x, 3.2, 1.5, 7]), [-3, 6.2, -10, 10], [8, 6.2, -10, 10], [-11.4, 6.2, -8, 7], [-23, 6.2, -10, 8]]
+const DZ = 6.5
+export const luces = [...FAROLAS.map(x => [x, 3.2, 1.5 + DZ, 7]), [-3, 6.2, -10, 10], [8, 6.2, -10, 10], [-11.4, 6.2, -8, 7], [-23, 6.2, -10, 8]]
 
 const CAL = '#f7f4ec'; const PIEDRA = '#8d877c'; const SUELO = '#a79f91'
 const YT = 2.7 // terraza baja
@@ -26,13 +27,20 @@ const MACHONES = [[-31.3, -29.4], [-28.3, -26.5], [-25.6, -23.8], [-22.9, -21.1]
 export function construye (M, { P, azar }) {
   const lod = M.lod
   const cal = () => M.mat('cal', CAL)
-  terraza(); escalera(-29.5); escalera(29.5); restaurante(); mirador(); ala(); arco(); murosDetras()
-  if (!lod) farolas()
+  terraza(); M.en(0, 0, DZ, 0, () => { frente(); escalera(-29.5); escalera(29.5); if (!lod) farolas() }); restaurante(); mirador(); ala(); arco(); murosDetras()
   muebles()
 
   function terraza () {
     // suelo y canto de la losa
-    M.mat('losa', SUELO); suelo(-31.2, -9.3, 31.2, 0, YT, 8)
+    M.mat('losa', SUELO); suelo(-31.2, -9.3, 31.2, -1.4, YT, 8); suelo(-31.2, -1.4, 31.2, DZ, YT, 8)
+    // costados de la parte que avanza, y murete de piedra que cierra la terraza por detrás, a la derecha del restaurante
+    cal().caja(-31.2, -1, -9.3, -30.95, YT, DZ - 0.5, 'ab'); M.caja(30.95, -1, -9.3, 31.2, YT, DZ - 0.5, 'ab')
+    M.mat('piedra', PIEDRA).caja(18.7, YT, -9.4, 31.2, YT + 1.25, -9.05, 'b'); cal().caja(18.7, YT + 1.25, -9.45, 31.2, YT + 1.37, -9, 'b')
+    M.mat('piedra', PIEDRA).cuad([31.2, -1, -9.4], [18.7, -1, -9.4], [18.7, YT, -9.4], [31.2, YT, -9.4])
+    antepecho([-31.12, -8.6], [-31.12, DZ], 7); antepecho([31.12, DZ], [31.12, -9], 8)
+  }
+
+  function frente () { // todo lo que da a la arena: canto, casetas y antepecho
     cal().caja(-31.2, 2.4, -2.2, 31.2, YT, 0.02, 'a')
     // casetas: fondo oscuro, machones, puertas y celosías
     M.mat('cal_vieja', '#cfc8ba').cuad([-31.2, -1, -2.1], [27.4, -1, -2.1], [27.4, 2.4, -2.1], [-31.2, 2.4, -2.1])
@@ -41,14 +49,10 @@ export function construye (M, { P, azar }) {
       const s = MACHONES[i + 1]; if (!s) return; const w = s[0] - b
       if (w < 1.35) puertaCaseta(b, w); else celosia(b, w)
     })
-    cal().caja(-31.2, -1, -9.3, -30.95, YT, -0.5, 'ab'); cal().caja(30.95, -1, -9.3, 31.2, YT, -0.5, 'ab')
     // porche abierto del extremo derecho
     M.mat('piedra', PIEDRA).cuad([27.4, -1, -4], [31, -1, -4], [31, 2.4, -4], [27.4, 2.4, -4]); cal().caja(27.1, -1, -4, 27.4, 2.4, -0.5, 'ab'); M.cuad([27.4, 2.4, -4], [31, 2.4, -4], [31, 2.4, -2.2], [27.4, 2.4, -2.2])
-    // murete de piedra que cierra la terraza por detrás, a la derecha del restaurante, y cara trasera
-    M.mat('piedra', PIEDRA).caja(18.7, YT, -9.4, 31.2, YT + 1.25, -9.05, 'b'); cal().caja(18.7, YT + 1.25, -9.45, 31.2, YT + 1.37, -9, 'b')
-    M.mat('piedra', PIEDRA).cuad([31.2, -1, -9.4], [18.7, -1, -9.4], [18.7, YT, -9.4], [31.2, YT, -9.4])
     // antepecho: dados blancos y paños de barrotes blancos
-    antepecho([-28.35, 0], [28.35, 0], 30); antepecho([-31.12, -8.6], [-31.12, 0], 4); antepecho([31.12, 0], [31.12, -9], 5)
+    antepecho([-28.35, 0], [28.35, 0], 30); 
     antepecho([-31.2, 0], [-30.65, 0], 0); antepecho([30.65, 0], [31.2, 0], 0)
   }
 
@@ -221,11 +225,12 @@ export function construye (M, { P, azar }) {
   function muebles () {
     const LONA = ['#c8553d', '#3d6b8f', '#e4dcc4', '#d9a441', '#5a8a6a']
     ;[-26, -21.6, -17.4, -12.6, -8, -3.4, 1, 8.6, 13, 17.2, 21.8, 26].forEach((x0, i) => {
-      const x = x0 + azar.entre(-0.4, 0.4); const z = -2.5 + azar.entre(-0.5, 0.4)
+      const x = x0 + azar.entre(-0.4, 0.4); const z = DZ - 2.5 + azar.entre(-0.5, 0.4)
       if (i % 4 === 1) sombrillaCerrada(x, YT, z, '#efeadc'); else if (i % 4 === 3) sombrillaAbierta(x, YT, z, '#efeadc', i === 3 ? '#3d6b8f' : '#b5473a'); else sombrillaPaja(x, YT, z)
       if (lod) return; mesa(x, YT, z); const c = azar.de(LONA); const g0 = azar() * 6.28; const k = i % 3 ? 4 : 3
       for (let j = 0; j < k; j++) { const g = g0 + j / k * 6.2832 + azar.entre(-0.2, 0.2); silla(x + Math.sin(g) * 0.82, YT, z + Math.cos(g) * 0.82, g + Math.PI + azar.entre(-0.25, 0.25), c) }
     })
+    ;[-28.5, -23, -17, -11, -5.4, 0.4, 10.6, 16, 21, 27].forEach((x0, i) => { const x = x0 + azar.entre(-0.5, 0.5); const z = 1.4 + azar.entre(-0.8, 0.8); if (i % 3 === 1) sombrillaPaja(x, YT, z); else if (i % 3 === 2) sombrillaAbierta(x, YT, z, '#efeadc', i === 5 ? '#d9a441' : '#4f7a5c'); if (lod) return; mesa(x, YT, z); const g0 = azar() * 6; for (let j = 0; j < 3; j++) { const g = g0 + j * 2.1; silla(x + Math.sin(g) * 0.82, YT, z + Math.cos(g) * 0.82, g + Math.PI, azar.de(LONA)) } })
     if (lod) return
     for (const [x, z] of [[-5.2, -9.4], [-2.6, -10.2], [0, -9.2], [16.9, -9.6]]) { mesa(x, YU, z); for (const g of [0.4, 2.6, 4.5]) silla(x + Math.sin(g) * 0.8, YU, z + Math.cos(g) * 0.8, g + Math.PI, '#e4dcc4') }
   }
