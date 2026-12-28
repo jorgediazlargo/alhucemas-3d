@@ -5,7 +5,7 @@ import * as P from '../gen/piezas.mjs'; import { Malla, azar } from '../gen/mall
 import { pinta, soloLosUsados } from '../gen/modelos.mjs'
 import { sirve } from './servidor.mjs'; import { abreNavegador } from './navegador.mjs'
 const [mod, sal0] = process.argv.slice(2).filter(a => !a.startsWith('--')); const op = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => a.slice(2).split('=')))
-soloLosUsados(); const m = await import(path.resolve('gen', mod + '.mjs')); const D = fs.mkdtempSync(path.join(os.tmpdir(), 'foto-')); fs.mkdirSync(D + '/t'); for (const f of fs.readdirSync('web/pub/t')) fs.copyFileSync('web/pub/t/' + f, D + '/t/' + f)
+soloLosUsados(); const m = await import(path.resolve('gen', mod + '.mjs')); const D = fs.mkdtempSync(path.join(os.tmpdir(), 'foto-')); fs.mkdirSync(D + '/t'); for (const f of fs.readdirSync('web/pub/t')) fs.copyFileSync('web/pub/t/' + f, D + '/t/' + f); fs.copyFileSync('datos/gente/huesos.bin', D + '/huesos.bin')
 const lod = 'lejos' in op ? 1 : 0; const M = new Malla(lod); const H = new Malla(lod); m.construye(M, { P, azar: azar(m.id || mod), hojas: H, op })
 const S = new Malla(); S.mat('tierra', '#b3a184'); for (let i = -8; i < 8; i++) for (let j = -8; j < 8; j++) S.cuad([i * 5, 0, j * 5 + 5], [i * 5 + 5, 0, j * 5 + 5], [i * 5 + 5, 0, j * 5], [i * 5, 0, j * 5])
 const sinSuelo = m.sinSuelo; const E = escenaRayos(sinSuelo ? [M] : [M, S]); const partes = []; const inst = !!m.instancia
@@ -14,7 +14,7 @@ for (const [n, k] of [['pieza', M], ['hojas', H], ['suelo', S]]) { if (!k.nv || 
 const bin = zlib.gzipSync(junta(partes)); fs.writeFileSync(D + '/pieza.bin.gz', bin)
 await esb.build({ entryPoints: ['pruebas/banco.js'], bundle: true, format: 'esm', outfile: D + '/banco.js', logLevel: 'error' }); fs.writeFileSync(D + '/index.html', '<!doctype html><meta charset=utf-8><style>body{margin:0;overflow:hidden;background:#000}</style><script type=module src=banco.js></script>')
 const [w, h] = (op.tam || '960x640').split('x').map(Number); const sv = await sirve([D]); const nav = await abreNavegador(); const pg = await nav.newPage({ viewport: { width: w, height: h } }); pg.on('console', c => { if ((c.type() === 'error' || /THREE|shader/i.test(c.text())) && !/status of 404|GPU stall/.test(c.text())) console.log('[consola]', c.text().slice(0, 1500)) }); pg.on('pageerror', e => console.log('[error]', e.message))
-await pg.goto(sv.url); await pg.waitForFunction('window.listo', null, { timeout: 90000 }); const F = []; let inf
+await pg.goto(sv.url + (op.uT ? '?uT=' + op.uT : '')); await pg.waitForFunction('window.listo', null, { timeout: 90000 }); const F = []; let inf
 const suyas = m.rig && 'cara' in op ? [{ desde: [0.25, 1.52, 0.95], a: [0, 1.5, 0], fov: 32, hora: 10.5 }, { desde: [0.9, 1.6, 0.3], a: [0, 1.5, 0], fov: 32, hora: 10.5 }] : m.rig && ('andar' in op || 'fila' in op) ? 'andar' in op ? [{ desde: [7.5, 1.3, 0], a: [0, 0.85, 0], fov: 32, hora: 11 }, { desde: [3.2, 1.5, 6.6], a: [0, 0.85, -0.2], fov: 38, hora: 11 }] : [{ desde: [0, 1.6, 5.4], a: [0, 0.9, 0], fov: 32, hora: 10.5 }, { desde: [0, 1.62, 2.6], a: [0, 1.4, 0], fov: 36, hora: 10.5 }, { desde: [0, 1.62, -2.6], a: [0, 1.4, 0], fov: 36, hora: 10.5 }] : m.vistas
 const vs = 'vista' in op ? [suyas[+op.vista]] : suyas
 if (op.cam) { const q = op.cam.split(',').map(Number); vs.splice(0, 9, { desde: q.slice(0, 3), a: q.slice(3, 6), fov: q[6] || 32, hora: q[7] || 10.5 }) } // --cam=desde x,y,z,hacia x,y,z,campo,hora

@@ -1,6 +1,6 @@
-// Persona inventada, a la europea de los años 60. La hace herramientas/modelos/gente.py
-import { persona } from './_persona.mjs'
+// Camarero con la bandeja. Cuerpo y ropa: herramientas/modelos/gente.py
+import { con, MANO_I } from './_carga.mjs'
 export const quieto = true
-const vistas0 = [{ desde: [0.5, 1.55, 2], a: [0, 1.35, 0], fov: 34, hora: 10.5 }, { desde: [2.9, 1.4, 1.2], a: [0, 0.75, 0], fov: 42, hora: 10.5 }, { desde: [0.8, 1.6, 3.2], a: [0, 0.85, 0], fov: 38, hora: 10.5 }, { desde: [-1.9, 1.6, -2.6], a: [0, 0.85, 0], fov: 38, hora: 17 }]
-const copias0 = [[0, 0, 0, 0, 1, [1, 1, 0.98, 0]]]
-export const { id, instancia, huellaModelo, construye, vistas, copias, pesoPaso, rig } = persona('camarero', { quieto: true, copias: copias0, vistas: vistas0 })
+export const { id, instancia, huellaModelo, construye, vistas, copias, pesoPaso, rig, base, corte } = con('camarero', 'hombre_camisa', [
+  { h: MANO_I, dibuja: (M, lod, p) => { const [x, y, z] = p(MANO_I, [0.07, 0, 0]); M.mat('metal', '#83878a').cilindro(x - 0.1, y - 0.14, z + 0.02, 0.17, y - 0.128, 0.175, lod ? 7 : 20) } }
+], { quieto: true })

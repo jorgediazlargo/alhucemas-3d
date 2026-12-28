@@ -1,6 +1,7 @@
-// Persona inventada, a la europea de los años 60. La hace herramientas/modelos/gente.py
-import { persona } from './_persona.mjs'
+// Hombre sentado con el periódico doblado en las rodillas. Cuerpo y ropa: herramientas/modelos/gente.py
+import { con, CADERA } from './_carga.mjs'
+import { SENTADO } from './_persona.mjs'
 export const quieto = true
-const vistas0 = [{ desde: [0.5, 1.55, 2], a: [0, 1.0, 0], fov: 34, hora: 10.5 }, { desde: [2.9, 1.4, 1.2], a: [0, 0.75, 0], fov: 42, hora: 10.5 }, { desde: [0.8, 1.6, 3.2], a: [0, 0.85, 0], fov: 38, hora: 10.5 }, { desde: [-1.9, 1.6, -2.6], a: [0, 0.85, 0], fov: 38, hora: 17 }]
-const copias0 = [[-0.65, 0, 0, 0.3, 1, [0.96, 0.95, 0.9, 0]], [0.65, 0, 0, -0.5, 1, [0.7, 0.8, 0.9, 0]]]
-export const { id, instancia, huellaModelo, construye, vistas, copias, pesoPaso, rig } = persona('hombre_sentado', { quieto: true, copias: copias0, vistas: vistas0 })
+export const { id, instancia, huellaModelo, construye, vistas, copias, pesoPaso, rig, base, corte } = con('hombre_sentado', 'hombre_camisa', [
+  { h: CADERA, dibuja: (M, lod, p) => { const [x, y, z] = p(0); M.en(x, y + 0.095, z + 0.28, 0.3, () => M.gira('x', 0.08, () => { M.mat('tela', '#b5b0a2').caja(-0.15, 0, -0.1, 0.15, 0.012, 0.1, ''); if (!lod) { M.mat('tela', '#6f6c66'); for (let i = 0; i < 5; i++) M.cuad([-0.13, 0.0135, 0.075 - i * 0.034], [0.13, 0.0135, 0.075 - i * 0.034], [0.13, 0.0135, 0.052 - i * 0.034], [-0.13, 0.0135, 0.052 - i * 0.034]) } })) } }
+], { quieto: true, vistas: SENTADO })

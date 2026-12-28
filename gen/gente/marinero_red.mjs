@@ -1,6 +1,5 @@
-// Marinero con la red echada al hombro, camino del barco.
-import { con } from './_carga.mjs'
-export const { id, instancia, huellaModelo, construye, vistas, copias, pesoPaso, rig, base, pose, corte } = con('marinero_red', 'pescador', (M, azar, lod) => {
-  M.mat('tela', '#5b4030'); const n = lod ? 1 : 4; for (let i = 0; i < n; i++) { const k = i * 0.035; M.tubo([[0.17 + k * 0.5, 0.78 + k * 2, 0.2 + k * 0.4], [0.19 + k * 0.4, 1.2, 0.2], [0.17 + k * 0.6, 1.49 + k * 0.3, 0.02], [0.17 + k * 0.7, 1.2, -0.2 - k * 0.3], [0.15 + k, 0.62 + k * 2, -0.24]], lod ? 0.1 : 0.062, 6) }
-  if (!lod) { M.mat('corteza', '#b08a5a'); for (let i = 0; i < 5; i++) M.caja(0.23, 0.82 + i * 0.12, 0.2, 0.29, 0.86 + i * 0.12, 0.27, '') }
-}, { pose: { L: [0.35, 1.5] } })
+// Marinero con la red echada al hombro, camino del barco. Cuerpo y ropa: herramientas/modelos/gente.py
+import { con, pano, camino, ESPALDA } from './_carga.mjs'
+export const { id, instancia, huellaModelo, construye, vistas, copias, pesoPaso, rig, base, corte } = con('marinero_red', 'pescador', [
+  { h: ESPALDA, dibuja: (M, lod, p) => { const [x, y, z] = p(6, [0.07, 0.07, 0]); const L = [[0, y - 0.6, z + 0.2], [0, y - 0.3, z + 0.2], [0, y - 0.06, z + 0.16], [0, y + 0.035, z + 0.03], [0, y + 0.01, z - 0.11], [0, y - 0.16, z - 0.2], [0, y - 0.45, z - 0.23], [0, y - 0.8, z - 0.24]]; pano(M, (u, v) => { const [, a, b] = camino(L, v); const s = u * 2 - 1; const w = 0.10 + 0.04 * Math.abs(v - 0.45) * 2; const o = Math.sin(u * 22 + Math.sin(v * 7) * 1.5) * 0.013; const borde = Math.abs(s) ** 3 * 0.045; const fuera = v < 0.42 ? 1 : -1; return [x + s * w + 0.012 * Math.sin(v * 13), a - borde + o * (v > 0.3 && v < 0.6 ? 1 : 0.2) + (v < 0.05 || v > 0.95 ? 0.03 * Math.sin(u * 9) : 0), b + fuera * (o - borde) * (v > 0.36 && v < 0.55 ? 0.2 : 1)] }, lod ? 3 : 14, lod ? 6 : 22); if (!lod) { M.mat('corteza', '#b08a5a'); for (let i = 0; i < 5; i++) M.caja(x + 0.03 + (i % 2) * 0.02, y - 0.56 + i * 0.095, z + 0.195, x + 0.085 + (i % 2) * 0.02, y - 0.525 + i * 0.095, z + 0.235, '') } } }
+])

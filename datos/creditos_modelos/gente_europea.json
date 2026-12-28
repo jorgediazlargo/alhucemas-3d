@@ -1,8 +1,0 @@
-{
- "id": "gente_europea",
- "titulo": "MakeHuman base mesh (cuerpo humano)",
- "autor": "MakeHuman Team, Data Collection AB, Joel Palmius, Jonas Hauquier",
- "licencia": "CC0 1.0",
- "enlace": "http://www.makehumancommunity.org",
- "cambios": "Sólo la forma del cuerpo, cabeza y manos, en 26 personas y 16 caras inventadas; ropa, pelo, objetos y pintura propios (herramientas/modelos/gente.py y herramientas/caras.py)"
-}

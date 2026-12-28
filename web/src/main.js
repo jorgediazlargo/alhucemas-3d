@@ -7,6 +7,8 @@ import { cargaTexturas, cargaPisos, cargaModelos } from './texturas.js'
 import { cargaPena } from './terreno.glsl.js' // terreno
 import { trae, cuenta } from './trozos.js'
 import { Bajador, Teselas, pon } from './teselas.js'
+import { ponHuesos } from './gente.glsl.js'
+import { lee as leeHuesos } from './huesos.js'
 import { Copias } from './copias.js'
 import { creaMar } from './mar.js'
 import { Andar, Suelo } from './andar.js'
@@ -41,16 +43,16 @@ const lento = setInterval(() => { if (performance.now() - ultimo > 7000) ui.lent
 const baja = new Bajador(movil ? 1 : 2); const ind = J.ind = JSON.parse(new TextDecoder().decode(await trae(B.m + R('indice.json'))))
 const vuelta = (() => { try { const v = JSON.parse(sessionStorage.getItem('vuelta')); sessionStorage.removeItem('vuelta'); return v } catch { return null } })()
 const INI = FOTO ? { x: num('x', 0), z: num('z', 0), y: num('y', 1.7) } : ui.portada
-const pideT = f => trae(f); const suma = n => { cuenta.total += n || 0 }; cuenta.total = cuenta.bajado; for (const f of ['color.webp', 'rugosidad.webp', 'normal.webp', movil ? 'rotulos_m.webp' : 'rotulos.webp', 'ruido.webp', 'hojas.webp']) suma(ind.tex[f]); for (const k of [...FOTO ? ['choque'] : [], 'objL', 'copias', 'horizonte', 'fondo']) if (ind[k]) suma(ind[k].b); suma(ind.mapa.j)
+const pideT = f => trae(f); const suma = n => { cuenta.total += n || 0 }; cuenta.total = cuenta.bajado; for (const f of ['color.webp', 'rugosidad.webp', 'normal.webp', movil ? 'rotulos_m.webp' : 'rotulos.webp', 'ruido.webp', 'hojas.webp']) suma(ind.tex[f]); for (const k of [...FOTO ? ['choque'] : [], 'objL', 'huesos', 'copias', 'horizonte', 'fondo']) if (ind[k]) suma(ind[k].b); suma(ind.mapa.j)
 const pide = (f, modo, b, orden) => { suma(b); return baja.pide(B.m + R(f), modo, !J.listo, orden) }
 const te = J.te = new Teselas(e, ind, baja, { base: B.m, nombre: R, radio: num('radio', movil ? 125 : 235), lejos: movil ? 1500 : 4000 })
 te.suma = suma
 const im = async f => createImageBitmap(new Blob([await trae(B.m + R(f))]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
-const tex = cargaTexturas(r, pideT, B.t, movil, R); const fotos = () => ind.mod?.n ? cargaModelos(r, f => trae(f, false), B.t, movil, R, ind.mod) : null; const pOL = ind.objL ? baja.pide(B.m + R(ind.objL.f), 'tesela', true, -9) : null; const pCo = baja.pide(B.m + R(ind.copias.f), 'crudo', true, -9); const pHo = ind.horizonte ? baja.pide(B.m + R(ind.horizonte.f), 'tesela', true, -8) : null; const pFo = ind.fondo ? im('fondo.webp') : null; const pMa = trae(B.m + R('mapa.json'))
+const tex = cargaTexturas(r, pideT, B.t, movil, R); const fotos = () => ind.mod?.n ? cargaModelos(r, f => trae(f, false), B.t, movil, R, ind.mod) : null; const pOL = ind.objL ? baja.pide(B.m + R(ind.objL.f), 'tesela', true, -9) : null; const pHu = ind.huesos ? baja.pide(B.m + R(ind.huesos.f), 'crudo', true, -9) : null; const pCo = baja.pide(B.m + R(ind.copias.f), 'crudo', true, -9); const pHo = ind.horizonte ? baja.pide(B.m + R(ind.horizonte.f), 'tesela', true, -8) : null; const pFo = ind.fondo ? im('fondo.webp') : null; const pMa = trae(B.m + R('mapa.json'))
 te.actualiza(new T.Vector3(INI.x, INI.y, INI.z), true)
 // Por dónde se pisa y a qué altura no hace falta para ver la portada: llega por detrás y sólo se espera al ponerse a andar
 const suelo = J.suelo = new Suelo(INI.y - 9); const pCh = baja.pide(B.m + R(ind.choque.f), 'crudo', FOTO, FOTO ? -10 : 121).then(b => { suelo.llena(b); te.suelo = suelo; if (J.sombras) J.sombras.sucio = true }); if (FOTO) await pCh
-const co = J.co = new Copias(e, ind.tipos || {}, movil); if (pOL) co.modelos(await pOL, 'lejos'); co.coloca(await pCo)
+const co = J.co = new Copias(e, ind.tipos || {}, movil); if (pHu) ponHuesos(leeHuesos(await pHu), Object.values(ind.tipos).map(t => t.rig)); if (pOL) co.modelos(await pOL, 'lejos'); co.coloca(await pCo)
 const suelos = () => cargaPisos(r, f => trae(f, false), B.t, movil, R) // suelos
 const pena = () => cargaPena(r, f => trae(B.t + R(f), false), movil) // terreno
 await tex; if (FOTO) await Promise.all([fotos(), pena(), suelos()])

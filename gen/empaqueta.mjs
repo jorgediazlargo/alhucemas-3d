@@ -6,9 +6,9 @@ export function cuantiza (M, ao, lamp, o = [0, 0, 0]) {
     pos[i * 4 + 3] = M.capa[i]; nor[i * 4 + 3] = lamp ? Math.round(lamp[i] * 127) : 0; col[i * 4 + 3] = ao ? Math.round(ao[i] * 255) : 255
     uv[i * 2] = c(M.uv[i * 2] * 256); uv[i * 2 + 1] = c(M.uv[i * 2 + 1] * 256)
   }
-  if (M.rig) for (let i = 0; i < n; i++) { // la gente se mira de cerca: 1 mm en vez de 4, y a cambio la foto a 1/8 de punto y lo demás con menos escalones, que apenas pesa más
-    for (let j = 0; j < 3; j++) { pos[i * 4 + j] = c((M.pos[i * 3 + j] - o[j]) * 1024); nor[i * 4 + j] = Math.max(-124, Math.min(124, Math.round(M.nor[i * 3 + j] * 31) * 4)); if (j) col[i * 4 + j] = Math.min(255, Math.round(col[i * 4 + j] / 5) * 5) }
-    nor[i * 4 + 3] = Math.min(127, Math.round(nor[i * 4 + 3] / 4) * 4); col[i * 4 + 3] = Math.min(255, Math.round(col[i * 4 + 3] / 17) * 17); uv[i * 2] = c(M.uv[i * 2] * 64); uv[i * 2 + 1] = c(M.uv[i * 2 + 1] * 64)
+  if (M.rig) for (let i = 0; i < n; i++) { // la gente se mira de cerca: 1 mm en vez de 4, y la foto a 1/8 de punto. El color y el cuarto dato son huesos y pesos: van exactos
+    for (let j = 0; j < 3; j++) { pos[i * 4 + j] = c((M.pos[i * 3 + j] - o[j]) * 1024); nor[i * 4 + j] = Math.max(-126, Math.min(126, Math.round(M.nor[i * 3 + j] * 63) * 2)) }
+    col[i * 4 + 3] = Math.min(255, Math.round(col[i * 4 + 3] / 17) * 17); uv[i * 2] = c(M.uv[i * 2] * 64); uv[i * 2 + 1] = c(M.uv[i * 2 + 1] * 64)
   }
   const ind = n < 65536 ? new Uint16Array(M.ind) : new Uint32Array(M.ind)
   return { pos, nor, col, uv, ind, n }

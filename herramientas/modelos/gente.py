@@ -1,397 +1,142 @@
-# La gente de Alhucemas en 1965, tipo a tipo: ~/alh/venv-b/bin/python -I herramientas/modelos/gente.py hombre_camisa [otro ...]
-import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from gente65 import *
-from gente65 import _gola
-PIES_BRAZOS = ('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal', 'foot', 'toe'); ESP = [0, 1, 2]; RIF = [3, 4, 5, 7]; TODOS = [0, 1, 2, 3, 4, 7, 0, 3]
-OSCUROS = ['#3d3b3c', '#5a5347', '#2c3038', '#6d6353', '#4a4038', '#7a7466']
-def lin_(C, os_, a): return mezcla(C, os_, np.clip(a, 0, 1))
-def camisa_pinta(T, puno=None, botones=(.88, 1.40), bolsillo=True, raya_=None, base=CLARO, tapeta=.016, corte=None):
-    """tapeta, botones, bolsillo, canesú y costuras de una camisa"""
-    def pinta(p, u, v, q):
-        x, y, z = p.T; w = np.stack([x, z, -y], 1); C = np.broadcast_to(hexa(base), (len(p), 3)) * (1 + .05 * (persona.ruido(w, 140, 2, 2) - .5) + .08 * (persona.ruido(w, 12, 3, 2) - .5))[:, None]; fr = (q == 0) & (y < 0); os_ = hexa(base) * .42; cod = np.full(len(p), .25)
-        if raya_: k = raya(np.where(q == 0, u, u), raya_[1], (0, raya_[1] * raya_[2])); C = mezcla(C, hexa(raya_[0]), k); cod = np.where(k > .5, 0, cod)
-        C = lin_(C, os_, .75 * fr * suave(.0036, .0010, abs(x - tapeta)) + .30 * fr * suave(.003, .001, abs(x + tapeta)))
-        for b in np.arange(botones[0], botones[1], .088): C = lin_(C, hexa('#8d877a'), .95 * fr * suave(.0066, .0045, np.hypot(x, z - b))); C = lin_(C, os_ * .7, .8 * fr * suave(.0022, .0010, np.hypot(x, z - b)))
-        if bolsillo: bx = np.maximum(abs(x - .088) - .046, abs(z - 1.245) - .056); C = lin_(C, os_, .55 * fr * suave(.0034, .0010, abs(bx)) + .5 * fr * suave(.003, .001, abs(z - 1.283)) * (bx < 0))
-        C = lin_(C, os_, .35 * (q == 0) * (y > 0) * suave(.003, .001, abs(z - 1.375 - .012 * np.cos(x * 20))))
-        if puno: C = lin_(C, os_, .5 * (q > 0) * suave(.0035, .001, abs(v - T[1].t[-1] + puno)))
-        return C, cod
-    return pinta
-def pantalon_pinta(raya_=True, bajo=.045, base=CLARO, vuelta=True, cod=.25):
-    def pinta(p, u, v, q):
-        x, y, z = p.T; w = np.stack([x, z, -y], 1); X = abs(x); C = np.broadcast_to(hexa(base), (len(p), 3)) * (1 + .06 * (persona.ruido(w, 160, 5, 2) - .5) + .12 * (persona.ruido(w, 9, 6, 2) - .5))[:, None]; os_ = hexa(base) * .35; f = (y < 0)
-        C = lin_(C, os_, .6 * suave(.003, .001, abs(x)) * f * (z > .80) + .55 * suave(.004, .001, abs(X - .125 - (1.0 - z) * .35)) * f * (z > .86) + .5 * suave(.003, .001, abs(z - .925)) * (~f) * (abs(X - .085) < .058)); C = lin_(C, os_, .30 * (q > 0) * suave(.004, .001, abs(abs(u) - .145)))
-        if raya_: C = lin_(C, np.minimum(1, hexa(base) * 1.9 + .01), .30 * (q > 0) * suave(.007, .001, abs(u))); C = lin_(C, os_, .22 * (q > 0) * suave(.010, .004, abs(u - .010)))
-        if vuelta: C = lin_(C, os_, .55 * (q > 0) * suave(.0035, .001, abs(z - bajo - .040)))
-        return C * (1 - .18 * suave(.25, .05, z))[:, None], np.full(len(p), cod)
-    return pinta
-def cinturon(c, o, z, col='#2a1b12', hebilla='#a89a72', alto=.017, fuera=.004, sobre=(), xmax=.24):
-    """correa que sigue el contorno de la ropa: en cada ángulo se separa de la prenda más ancha (o y las de `sobre`)"""
-    q = P(o); k = (abs(q[:, 2] - z) < .02) & (abs(q[:, 0]) < xmax); a, b = q[k].min(0), q[k].max(0); ce = (a + b) / 2; ra, rb = (b[0] - a[0]) / 2, (b[1] - a[1]) / 2; an = np.linspace(-np.pi, np.pi, 73); R = np.zeros(73); w = P(o) if not sobre else np.vstack([P(o), *[P(x) for x in sobre]])
-    w = w[(abs(w[:, 2] - z) < alto + .008) & (abs(w[:, 0]) < min(ra + .05, xmax))]; d = w[:, :2] - ce[:2]; f = np.arctan2(d[:, 1], d[:, 0]); r = np.linalg.norm(d, axis=1); e = lambda f: 1 / np.sqrt((np.cos(f) / ra) ** 2 + (np.sin(f) / rb) ** 2); v = r / e(f); R = np.array([v[abs((f - t + np.pi) % (2 * np.pi) - np.pi) < .10].max(initial=.9) for t in an]); R = np.minimum(R, 1.18); R = np.array([(R[(i - 1) % 72] + 2 * R[i % 72] + R[(i + 1) % 72]) / 4 for i in range(73)])
-    aro = anillo(c, [0, ce[1], z], (0, 0, 1), ra + fuera, rb + fuera + .001, .0045, alto, col=lambda p: np.where(((abs(p[:, 0]) < .020) & (p[:, 1] < ce[1]))[:, None], hexa(hebilla), hexa(col)), tris_=96, nombre='cinturon', luz=.6)
-    for x in (aro.alto, aro.bajo): p = P(x); d = p[:, :2] - ce[:2]; k = np.interp(np.arctan2(d[:, 1], d[:, 0]), an, R); r = np.linalg.norm(d, axis=1); p[:, :2] = ce[:2] + d * ((r + (k - 1) * e(np.arctan2(d[:, 1], d[:, 0]))) / r)[:, None]; ponP(x, p)
-    return marca(aro, 'nada', 'tronco')
-_zapato = zapato
-def zapato(c, l, *a, **k):
-    ok = np.char.endswith(c.dom.astype(str), '.' + l) & empieza(c.dom, ('foot', 'toe')); dz = c.b[c.cuerpo][ok[c.cuerpo]][:, 2].min(); mv = c.mv; c.mv = np.array(mv, float) - [0, 0, dz]; z = _zapato(c, l, *a, **k); c.mv = mv; [ponP(o, P(o) + [0, 0, dz]) for o in (z.alto, z.bajo)]; return z
-def zapato65(c, l, color_='#2e1d14', suela='#15100c', tipo='zapato', n=150, lejos=10, **k): return marca(zapato(c, l, color_, suela, tipo, n, 'mate', None, lejos), k.get('parte', 'nada'))
-
-PASO_ = lambda ps, parte, miembro, **k: [marca(p, parte, miembro, **k) for p in ps]
-def pies_babucha(c, col, alto=.30):
-    alto = c.p('foot.L')[2] - .07 + alto; return [q for l in 'LR' for q in (marca(pie65(c, l, 70, alto, 5), 'piel', 'pierna_' + l), marca(zapato(c, l, col, tris_=84), 'nada', 'pierna_' + l, w=(1, 1, 1)))]
-def manos(c, desde=.72, n=250, lejos=12): return [marca(brazo65(c, l, desde, n, lejos), 'piel', 'brazo_' + l) for l in 'LR']
-def lana_(nombre, *rayas, fondo='#e6dfd0', per=.06, veta=.05, sem=1):
-    """tela de lana casi blanca (la tiñe la copia) con rayas más oscuras: (desde, hasta, color)"""
-    R = ruido((128, 128), 1, sem)
-    def d(u, v):
-        C = np.broadcast_to(hexa(fondo), u.shape + (3,)).copy()
-        for a, b, h in rayas: C = np.where((((u % per) >= a) & ((u % per) < b))[..., None], hexa(h), C)
-        return C * (1 + veta * R + .05 * np.cos(2 * np.pi * v / (per / 14)))[..., None]
-    return tejido(nombre, d, per, per, 'tela', 128)
-
-
-FALDAS = ['#33415c', '#5b3a34', '#4b4a4c', '#6b5c48', '#2f4a40', '#3a3036']; CLAROS = ['#efe9dc', '#e4d9c0', '#f1efe8', '#c98a35']
-ESPM = [8, 9, 8, 11, 9, 8, 9, 11]; RIFM = [11, 12, 11, 12, 11, 12, 11, 11]
-SENT = dict(upperleg01_L=(.13, -.03, 1), upperleg01_R=(-.13, -.03, 1), lowerleg01_L=(.02, -1, .10), lowerleg01_R=(-.02, -1, -.02), foot_L=(.14, -.10, 1), foot_R=(-.14, -.10, 1))
-def escala(pinta, k): return lambda p, u, v, q: pinta(p / k, u / k, v / k, q)
-def grano(p, a=.10, b=.06, s=1): w = np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1); return (1 + b * (persona.ruido(w, 150, s, 2) - .5) + a * (persona.ruido(w, 11, s + 1, 2) - .5))[:, None]
-def lisa(base=CLARO, cod=.25, bajo=None, franjas=(), uso=.0, rayas_=None):
-    """tela de un color; franjas: (z0, z1, color); rayas_: (periodo, ancho, color) a lo largo; bajo: altura del dobladillo"""
-    def pinta(p, u, v, q):
-        C = np.broadcast_to(hexa(base), (len(p), 3)) * grano(p); co = np.full(len(p), float(cod)); z = p[:, 2]
-        if rayas_: k = raya(u, rayas_[0], (0, rayas_[1])); C = mezcla(C, hexa(rayas_[2]), k); co = np.where(k > .5, 0, co)
-        for a, b, h in franjas: k = suave(a, a + .002, z) * suave(b, b - .002, z); C = mezcla(C, hexa(h), k); co = np.where(k > .5, 0, co)
-        if bajo is not None: C = lin_(C, C * .55, .6 * suave(.003, .001, abs(z - bajo - .035)))
-        return C * (1 - uso * suave(.35, .05, z))[:, None], co
-    return pinta
-def estampado(base, colores, paso=.055, tam=.018, sem=1, hojas='#5c7a48', lunares=False, encima=None):
-    """motivos repartidos en coordenadas de la tela (u, v)"""
-    g = np.random.default_rng(sem); T = g.random((64, 64, 5)); K = np.array([hexa(x) for x in colores])
-    def pinta(p, u, v, q):
-        C = np.broadcast_to(hexa(base), (len(p), 3)) * grano(p); co = np.full(len(p), .25); ia, ib = np.floor(u / paso).astype(int), np.floor(v / paso).astype(int)
-        for di_ in (-1, 0, 1):
-            for dj in (-1, 0, 1):
-                t = T[(ia + di_) % 64, (ib + dj) % 64]; x = u - (ia + di_ + (.5 if lunares else .2 + .6 * t[:, 0])) * paso; y = v - (ib + dj + (.5 if lunares else .2 + .6 * t[:, 1])) * paso; r = np.hypot(x, y); f = np.arctan2(y, x) + t[:, 2] * 6; R = tam * (1 if lunares else (.6 + .6 * t[:, 3]) * (.78 + .22 * np.cos(5 * f))); d = r / R; k = K[(t[:, 4] * len(K)).astype(int) % len(K)]
-                if not lunares: ho = (d < 1.45) & (np.sin(f * 2) > .6); C = np.where(ho[:, None], hexa(hojas), C); co = np.where(ho, 0, co)
-                m = suave(1.05, .92, d); C = mezcla(C, k * (.82 + .2 * np.clip(d, 0, 1))[:, None], m); co = np.where(m > .5, 0, co)
-                if not lunares: C = mezcla(C, hexa('#e8c860'), suave(.36, .26, d))
-        return encima(p, u, v, q, C, co) if encima else (C, co)
-    return pinta
-def chaqueta_pinta(T, zp=1.14, corbata='#4d1a1c', base='#d9d4c8', cod=.25, camisa_c='#ecebe4', botones=(1.12, 1.01), bajo_bol=.945, chaleco=None):
-    """chaqueta con solapas, bolsillos y botones; por el escote se ve la camisa (y la corbata)"""
-    def pinta(p, u, v, q):
-        x, y, z = p.T; X = abs(x); C = np.broadcast_to(hexa(base), (len(p), 3)) * grano(p, .08, .08); co = np.full(len(p), float(cod)); fr = (q == 0) & (y < 0); os_ = hexa(base) * .38; w = np.clip((z - zp) / .28, 0, 1.2) * .060; an = .050 * np.clip((z - zp) / .16, 0, 1); so = fr & (z > zp) & (X >= w)
-        C = lin_(C, os_, .75 * so * suave(.0035, .001, abs(X - w - an)) * (z < 1.41)); C = np.where((so & (X < w + an))[:, None], C * 1.05, C); C = lin_(C, os_, .7 * so * (X < w + an) * suave(.003, .001, abs(z - 1.345 - (X - .09) * .3)))
-        C = lin_(C, os_, .8 * fr * suave(.0035, .001, abs(x - .012)) * (z < zp) + .6 * fr * suave(.004, .001, abs(z - bajo_bol)) * (X > .075) * (X < .185) + .35 * fr * suave(.004, .001, abs(z - bajo_bol - .02)) * (X > .075) * (X < .185) + .6 * fr * suave(.0035, .001, abs(z - 1.268 - .02 * (x - .1))) * (x > .062) * (x < .135) + .45 * (q == 0) * (y > 0) * suave(.0035, .001, X))
-        for b in botones: C = lin_(C, hexa('#2c241d'), .95 * fr * suave(.0085, .006, np.hypot(x + .004, z - b)))
-        C = lin_(C, os_, .5 * (q > 0) * (u > 0) * suave(.004, .001, abs(v - T[1].t[-1] + .10)) * (abs(u - .12) < .02))
-        cam = fr & (X < w) & (z > zp); K = np.broadcast_to(hexa(camisa_c), (len(p), 3)) * grano(p, .04, .03); K = lin_(K, K * .5, .5 * suave(.003, .001, X) * (corbata is None))
-        if chaleco: ch = z < zp + .13 + X * .5; K = np.where(ch[:, None], hexa(chaleco) * grano(p), K)
-        if corbata: a = .017 + .012 * np.clip((1.38 - z) / .2, 0, 1); t = suave(a + .001, a - .001, X); K = mezcla(K, hexa(corbata) * (1 + .5 * (np.sin((x * .8 + z) * 330) > .7))[:, None], t); K = lin_(K, K * .4, .5 * suave(.003, .001, abs(X - a)))
-        C = np.where(cam[:, None], K, C); C = lin_(C, os_ * .7, .8 * fr * (z > zp) * suave(.005, .001, abs(X - w))); return C, np.where(cam, 0, co)
-    return pinta
-def suelto(o, col, n, parte='nada', miembro='tronco', w=None, luz=.6, lejos=0, cod='mate', etiq=None, sub=1, tocado=0, nombre=None, contraste=3, base=None):
-    if parte == 'pelo': c0 = col if callable(col) else (lambda p, h=hexa(col): np.broadcast_to(h, (len(p), 3))); col = lambda p: c0(p) * .385  # el tinte del pelo va 2,6 veces más claro para que quepa el brillo
-    z = suelta(o, col, cod, n, luz, sub=sub, lejos=lejos, etiq=etiq, contraste=contraste, base=base); z.nombre = nombre or z.nombre; return marca(z, parte, miembro, tocado, w)
-def en_mano(c, l, d=.0): return (c.p('finger3-1.' + l) * .55 + c.p('finger3-2.' + l) * .45)
-def puno(**k): return dict(k)
-CIERRA = {}
-def agarra(c, l, f=1.0):
-    """cierra los dedos alrededor de algo (se llama antes de posar)"""
-    pass
-def babuchas(c, col, alto=.30, n=70): return pies_babucha(c, col, alto)
-def zapatos(c, col='#2e1d14', **k): return [marca(zapato65(c, l, col, **k), 'nada', 'pierna_' + l, w=(1, 1, 1)) for l in 'LR']
-def piernas(c, alto, n=170, bajo=.015): return [marca(pierna65(c, l, alto, bajo, n), 'piel', 'pierna_' + l) for l in 'LR']
-def bajo_de(L, *prendas, d=.009):
-    for z in L: mete_bajo(z, prendas, d)
-    return L
-def salones(c, col='#241a18', n=84): return [marca(zapato(c, l, col, '#15100c', 'salon', tris_=n), 'nada', 'pierna_' + l, w=(1, 1, 1)) for l in 'LR']
-def asoma(c, hasta, margen=.05):
-    """dónde empieza el brazo que se ve, según lo larga que es la manga"""
-    a, e, m = (c.p(h + '.L') for h in ('upperarm01', 'lowerarm01', 'wrist')); L1, L2 = np.linalg.norm(e - a), np.linalg.norm(m - e); s = max(0, L1 + L2 + hasta - .06 - margen); return .5 * s / L1 if s < L1 else .5 + .5 * (s - L1) / L2
-def tobillos(c, col='#3a3734'): return [marca(_calcetin(pierna65(c, l, c.p('foot.' + l)[2] + .13, c.p('foot.' + l)[2] - .02, 60, 0), col), 'nada', 'pierna_' + l) for l in 'LR']
-def _calcetin(z, col): color(z.alto, hexa(col)); z.nombre = 'calcetin'; return z
-def brazos(c, desde, n=300, ls='LR'): return [marca(brazo65(c, l, desde, n), 'piel', 'brazo_' + l) for l in ls]
-def craneo(c, y, r, tris_, sube=0, plano=1.0, tras=0, parte='pelo', tocado=0, col='#a9a9a9', nombre='mono', escala=(1, 1, 1), hebra=(60, .25), sitio=None):
-    """bulto de pelo detrás de la cabeza: moño o cardado. y: altura sobre los ojos"""
-    ce = c.r[c.jo[c.hu['eye.L']['head']]].mean(0); q = c.r[np.unique(c.caras['body'])]; q = q[(q[:, 2] > ce[2] + .05) & (abs(q[:, 0]) < .12)]; yb = q[:, 1].max(); H = c.G['head']; w = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]); Rb = w @ H[0] @ w.T; tb = w @ H[1] + c.mv
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=1); o = bpy.context.object; p = P(o); a = np.arctan2(p[:, 0], p[:, 2]); ponP(o, p * (np.array([r * escala[0], r * plano * escala[1], r * escala[2]]) * (1 + .03 * np.sin(a * 5 + p[:, 1] * 6))[:, None]) + [0, yb + tras, ce[2] + y]); p0 = P(o); ce_ = np.array([0, yb + tras, ce[2] + y]); ponP(o, p0 @ Rb.T + tb); base = copia(o, 'b0')
-    def co(p): d = p - (Rb @ ce_ + tb); d = d @ Rb; a = np.arctan2(d[:, 0], d[:, 2]); return hexa(col) * (.80 + hebra[1] * np.sin(a * 9 + 14 * np.hypot(d[:, 0], d[:, 2]) / r) + .10 * np.sin(a * hebra[0]))[:, None]
-    return suelto(o, co, tris_, parte, 'cabeza', (1, 0, 0), .8, 12, 'tela', lambda ce2, n: (n[:, 1] > 0).astype(int), 1, tocado, nombre, base=base)
-def boina65(c, col='#26262c', sube=.062, ladeo=10, tocado=0, alta=1.0):
-    bn = torneado([(0, .058), (.045, .057), (.080, .051), (.106, .037), (.1135, .024), (.109, .011), (.101, .002), (.0965, -.010), (.0955, -.024), (.0915, -.023)], 48, 'boina'); subdivide(bn, 2); q = P(bn); a = np.arctan2(q[:, 0], -q[:, 1]); r = np.hypot(q[:, 0], q[:, 1]); vu = suave(.03, .09, r) * suave(-.004, .012, q[:, 2])  # el vuelo cae a un lado y hacia atrás, con arrugas de paño
-    q[:, 2] *= alta; q[:, 2] -= vu * (.026 * suave(-.02, .11, q[:, 0]) + .012 * suave(.0, .11, q[:, 1])) - vu * .006 * np.sin(a * 5 + 1) * suave(.05, .1, r); q[:, 0] += vu * .012; q[:, :2] *= (1 + vu * (.030 * np.sin(a * 3 + .6) + .018 * np.sin(a * 7)))[:, None]; q[:, 1] *= 1.12; ponP(bn, q); rabo = P(bn); en_cabeza(c, bn, sube, 3, ladeo, .004, escala=None); return marca(gorro(c, bn, hexa(col) * (1 + .10 * np.random.default_rng(1).normal(size=len(q)))[:, None] * np.where(q[:, 2] < -.008, .72, 1)[:, None], 150, luz=.6, lejos=16), 'nada', 'cabeza', tocado, (1, 0, 0))
-def fieltro(c, col='#8d8474', cinta='#3a322c', tocado=1, tris_=190, ala=.062, sube=.046, parte='nada', cod='mate'):
-    """sombrero de fieltro de ala corta"""
-    o = torneado([(0, .106), (.048, .110), (.076, .102), (.090, .080), (.0975, .037), (.0995, .035), (.1015, .006), (.103, .004), (.104, -.001), (.104 + ala * .5, -.004), (.104 + ala, .004), (.104 + ala, .001), (.104 + ala * .5, -.008), (.098, -.006)], 48, 'fieltro'); subdivide(o); q = P(o); q[:, 0] *= .93; q[:, 1] *= 1.16; q0 = q.copy(); q[:, 2] -= .026 * np.exp(-(q0[:, 0] / .030) ** 2) * (q0[:, 2] > .08); q[:, 2] -= .016 * np.clip(-q0[:, 1] / .17, 0, 1) * (np.hypot(*q0[:, :2].T) > .115); r = np.hypot(q0[:, 0] / .93, q0[:, 1] / 1.16); ponP(o, q); en_cabeza(c, o, sube, 3, 3, .002, escala=None); C = np.broadcast_to(hexa(col), (len(q), 3)) * (1 + .05 * np.random.default_rng(1).normal(size=len(q)))[:, None]; C = np.where(((q0[:, 2] > .0055) & (q0[:, 2] < .0355) & (r < .1045))[:, None], hexa(cinta), C); return marca(gorro(c, o, C, tris_, cod, luz=.7, lejos=26, partes=lambda ce, n: np.where(n[:, 2] < -.3, 1, 0)), parte, 'cabeza', tocado, (1, 0, 0))
-def _peina(c, o, col, hebra=1.0, sem=1):
-    """mechones que salen de la raya y van hacia atrás y abajo haciendo ondas: claros en el lomo y hondos entre uno y otro"""
-    ce = c.r[c.jo[c.hu['eye.L']['head']]].mean(0); H = c.G['head']; w = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]); Rb = w @ H[0] @ w.T; tb = w @ H[1] + c.mv
-    def co(p):
-        q = (p - tb) @ Rb; x, y, z = q[:, 0], q[:, 1] - ce[1] - .06, q[:, 2] - ce[2]; a = np.arctan2(x, y + .02); t = np.clip((.12 - z) / .2, 0, 1); a = a + .10 * np.sin(t * 15 + 1.5 * a) + .05 * np.sin(t * 31); R = lambda k, m, i: persona.ruido(np.stack([np.cos(a) * k, np.sin(a) * k, t * m], 1), 1.0, sem * 7 + i, 2) - .5
-        gru, fin, fi2 = R(9, 1.6, 1), R(30, 2.2, 2), R(75, 3, 3); br = np.exp(-((z - .062 - .014 * np.sin(a * 5)) / .020) ** 2) + .55 * np.exp(-((z + .018 + .010 * np.sin(a * 7)) / .016) ** 2)
-        return hexa(col) * np.clip((.78 + 1.05 * gru + .95 * fin + .7 * fi2) * (1 + br * (.55 + 2.2 * np.clip(fin + fi2, -.2, .5))) * (1 - .35 * suave(-.045, -.085, z)), .12, 2.3)[:, None]
-    return co
-def _mechones(c, o, col, sem=1, m=9000):
-    """llena la cáscara del pelo de mechones finos peinados hacia atrás y hacia abajo, con ondas y las puntas vueltas. Devuelve (malla con todo, color(p))"""
-    g = np.random.default_rng(sem); ce = c.r[c.jo[c.hu['eye.L']['head']]].mean(0); H = c.G['head']; w = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]); Rb = w @ H[0] @ w.T; tb = w @ H[1] + c.mv; me = o.data; me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); t = t.reshape(-1, 3); p = P(o); a, b, d = p[t[:, 0]], p[t[:, 1]], p[t[:, 2]]; n = np.cross(b - a, d - a); ar = np.linalg.norm(n, axis=1); n /= ar[:, None] + 1e-12; cen = (a + b + d) / 3; arb = cKDTree(cen); i = g.choice(len(t), m, p=ar / ar.sum()); u = np.sort(g.random((m, 2)), 1); P0 = a[i] * u[:, :1] + b[i] * (u[:, 1:] - u[:, :1]) + d[i] * (1 - u[:, 1:]); N = n[i]
-    def campo(p_): q = (p_ - tb) @ Rb - [0, ce[1], ce[2]]; x, y, z = q.T; s = np.where(x > .022, 1., -1.); al = suave(.055, .105, z); fo = 26 * np.clip(.13 - z, 0, .3); on = np.sin(fo + 2.2 * persona.ruido(np.stack([x, z, y], 1), 14, sem, 2) * 3); lado = .75 * on * (1 - .5 * al); pu = suave(-.025, -.055, z); D = np.stack([s * (.75 * al + .10), .85 * al + (.42 + lado) * (1 - al) * suave(.12, .06, y) - .9 * pu * suave(.09, .04, y), -.25 * al - 1.0 * (1 - al)], 1); return D @ Rb.T
-    def pega(q_): k = arb.query(q_)[1]; return q_ - n[k] * ((q_ - cen[k]) * n[k]).sum(1)[:, None], n[k]
-    L = []; k0 = 3
-    for tanda, (cu, r, la, lu) in enumerate(((m // 3, .0021, .045, .62), (m // 3, .0014, .040, 1.0), (m - 2 * (m // 3), .0008, .034, 1.5))):  # de los mechones gruesos y hondos a los finos y claros
-        j = slice(tanda * (m // 3), tanda * (m // 3) + cu); q = P0[j]; D = campo(q) + g.normal(size=(cu, 3)) * .10; D -= N[j] * (D * N[j]).sum(1)[:, None]; z = ((q - tb) @ Rb)[:, 2] - ce[2]; br = 1 + .40 * np.exp(-((z - .070) / .020) ** 2) + .35 * np.exp(-((z + .005) / .016) ** 2); L.append(hebras(q, D, N[j], la * g.uniform(.7, 1.2, cu), 8, r, .25, pega, .0012, sem + tanda, col * (lu * .385 * br)[:, None], .30))
-    C = [np.tile(col * .385 * .22, (len(p), 1))] + [atributo(h, 'color', 'color', 4)[:, :3] for h in L]; T = une([o, *L]); C = np.vstack(C); return T, lambda p_: C / .385
-LADOS = lambda ce, n: np.where(n[:, 1] > .45, 1, np.where(n[:, 0] > 0, 0, 2))
-def panuelo65(c, col='#e9e5db', parte='toca', tocado=2, tris_=170, dibujo=None, bulto=.040):
-    """pañuelo de cabeza anudado en la nuca"""
-    o = casco65(c, ([0, 30, 50, 64, 74, 84, 92, 104, 130, 180], [.066, .062, .050, .026, -.004, -.034, -.052, -.066, -.082, -.088]), lambda f, z: .024 + .012 * suave(105, 140, f) * suave(.10, .05, z) + bulto * suave(145, 172, f) * np.exp(-((z - .002) / .045) ** 2), nombre='panuelo', cols=18, filas=(0, .24, .46, .66, .84, 1), cuelga=.72); o, fina_ = o[1], o[0]; C = (lambda p: np.broadcast_to(hexa(col), (len(p), 3)) * grano(p, .25, .08)) if dibujo is None else dibujo; k = P(o); b = k[k[:, 1] > np.percentile(k[:, 1], 97)]; m = np.array([0, k[:, 1].max() - .012, k[:, 2].min() + .020]); nudo = une([tubito([m, m + [s * .018, .020, -.03], m + [s * .030, .018, -.085]], [.013, .012, .020], 6, 6) for s in (-1, 1)]); zs = [suelto(fina_, C, 999, parte, 'cabeza', (1, 0, 0), .8, 18, 'tela', LADOS, 0, tocado, 'panuelo', 5, base=o), suelto(nudo, col, 40, parte, 'cabeza', (1, 0, 0), .7, 0, 'tela', lambda ce, n: np.zeros(len(ce), int), 0, tocado, 'nudo')]; zs[0].saca = .034; return zs
-def peinado65(c, grueso=.030, bajo=-.040, tocado=1, tris_=300, col='#a9a9a9', sem=3):
-    """media melena de los sesenta: ahuecada en la coronilla, peinada hacia atrás desde la frente, con ondas y las puntas desiguales a la altura del lóbulo y en la nuca"""
-    g = np.random.default_rng(sem); fa = g.random(8) * 6.28; on = lambda f, i, k: np.sin(np.radians(f) * k + fa[i])
-    X = np.array([0, 12, 24, 36, 46, 56, 64, 71, 78, 86, 95, 106, 118, 132, 148, 164, 180]); Y = np.array([.068, .067, .071, .067, .060, .051, .040, .028, .014, -.012, -.028, bajo + .004, bajo - .004, bajo, bajo - .006, bajo + .001, bajo - .003]) + .0035 * g.normal(size=17) * (np.arange(17) > 5)
-    def saca(f, z):
-        cor = suave(.04, .10, z); lad = suave(55, 90, f) * suave(.10, .02, z); nuca = suave(110, 150, f); t = np.clip((.10 - z) / .17, 0, 1); onda = np.sin(t * 15 + .9 * on(f, 0, 3) + 1.2 * on(f, 1, 1)); mech = .6 * on(f, 2, 9) + .4 * on(f, 3, 17)
-        return grueso * (.62 + .62 * cor * suave(10, 60, f) + .30 * lad + .30 * nuca * suave(.10, .02, z)) + .003 + .0055 * onda * suave(15, 45, f) + .0062 * mech * suave(.095, .02, z) + .0060 * suave(-.030, -.07, z) * (1 + .9 * mech) - .010 * suave(80, 62, f) * suave(.02, .055, .07 - z) * suave(40, 60, f)
-    o = casco65(c, (X, Y), saca, cols=26, filas=(0, .20, .40, .56, .70, .82, .92, 1), cierra=.022, cuelga=.60, fino=(208, 90)); return suelto(*_mechones(c, o[0], hexa(col), sem), 999, 'pelo', 'cabeza', (1, 0, 0), 1.35, 18, 'tela', LADOS, 0, tocado, 'melena', 1.5, base=o[1])
-def delantal(p, u, v, q, C, co, z0=.98, z1=.50, ancho=.20, col='#e4e0d4', borde_='#b9b2a2'):
-    x, y, z = p.T; m = (y < .02) & (abs(x) < ancho * (1 - .15 * suave(.7, z0, z))) & (z < z0) & (z > z1); C = np.where(m[:, None], hexa(col) * grano(p), C); e = np.minimum(np.minimum(abs(abs(x) - ancho * (1 - .15 * suave(.7, z0, z))), abs(z - z0)), abs(z - z1)); C = lin_(C, hexa(borde_), .8 * m * suave(.005, .002, e)); return C, np.where(m, 0, co)
-
-# ------------------------------------------------------------------ hombres
-def hombre_camisa():
-    limpia(); c = persona65('h', 40, .54, .44, 1.72, nose__nose_hump_incr=.2); fin = pose(); cu = choque(c, fin, sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin); di('pantalón')
-    cu = mueve(c, ABRE, fin); o, r, T, _ = camisa65(c, fin, cu, bajo=.996, hasta=-.30, torso_=(.009, .030), mangas=(.012, .034), mas=[pa], pico=.030, faldon=(.185, .135)); di('camisa')
-    ps = [*arriba(c, o, r, T, camisa_pinta(T, botones=(1.05, 1.40)), 900), marca(prenda65(pa, rp, Tp, 700, pantalon_pinta(), .62, 48, quien=quien65), 'ropa2', 'piernas'), cinturon(c, pa, 1.012, sobre=[o]), *brazos(c, asoma(c, -.30)), *zapatos(c)]
-    entrega65('hombre_camisa', c, ps, rig_tipo(c, [0, 1, 3, 4, 7, 2, 0, 3], OSCUROS))
-def pescador_caja():
-    limpia(); c = persona65('h', 38, .46, .58, 1.71, nose__nose_hump_incr=.25); AR = {**ABRE, 'upperarm01.L': (1, .12, .12), 'upperarm01.R': (-1, .12, .12), 'lowerarm01.L': (.8, .75, .12), 'lowerarm01.R': (-.8, .75, .12)}; c.abre = AR; fin = pose(clavicle_L=(.95, .22, -.04), clavicle_R=(-.95, .22, -.04), upperarm01_L=(.74, .62, .30), upperarm01_R=(-.74, .62, .30), lowerarm01_L=(-.26, 1, .02), lowerarm01_R=(.26, 1, .02), wrist_L=(-.30, 1, -.06), wrist_R=(.30, 1, -.06)); cu = choque(c, fin, sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin); di('pantalón')
-    cu = mueve(c, AR, fin, (3, 40)); o, r, T, _ = camisa65(c, fin, cu, bajo=.87, hasta=-.27, torso_=(.014, .034), mangas=(.020, .040), mas=[pa], pico=.034, faldon=(.195, .148), abre=AR, cuadros=60); di('camisa'); zb = P(o)[:, 2].min(); rp = tapa_ropa(pa, rp, zb + .03)
-    ps = [*arriba(c, o, r, T, camisa_pinta(T, botones=(.92, 1.38)), 960), marca(prenda65(pa, rp, Tp, 640, pantalon_pinta(raya_=False), .62, 48, quien=quien65), 'ropa2', 'piernas'), *brazos(c, asoma(c, -.30)), *zapatos(c)]
-    entrega65('pescador_caja', c, ps, rig_tipo(c, [4, 3, 7, 1, 5, 3, 0, 7], ['#41505f', '#5b5a4e', '#4a4038', '#5a6470'], brazos=(0, 0), vara=0, cabeza=0))
-def arriba(c, o, r, T, pinta, n=900, miembro='mangas', baja=.15, luz=.9, lejos=66, parte='ropa', vuelto=True, col=CLARO, parte_cuello=None, **k):
-    """la prenda de arriba con su cuello vuelto y el cuello de piel"""
-    cam = marca(prenda65(o, r, T, n, pinta, luz, lejos), parte, miembro); cu_ = cuello65(c, baja, prenda=o, choca=cam.bajo); ps = [cam, marca(cu_, 'piel', 'cuello')]
-    if vuelto: ps.append(cuello_vuelto(c, o, col, choca=cam.bajo, piel=cu_.alto, parte=parte_cuello or parte, **k))
-    return ps
-def pechera(c, o, choca, corbata, col='#efeee8'):
-    """camisa abrochada hasta arriba, cuello de picos y corbata con su nudo"""
-    k = c.alto / 1.72; g = grueso_de(c); al = [(-.004, 0), (-.014, 0)] + [(0, x) for x in np.radians([28, 50, 66, 76])]; fi = _gola(c, 48, [(-.004, 0), (-.010, 0)] + [(0, x) for x in np.linspace(np.radians(16), np.radians(76), 14)], (o, choca), g, 1.05); li = _gola(c, 18, al, (o, choca), g, 1.05); triangula_(li); normales_de(li, fi, .6); q = P(fi); a = q[(abs(q[:, 0]) < .006) & (q[:, 1] < c.p('neck01')[1])]; zt = a[:, 2].max(); m = a[a[:, 2] > zt - .014 * k][:, 1].min()
-    def co(p): X = abs(p[:, 0]); C = hexa(col) * grano(p, .04, .03); w = (.015 + .010 * np.clip((zt - p[:, 2]) / .16, 0, 1)); t = suave(w + .0012, w - .0012, X) * (p[:, 1] < c.p('neck01')[1]); C = mezcla(C, hexa(corbata) * (1 + .5 * (np.sin((p[:, 0] * .8 + p[:, 2]) * 330) > .7))[:, None], t); return lin_(C, C * .4, .5 * suave(.003, .001, abs(X - w)) * (p[:, 1] < c.p('neck01')[1]))
-    nu = torneado([(0, .020), (.013, .018), (.017, .008), (.011, -.018), (0, -.020)], 12, 'nudo'); ponP(nu, P(nu) * [1, .65, 1] + [0, m - .007, zt - .012 * k]); V = []
-    for s in (-1, 1):  # las dos palas del cuello
-        T = np.linspace(12, 178, 14); R = []; T_ = []
-        for h, fu, pu in ((.008, .003, 0), (.015, .003, 0), (.013, .008, 0), (-.018, .014, 1)):
-            for t in T: e = np.exp(-((t - 12) / 26) ** 2) * pu; b = c.p('neck01') + [0, -.004, 0]; z_ = zt + (h - .026 * e + (.012 if t > 90 else .012 * math.sin(math.radians(t)))) * k; ra = (.0605 * g + fu + .004 + .004 * e) * k; R.append([s * ra * math.sin(math.radians(t + 9 * e)), b[1] - ra * 1.04 * math.cos(math.radians(t + 9 * e)), z_])
-        n = len(T); F = [[a * n + b, a * n + b + 1, (a + 1) * n + b + 1, (a + 1) * n + b] for a in range(3) for b in range(n - 1)]; me = bpy.data.meshes.new('pala'); me.from_pydata(R, [], F); me.update(); p_ = bpy.data.objects.new('pala', me); bpy.context.collection.objects.link(p_); me.flip_normals() if me.polygons[2 * (n - 1) + 5].normal.x * s < 0 else None; V.append(suelto(p_, col, 78, sub=0, nombre='pala', etiq=lambda ce, n_: np.zeros(len(ce), int)))
-    return [suelto(fi, co, 999, luz=.8, lejos=30, base=li, sub=0, nombre='pechera', etiq=lambda ce, n: (n[:, 1] > 0).astype(int)), *V, suelto(nu, corbata, 24, sub=0, nombre='nudo')]
-def traje(c, fin, giro1={}, bajo=.79, hasta=.045, corbata='#4d1a1c', zp=1.14, base='#d9d4c8', cod=.25, faldon=(.20, .150), n=880, parte='ropa', pant=None, pant_parte='ropa', cierra=None, **k):
-    """chaqueta y pantalón"""
-    cu = choque(c, fin, giro1, sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin, pernera=(.098, .084, .078), giro1=giro1); di('pantalón'); cu = mueve(c, ABRE, fin, giro1=giro1); o, r, T, _ = camisa65(c, fin, cu, bajo=bajo, hasta=hasta, torso_=(.018, .034), mangas=(.018, .022), mas=[pa], cuello=(.066, .072), pico=.045, faldon=faldon, dobla=3, giro1=giro1); di('chaqueta'); q0 = P(pa); zb = P(o)[:, 2].min(); rp = tapa_ropa(pa, rp, zb + .02)
-    cam = marca(prenda65(o, r, T, n, chaqueta_pinta(T, zp, corbata, base, cod, **k), .85, 66), parte, 'mangas'); cu_ = cuello65(c, .10 if corbata is None else .02, prenda=o, choca=cam.bajo)
-    ps = [cam, marca(cu_, 'piel', 'cuello'), cuello_vuelto(c, o, '#efeee8', 'mate', pie=.034, cae=.046, punta=.012, abre=9, fuera=.016, sube=.006, choca=None, piel=cu_.alto, parte='nada'), cuello_vuelto(c, o, base, 'tela' if cod else 'mate', pie=.014, cae=.040, punta=.0, abre=58, fuera=.022, sube=.0, choca=cam.bajo, piel=cu_.alto, parte=parte), marca(prenda65(pa, rp, Tp, 520, pant or pantalon_pinta(base=base, cod=cod), .6, 40, quien=quien65), pant_parte, 'piernas')]
-    if corbata: ps[2:3] = pechera(c, o, cam.bajo, corbata)
-    return ps, o, pa
-def hombre_traje():
-    limpia(); c = persona65('h', 50, .55, .45, 1.73, head__head_rectangular=.3); fin = pose(lowerarm01_R=(-.03, -1, .10), wrist_R=(-.02, -1, .06)); ps, o, pa = traje(c, fin)
-    m = en_mano(c, 'R'); y = m + [.0, 0, -.045]; ma = cajas([(y[0] - .042, y[1] - .20, y[2] - .27, y[0] + .042, y[1] + .20, y[2])]); subdivide_(ma, 4); cu = lambda p: (lambda e, h: hexa('#5b3a22') * grano(p, .3, .15) * (1 - .4 * (e < .008) - .4 * suave(.004, .001, abs(p[:, 2] - y[2] + .09)))[:, None] * (1 - h[:, None]) + hexa('#b39b5c') * h[:, None])(np.minimum(abs(abs(p[:, 1] - y[1]) - .20), np.minimum(abs(p[:, 2] - y[2]), abs(p[:, 2] - y[2] + .27))), ((abs(abs(p[:, 1] - y[1]) - .11) < .013) & (abs(p[:, 2] - y[2] + .09) < .016)) * 1.0)
-    asa = tubito([y + [0, -.06, -.004], y + [0, -.045, .040], y + [0, .045, .040], y + [0, .06, -.004]], .007, 6, 10); R3 = (1, 1, 1); ps += [suelto(ma, cu, 28, miembro='brazo_R', w=R3, sub=0, lejos=12, nombre='maletin', etiq=lambda ce, n: np.where(abs(n[:, 0]) > .7, (n[:, 0] > 0) * 1, 2)), suelto(asa, '#3b2515', 40, miembro='brazo_R', w=R3, sub=0, nombre='asa')]
-    ps += [*manos(c, .86, 230), *zapatos(c, '#241710', n=130), fieltro(c)]; entrega65('hombre_traje', c, ps, rig_tipo(c, [1, 2, 0, 4, 1, 2, 0, 4], brazos=(1, .35), tocados=1, sin_tocado=.62))
-def hombre_fez():
-    limpia(); c = persona65('h', 50, .56, .45, 1.69, head__head_round=.4, nose__nose_hump_incr=.3); fin = pose(upperarm01_R=(-.24, -1, -.10), lowerarm01_R=(.02, -1, .35), wrist_R=(.20, -1, .3)); ps, o, pa = traje(c, fin, corbata=None, pant_parte='ropa2', pant=pantalon_pinta())
-    tb = torneado([(0, .112), (.55, .113), (.80, .110), (.85, .104), (.95, .05), (1.07, .0), (1.10, -.012), (1.06, -.014)], 48, 'tarbuch'); subdivide(tb); q0 = P(tb); en_cabeza(c, tb, .060, 4, 0); rojo = marca(gorro(c, tb, hexa('#701b19') * (1 + .05 * np.random.default_rng(1).normal(size=len(q0)))[:, None], 120, luz=.7, lejos=16), 'nada', 'cabeza', 0, (1, 0, 0)); bo = une([tubito([[0, .0, .112], [.35, .3, .120], [.75, .55, .108], [.98, .70, .06]], .004, 8, 18), tubito([[.98, .70, .062], [1.05, .75, .0]], [.006, .013], 8, 5)]); en_cabeza(c, bo, .060, 4, 0)
-    ps += [rojo, suelto(bo, '#17151a', 36, miembro='cabeza', w=(1, 0, 0), sub=0, etiq=lambda ce, n: np.zeros(len(ce), int)), *manos(c, .86, 230), *zapatos(c, '#2b1d15', n=130)]; entrega65('hombre_fez', c, ps, rig_tipo(c, [4, 5, 6, 4, 5, 4, 6, 7], ['#3f3b38', '#4a4640', '#2f3138', '#57503f']), pelo=None)
-def camarero():
-    limpia(); c = persona65('h', 30, .46, .46, 1.72, head__head_oval=.3); fin = pose(upperarm01_R=(-.24, -1, .16), lowerarm01_R=(-.16, .30, 1), wrist_R=(-.10, .10, 1), upperarm01_L=(.14, -1, .02), lowerarm01_L=(-.20, -.40, 1), wrist_L=(-.35, -.35, 1)); ps, o, pa = traje(c, fin, corbata=None, base='#eceae2', cod=0, bajo=.90, faldon=(.175, .135), parte='nada', pant_parte='nada', pant=pantalon_pinta(base='#1d1c20', cod=0, vuelta=False), zp=1.24, botones=(1.20, 1.10, 1.00), bajo_bol=1.02)
-    j = c.p('neck01'); f = P(o); m = f[(abs(f[:, 0]) < .02) & (f[:, 2] > 1.36)][:, 1].min(); pj = une([torneado([(0, -.012), (.010, 0), (0, .012)], 8, 'n')] + [tubito([[0, 0, 0], [s * .020, 0, 0], [s * .042, 0, 0]], [.006, .012, .019], 6, 5) for s in (-1, 1)]); ponP(pj, P(pj) * [1, .45, 1] + [0, m - .012, 1.418]); ps.append(suelto(pj, '#141316', 60, sub=0, nombre='pajarita'))
-    k = en_mano(c, 'R') + [-.02, -.02, .048]; ba = torneado([(0, 0), (.150, 0), (.166, .012), (.170, .012), (.155, -.006), (0, -.006)], 32, 'bandeja'); ponP(ba, P(ba) + k); L = [ba]; vs = une([torneado([(0, .004), (.026, .004), (.032, .10), (.029, .10), (.024, .02), (0, .02)], 14, 'v') for _ in range(3)]); q = P(vs); n3 = len(q) // 3; q += np.repeat([[-.06, -.05, 0], [.055, -.03, 0], [-.01, .07, 0]], n3, 0)[:len(q)] + k; ponP(vs, q)
-    ps += [suelto(ba, lambda p: hexa('#a9adae') * (1 - .3 * suave(.150, .155, np.hypot(*(p - k)[:, :2].T)))[:, None], 70, sub=0, lejos=10, nombre='bandeja'), suelto(vs, lambda p: np.where(((p - k)[:, 2] < .075)[:, None], hexa('#b0702c'), hexa('#cfd6d2')), 90, sub=0, nombre='vasos'), *manos(c, .86, 250), *zapatos(c, '#161312', n=130)]; entrega65('camarero', c, ps, rig_tipo(c, [0, 4, 3, 1, 0, 4, 3, 7], brazos=(.15, .0), vara=.3))
-def guardia_urbano():
-    limpia(); c = persona65('h', 40, .52, .58, 1.74, head__head_square=.3); fin = pose(upperarm01_L=(.20, -1, -.10), lowerarm01_L=(.02, -1, .22), upperarm01_R=(-.20, -1, -.08), lowerarm01_R=(-.02, -1, .26)); G = '#a89a74'; cu = choque(c, fin, sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin, pernera=(.096, .082, .076)); cu = mueve(c, ABRE, fin); o, r, T, _ = camisa65(c, fin, cu, bajo=.82, hasta=.042, torso_=(.012, .026), mangas=(.014, .022), mas=[pa], cuello=(.062, .067), pico=.012, faldon=(.195, .145), dobla=2); zb = P(o)[:, 2].min(); rp = tapa_ropa(pa, rp, zb + .02)
-    def pinta(p, u, v, q):
-        x, y, z = p.T; X = abs(x); C = np.broadcast_to(hexa(G), (len(p), 3)) * grano(p); fr = (q == 0) & (y < 0); os_ = hexa(G) * .40; C = lin_(C, os_, .7 * fr * suave(.0035, .001, abs(x - .018)))
-        for zc, h, a in ((1.255, .056, .050), (.90, .062, .062)): bx = np.maximum(abs(X - .092) - a, abs(z - zc) - h); C = lin_(C, os_, .7 * fr * suave(.0035, .001, abs(bx)) + .6 * fr * suave(.0035, .001, abs(z - zc - h + .030)) * (bx < 0)); C = lin_(C, hexa('#b9a45c'), .95 * fr * suave(.007, .004, np.hypot(X - .092, z - zc - h + .022)))
-        for b in (1.36, 1.27, 1.18, 1.09, .95): C = lin_(C, hexa('#c0aa60'), .95 * fr * suave(.0085, .005, np.hypot(x, z - b)))
-        return lin_(C, os_, .5 * (q > 0) * suave(.004, .001, abs(v - T[1].t[-1] + .09))), np.zeros(len(p))
-    w = P(o); XG = abs(w[(np.stack([t.coord(np.array(r))[2] for t in T], 1).argmin(1) == 0) & (abs(w[:, 2] - 1.005) < .03), 0]).max() + .003
-    ps = [*arriba(c, o, r, T, pinta, 900, parte='nada', col=G, cod='mate', abre=8, cae=.044, punta=.012), marca(prenda65(pa, rp, Tp, 520, pantalon_pinta(base='#9c8f6a', cod=0, vuelta=False), .6, 40, quien=quien65), 'nada', 'piernas'), cinturon(c, o, 1.005, '#e6e3d8', '#a8a48f', .022, .006, xmax=XG)]
-    g = torneado([(0, .098), (.70, .100), (1.12, .094), (1.38, .078), (1.42, .068), (1.36, .058), (1.10, .046), (1.09, .0), (1.05, -.002)], 48, 'gorra'); subdivide(g); q0 = P(g); C = np.where(((q0[:, 2] < .045))[:, None], hexa('#5d5238'), hexa(G)); q1 = q0.copy(); q1[:, 2] += .020 * np.clip(-q0[:, 1], 0, 1.5) * (q0[:, 2] > .05); ponP(g, q1); en_cabeza(c, g, .050, 5, 0); V = []; N, K = 25, 6
-    for i in range(N):
-        t = math.radians(-62 + 124 * i / (N - 1))
-        for j in range(K): e = j / (K - 1); w = .60 * math.cos(t * 1.35) ** .7 * e if abs(t * 1.35) < math.pi / 2 else 0; ra = 1.10 + w; V.append([ra * math.sin(t), -ra * math.cos(t), .004 - .030 * e - .010 * e * math.cos(t)])
-    F = [[i * K + j, i * K + j + 1, (i + 1) * K + j + 1, (i + 1) * K + j] for i in range(N - 1) for j in range(K - 1)]; me = bpy.data.meshes.new('visera'); me.from_pydata(V, [], F); vi = bpy.data.objects.new('visera', me); bpy.context.collection.objects.link(vi); me.update(); me.flip_normals() if me.polygons[len(F) // 2].normal.z < 0 else None; en_cabeza(c, vi, .050, 5, 0); H_ = (1, 0, 0)
-    ps += [marca(gorro(c, g, C, 150, luz=.8, lejos=20), 'nada', 'cabeza', 0, H_), suelto(vi, '#1b1a1a', 40, miembro='cabeza', w=H_, sub=0, etiq=lambda ce, n: np.zeros(len(ce), int), nombre='visera'), *manos(c, .86, 250), *zapatos(c, '#1b1512', n=130)]; entrega65('guardia_urbano', c, ps, rig_tipo(c, [4, 3, 7, 4, 3, 4, 7, 3], vara=.6), pelo=None)
-def pescador():
-    limpia(); c = persona65('h', 34, .38, .62, 1.70, nose__nose_hump_incr=.35); fin = pose(upperarm01_R=(-.20, -1, .0), lowerarm01_R=(-.12, -1, .08), wrist_R=(-.05, -1, .06)); cu = choque(c, fin, sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin, bajo=.27, pernera=(.102, .088, .084), hol=(.012, .024)); di('pantalón'); cu = mueve(c, ABRE, fin); o, r, T, _ = camisa65(c, fin, cu, bajo=.86, hasta=-.16, torso_=(.012, .032), mangas=(.014, .030), mas=[pa], cuello=(.066, .072), pico=.050, faldon=(.190, .145)); di('camisa'); zb = P(o)[:, 2].min(); rp = tapa_ropa(pa, rp, zb + .02); V = []
-    for l in 'LR':
-        e, m = c.p('lowerarm01.' + l), c.p('wrist.' + l); d = (m - e) / np.linalg.norm(m - e); V.append(marca(vuelta(o, m - d * .16, d, .022, .007, col=CLARO, cod='tela', tris_=50, mete=-.005), 'ropa', 'brazo_' + l, w=(1, 1, 0))); a, m = c.p('lowerleg01.' + l), c.p('foot.' + l); d = (m - a) / np.linalg.norm(m - a); V.append(marca(vuelta(pa, m - d * .19, d, .026, .008, CLARO, 'tela', 50, mete=-.005), 'ropa2', 'pierna_' + l, w=(1, 1, 0)))
-    w = en_mano(c, 'R'); cu_ = torneado([(0, .0), (.095, .0), (.135, .235), (.142, .240), (.134, .236), (.118, .13), (0, .13)], 36, 'cubo'); ba = w + [-.01, .0, -.425]; ponP(cu_, P(cu_) + ba); R3 = (1, 1, 1); asa = tubito([ba + [0, -.136, .235], ba + [0, -.11, .34], ba + [.005, -.03, .415], ba + [.005, .03, .415], ba + [0, .11, .34], ba + [0, .136, .235]], .0045, 6, 14)
-    ps = [*arriba(c, o, r, T, camisa_pinta(T, botones=(.92, 1.38)), 860, baja=.18), marca(prenda65(pa, rp, Tp, 480, pantalon_pinta(raya_=False, bajo=.27, vuelta=False), .55, 40, quien=quien65), 'ropa2', 'piernas'), *V, boina65(c, tocado=1), suelto(cu_, lambda p: np.where(((np.hypot(*(p - ba)[:, :2].T) < .125) & ((p - ba)[:, 2] > .115))[:, None], hexa('#59666b'), hexa('#8b8f90') * (1 - .12 * raya((p - ba)[:, 2], .08, (.0, .006)))[:, None]), 84, miembro='brazo_R', w=R3, lejos=10, nombre='cubo'), suelto(asa, '#6f7374', 34, miembro='brazo_R', w=R3, sub=0, nombre='asa'), *brazos(c, asoma(c, -.16), 295)] + [marca(pierna65(c, l, .36, -.1, 260), 'piel', 'pierna_' + l) for l in 'LR']
-    entrega65('pescador', c, ps, rig_tipo(c, [4, 7, 3, 1, 7, 5, 3, 0], ['#41505f', '#5a6470', '#5b5a4e', '#4a4038'], brazos=(1, .25), tocados=1, sin_tocado=.45))
-
-def chilaba_rayas():
-    limpia(); c = persona65('h', 44, .45, .48, 1.71, nose__nose_hump_incr=.5)
-    fin = pose(upperarm01_R=(-.22, -1, .05), lowerarm01_R=(.55, -.15, 1), wrist_R=(.8, .0, .6)); o, r, T, cu = chilaba(c, fin); dobladillo(o, salvo=lambda q: q[2] > 1.38); di('tela'); lana = lana_('lana', (0, .016, '#a08a70'), (.024, .030, '#b3a084'))
-    ps = [marca(tu := prenda65(o, r, T, 1250, lana, .72, 90, sub=1), 'ropa', 'falda'), marca(capucha(c, o, lana, 220), 'ropa', 'tronco'), marca(cuello65(c, .11, prenda=o, choca=tu.bajo), 'piel', 'cuello'), *manos(c), *babuchas(c, '#d9a93c'), casquete(c)]
-    entrega65('chilaba_rayas', c, ps, rig_tipo(c, [4, 3, 7, 5, 4, 3, 7, 6], zancada=1.16, brazos=(.8, .12), vara=.7, tocados=1, sin_tocado=.55, toca=CLAROS))
-def casquete(c, tocado=1, col='#e9e5db', tris_=110):
-    """gorro redondo de punto o tela (taguía)"""
-    o = casco65(c, ([0, 40, 70, 90, 130, 180], [.050, .046, .034, .028, .016, .010]), lambda f, z: .017 + .006 * suave(.07, .10, z) + .014 * suave(100, 140, f), nombre='gorro', cols=16, filas=(0, .30, .56, .80, 1), cuelga=.96); z0 = P(o[0])[:, 2].min()
-    def co(p): a = np.arctan2(p[:, 1], p[:, 0]); return hexa(col) * (1 - .13 * (np.sin(a * 24) * np.sin(p[:, 2] * 300) > .3))[:, None]
-    return suelto(o[0], co, 999, 'toca', 'cabeza', (1, 0, 0), .8, 14, 'tela', LADOS, 0, tocado, 'gorro', 2, base=o[1])
-def rezza(c, tocado=0, **k): return marca(turbante(c, '#e4dfd2', codigo='tela', **k), 'toca', 'cabeza', tocado, (1, 0, 0))
-def chilaba_turbante():
-    limpia(); c = persona65('h', 64, .36, .42, 1.67, nose__nose_hump_incr=.6); fin = pose(neck01=(0, 1, .22), upperarm01_R=(-.28, -1, .12), lowerarm01_R=(.85, .10, .9), wrist_R=(.95, .15, .45), lowerarm01_L=(.03, -1, .24)); o, r, T, cu = chilaba(c, fin, hem=.15, ancho=1.04, boca=(.10, .105, .115, .13)); dobladillo(o, salvo=lambda q: q[2] > 1.34); di('tela'); lana = lana_('lana', (0, .004, '#b8a88c'), (.012, .016, '#b8a88c'), per=.05)
-    ps = [marca(tu := prenda65(o, r, T, 1200, lana, .72, 90, sub=1), 'ropa', 'falda'), marca(capucha(c, o, lana, 200), 'ropa', 'tronco'), marca(cuello65(c, .11, prenda=o, choca=tu.bajo), 'piel', 'cuello'), rezza(c), *manos(c), *babuchas(c, '#e0d3b4')]
-    entrega65('chilaba_turbante', c, ps, rig_tipo(c, [5, 6, 4, 6, 5, 6, 7, 5], zancada=1.02, brazos=(.8, .1), vara=.6, toca=CLAROS), pelo=None)
-def sentado(c, asiento=None): v = c.b[c.cuerpo]; return (0, .10 - (c.p('upperleg01.L')[1]), -v[:, 2].min() + .004)
-def hombre_sentado():
-    limpia(); c = persona65('h', 47, .58, .46, 1.71, head__head_oval=.3); fin = pose(**SENT, upperarm01_L=(.20, -1, .22), lowerarm01_L=(-.16, -.36, 1), wrist_L=(-.10, -.42, 1), upperarm01_R=(-.22, -1, .20), lowerarm01_R=(.30, -.22, 1), wrist_R=(.30, -.42, 1)); gi = {'neck01': ((0, 1, 0), 8)}; cu = choque(c, fin, gi, cuadros=(3, 36), sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin, giro1=gi, cuadros=60, hol=(.012, .020)); di('pantalón'); cu = mueve(c, ABRE, fin, (3, 36), giro1=gi); o, r, T, _ = camisa65(c, fin, cu, bajo=1.0, hasta=-.28, torso_=(.010, .030), mangas=(.012, .034), mas=[pa], pico=.030, faldon=(.185, .140), giro1=gi, cuadros=60); di('camisa')
-    ps = [*arriba(c, o, r, T, camisa_pinta(T, botones=(1.05, 1.40)), 820), marca(prenda65(pa, rp, Tp, 760, pantalon_pinta(), .62, 56, quien=quien65), 'ropa2', 'piernas'), *brazos(c, asoma(c, -.28), 295), *zapatos(c, n=130), *tobillos(c), *silla65(c)]
-    entrega65('hombre_sentado', c, ps, rig_tipo(c, [1, 0, 4, 2, 7, 1, 3, 0], OSCUROS, sentado=True, vara=.25, brazos=(.3, .3)), lleva=sentado(c))
-def hombre_mayor_sentado():
-    limpia(); c = persona65('h', 74, .50, .36, 1.66, nose__nose_hump_incr=.5); fin = pose(**{**SENT, 'lowerleg01_L': (.03, -1, .06), 'lowerleg01_R': (-.03, -1, .06)}, spine03=(0, 1, .10), neck01=(0, 1, .30), upperarm01_L=(.16, -1, .30), lowerarm01_L=(-.40, .02, 1), wrist_L=(-.62, -.24, 1), upperarm01_R=(-.16, -1, .30), lowerarm01_R=(.40, .06, 1), wrist_R=(.60, -.20, 1)); cu = choque(c, fin, cuadros=(3, 36), sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin, cuadros=60, hol=(.012, .022)); di('pantalón'); cu = mueve(c, ABRE, fin, (3, 36)); o, r, T, _ = camisa65(c, fin, cu, bajo=.97, hasta=.012, torso_=(.012, .030), mangas=(.014, .026), mas=[pa], pico=.012, faldon=(.190, .145), cuadros=60); di('camisa'); base = camisa_pinta(T, bolsillo=False, botones=(1.0, 1.40))
-    def pinta(p, u, v, q):  # chaleco oscuro sobre la camisa
-        C, co = base(p, u, v, q); x, y, z = p.T; X = abs(x); ab = np.clip((z - 1.16) / .26, 0, 1) * .085; ch = (q == 0) & (X < .165) & ~((y < 0) & (X < ab) & (z > 1.16)); G = np.where((y < 0)[:, None], hexa('#4f4b47'), hexa('#5e5852')) * grano(p, .12, .12); C = np.where(ch[:, None], G, C); C = lin_(C, hexa('#201d1b'), .7 * (y < 0) * (suave(.004, .001, abs(X - ab)) * (z > 1.16) + suave(.003, .001, abs(x + .010)) * (z < 1.16)))
-        for b in np.arange(1.0, 1.16, .05): C = lin_(C, hexa('#17130f'), .9 * (y < 0) * suave(.007, .005, np.hypot(x, z - b)))
-        return C, np.where(ch, 0, co)
-    m = (en_mano(c, 'L') + en_mano(c, 'R')) / 2 + [0, 0, -.030]; z0 = c.b[c.cuerpo][:, 2].min(); ga = tubito([m + [0, .085, -.030], m + [0, .070, .006], m + [0, .0, .012], m + [0, -.035, -.004], m + [0, -.040, -.05], [m[0], m[1] - .07, z0]], .0115, 7, 40)
-    ps = [*arriba(c, o, r, T, pinta, 860, baja=.10, abre=12), marca(prenda65(pa, rp, Tp, 720, pantalon_pinta(), .62, 50, quien=quien65), 'ropa2', 'piernas'), boina65(c, '#1f1e22', .060, 9, alta=1.25), suelto(ga, '#6b4527', 70, sub=0, lejos=8, nombre='garrota'), *manos(c, .84, 260), *zapatos(c, '#1d1a19', n=120), *tobillos(c), *silla65(c)]
-    entrega65('hombre_mayor_sentado', c, ps, rig_tipo(c, [2, 6, 2, 5, 2, 1, 6, 2], ['#5a5450', '#3d3b3c', '#4a4038', '#6b665c'], sentado=True, vara=0, brazos=(0, 0)), lleva=sentado(c))
-def chilaba_sentado():
-    limpia(); c = persona65('h', 52, .48, .45, 1.70, nose__nose_hump_incr=.5); gi = {'neck01': ((0, 1, 0), 9)}; fin = pose(**{**SENT, 'lowerleg01_L': (.03, -1, .10), 'lowerleg01_R': (-.03, -1, .02)}, spine03=(0, 1, .06), upperarm01_L=(.24, -1, .22), lowerarm01_L=(-.24, -.30, 1), wrist_L=(-.20, -.38, 1), upperarm01_R=(-.24, -1, .28), lowerarm01_R=(.30, .14, 1), wrist_R=(.45, .16, 1)); c.posa(fin); h = c.p('upperleg01.L'); v = c.b[c.cuerpo]; s_ = v[(abs(v[:, 0]) < .16) & (abs(v[:, 1] - h[1]) < .1)][:, 2].min(); as_ = cajas([(-.21, h[1] - .25, s_ - .05, .21, h[1] + .15, s_ - .004)]); o, r, T, cu = chilaba(c, fin, hem=.13, giro1=gi, cuadros=100, cu_=(4, 48), mas=[as_], ancho=.98); borra(as_); dobladillo(o, salvo=lambda q: q[2] > 1.34); di('tela'); lana = lana_('lana', (0, .010, '#a08a70'), (.020, .024, '#b3a084'), per=.068)
-    k = en_mano(c, 'R') + [-.004, -.012, .0]; vs = torneado([(0, -.035), (.022, -.035), (.028, .045), (.026, .045), (.021, .025), (0, .025)], 14, 'vaso'); ponP(vs, P(vs) + k)
-    ps = [marca(tu := prenda65(o, r, T, 1300, lana, .68, 96, sub=1), 'ropa', 'falda'), marca(capucha(c, o, lana, 180), 'ropa', 'tronco'), marca(cuello65(c, .10, prenda=o, choca=tu.bajo), 'piel', 'cuello'), marca(turbante(c, '#e4dfd2', codigo='tela'), 'toca', 'cabeza', 1, (1, 0, 0)), casquete(c, 2), suelto(vs, lambda p: np.where(((p - k)[:, 2] < .022)[:, None], hexa('#8a5a1e'), np.where(((p - k)[:, 2] < .030)[:, None], hexa('#5f7a34'), hexa('#cfd6d2'))), 60, sub=0, nombre='vaso'), *manos(c, .86, 230), *babuchas(c, '#c79a3a'), *silla65(c)]
-    entrega65('chilaba_sentado', c, ps, rig_tipo(c, [5, 4, 7, 6, 4, 5, 3, 6], sentado=True, vara=0, brazos=(0, 0), tocados=2, sin_tocado=.15, toca=CLAROS), lleva=sentado(c))
-def vendedor_sentado():
-    limpia(); c = persona65('h', 56, .5, .42, 1.68, nose__nose_hump_incr=.5); fin = pose(clavicle_L=(.97, -.16, .05), clavicle_R=(-.97, -.16, .05), spine03=(0, 1, .10), neck01=(0, 1, .30), upperarm01_L=(.34, -1, .16), upperarm01_R=(-.30, -1, .20), lowerarm01_L=(.16, -.36, 1), lowerarm01_R=(.06, -.40, 1), wrist_L=(-.05, -.42, 1), wrist_R=(.08, -.45, 1), upperleg01_L=(.80, .10, .62), upperleg01_R=(-.80, .10, .62), lowerleg01_L=(-.90, -.28, .18), lowerleg01_R=(.90, -.24, .34), foot_L=(-.75, -.35, .5), foot_R=(.75, -.35, .5)); c.posa(fin); ca = c.b[c.cuerpo]; baja = -ca[ca[:, 1] > -.1][:, 2].min() + .012; s = suelo(); o, r, T, cu = chilaba(c, fin, hem=.12, ancho=1.06, cuadros=100, dobla=2, sube=(0, .05, baja), mas=[s], cu_=(4, 48)); di('tela'); lana = lana_('lana', (0, .009, '#a48f74'), (.020, .024, '#a48f74'), per=.07)
-    p0 = marca(prenda65(o, r, T, 1500, lana, .66, 60, sub=1), 'ropa', 'tronco'); ps = [p0, marca(capucha(c, o, lana, 180), 'ropa', 'tronco'), marca(cuello65(c, .10, prenda=o, choca=p0.bajo), 'piel', 'cuello'), marca(turbante(c, '#e4dfd2', codigo='tela', vueltas=((6, 0, 0), (-8, -5, .012), (14, 8, .024), (0, -8, .034), (18, -14, .040), (24, 12, .046))), 'toca', 'cabeza', 1, (1, 0, 0)), casquete(c, 2), *manos(c, .84, 260)]
-    p0.lejana = bultos(p0.bajo, (lambda p: p[:, 2] < .22, 24), (lambda p: (p[:, 2] > .16) & (abs(p[:, 0]) < .19) & (p[:, 1] > -.20), 24), (lambda p: (p[:, 0] > .13) & (p[:, 2] > .16), 9), (lambda p: (p[:, 0] < -.13) & (p[:, 2] > .16), 9)); entrega65('vendedor_sentado', c, ps, rig_tipo(c, [5, 7, 4, 6, 5, 4, 7, 3], sentado=True, vara=.3, brazos=(.25, .25), tocados=2, sin_tocado=.12, toca=CLAROS))
-def pescador_redes():
-    limpia(); c = persona65('h', 55, .45, .55, 1.68, nose__nose_hump_incr=.4); gi = {'head': ((1, 0, 0), 12)}; fin = pose(clavicle_L=(.97, -.16, .10), clavicle_R=(-.97, -.16, .10), spine04=(0, 1, .14), spine02=(0, 1, .20), neck01=(0, 1, .45), upperarm01_L=(.26, -1, .36), upperarm01_R=(-.30, -1, .30), lowerarm01_L=(-.42, .30, 1), lowerarm01_R=(.36, .46, 1), wrist_L=(-.7, .05, .7), wrist_R=(.7, .10, .7), upperleg01_L=(.36, .58, 1), upperleg01_R=(-.28, .18, 1), lowerleg01_L=(.02, -.52, 1), lowerleg01_R=(-.05, -.17, 1), foot_L=(.20, .35, .7), foot_R=(-.20, .55, .7)); c.posa(fin, giro=gi); ca = c.b[c.cuerpo]; baja = -ca[ca[:, 1] > -.12][:, 2].min() + .010; S0 = np.array([0, .22, baja]); s = suelo(); s.location.z = -baja; bpy.context.view_layer.update(); cu = choque(c, fin, gi, cuadros=(3, 42), sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin, bajo=.18, pernera=(.104, .090, .086), giro1=gi, cuadros=70, hol=(.014, .024)); di('pantalón'); cu = mueve(c, ABRE, fin, (3, 42), giro1=gi); o, r, T, _ = camisa65(c, fin, cu, bajo=.90, hasta=-.12, torso_=(.012, .032), mangas=(.014, .030), mas=[pa], cuello=(.066, .072), pico=.045, faldon=(.190, .145), giro1=gi, cuadros=70); di('camisa')
-    N = 96; bpy.ops.mesh.primitive_grid_add(x_subdivisions=N, y_subdivisions=N, size=1); red = bpy.context.object; red.name = 'red'; rr = P(red); k = c.p('lowerleg01.L') * .5 + c.p('lowerleg01.R') * .5; h0 = c.p('lowerleg01.L')[2] + .09; bra = empieza(c.dom, ('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal', 'shoulder')); piernas_ = c.malla('piernas', lambda f: not bra[f].any()); n1, n2 = ruido((97, 97), 7, 3), ruido((97, 97), 4, 6); ii = np.clip(((rr[:, 0] + .5) * 96).round().astype(int), 0, 96); jj = np.clip(((rr[:, 1] + .5) * 96).round().astype(int), 0, 96)
-    q = rr * [1.05, .95, 1]; q[:, 0] += .02 * n1[ii, jj]; q[:, 1] += .02 * n1[jj, ii]; q = q + [.04, k[1] + .02, h0]; q[:, 2] += .035 * n2[ii, jj]; ponP(red, q); pan = copia(pa, 'choca'); sue = cajas([(-2, -2, -baja - .1, 2, 2, -baja)]); simula(red, [piernas_, pan, sue], 60, dobla=.15, rigidez=6, encoge=-.12, dist=.006); borra(pan); borra(piernas_); borra(sue); plancha(red, 1); di('red'); p = P(red)
-    u, v = rr[:, 0] * 1.3, rr[:, 1] * 1.2; red.data.uv_layers.new(name='tela') if 'tela' not in red.data.uv_layers else None; tela_uv(red, u, v); a_ = lambda u, v: np.maximum(suave(.0042, .0016, abs((u + v) % .024 - .012)), suave(.0042, .0016, abs((u - v) % .024 - .012))); malla_ = tejido('red', lambda u, v: tinta(a_(u, v), '#3a3021', '#a5814d'), .024, .024, 'mate', 64); rb = copia(red, 'rb'); pliegues(red, 9, lim=(.5, 1.3)); subdivide(red); viste(red, malla_); b = reduce_a(rb, 330); normales_de(b, red, .5); PR = marca(Pieza(red, b, .8, lambda ce, n: np.zeros(len(ce), int), None, 26, .02, 'red'), 'nada', 'tronco'); bor = p[(jj == 0)][np.argsort(ii[jj == 0])]; bor2 = p[(ii == 96)][np.argsort(jj[ii == 96])]; CO = []
-    for q in [*bor[6::13], *bor2[8::16]]: t = torneado([(0, -.022), (.020, -.020), (.024, 0), (.020, .020), (0, .022)], 10, 'corcho'); ponP(t, P(t) @ np.array(Matrix.Rotation(1.3, 3, 'X') @ Matrix.Rotation(q[0] * 9, 3, 'Z')).T + q + [0, 0, .018]); CO.append(t)
-    go = torneado([(0, .096), (.40, .092), (.78, .078), (1.06, .046), (1.17, .012), (1.21, .004), (1.22, -.018), (1.14, -.020)], 44, 'gorro'); subdivide(go); q0 = P(go); en_cabeza(c, go, .048, -2, 0); lana = marca(gorro(c, go, hexa('#2c3547') * (1 - .22 * raya(np.arctan2(q0[:, 1], q0[:, 0]), .16, (.0, .05)) - .3 * suave(.005, .001, abs(q0[:, 2] - .010)))[:, None], 100, luz=.7, lejos=14), 'nada', 'cabeza', 1, (1, 0, 0))
-    ps = [*arriba(c, o, r, T, camisa_pinta(T, botones=(.95, 1.38)), 780, baja=.15), marca(prenda65(pa, rp, Tp, 520, pantalon_pinta(raya_=False, bajo=.18, vuelta=False), .55, 44, quien=quien65), 'ropa2', 'piernas'), PR, suelto(une(CO), '#b98d58', 120, sub=0, etiq=lambda ce, n: (n[:, 2] > 0).astype(int), nombre='corchos'), lana, boina65(c, tocado=2), *brazos(c, asoma(c, -.12), 295)] + [marca(pierna65(c, l, 9, -9, 10), 'piel', 'pierna_' + l) for l in ''] + [marca(pie65(c, l, 230, 9, 10), 'piel', 'pierna_' + l) for l in 'LR']
-    entrega65('pescador_redes', c, ps, rig_tipo(c, [5, 1, 7, 4, 2, 5, 1, 4], ['#41505f', '#5b5a4e', '#4a4038'], sentado=True, vara=.35, brazos=(.35, .35), cabeza=.4, tocados=2, sin_tocado=.3), lleva=tuple(S0))
-
-# ------------------------------------------------------------------ mujeres
-def vestido(c, fin, pin_arriba, pin_falda, cintura=1.03, hem=.44, hasta=-.36, vuelo=(.25, .20), giro1={}, cuello=(.070, .078), pico=.05, cu_=(3, 26), mas=(), n=(690, 640), parte2='ropa', cinto=None, amp=.035, nf=9, cuadros=54, torso_=(.007, .012), mangas=(.010, .020), luz=.85, faldon=None, sobre=False, hol=(.006, .02), baja=.18, vuelto=True, **k):
-    """cuerpo y falda con el mismo talle. sobre: la blusa cae por fuera de la falda"""
-    e = c.alto / 1.72; fa, rf, Tf, _ = falda65(c, fin, (cintura + (.05 if sobre else .012)) * e, hem, vuelo, nf, amp, hol, mas, cuadros, giro1=giro1, cu_=cu_); di('falda'); cu = mueve(c, ABRE, fin, cu_, giro1=giro1); o, r, T, _ = camisa65(c, fin, cu, bajo=(cintura - (.10 if sobre else .004)) * e, hasta=hasta, torso_=torso_, mangas=mangas, mas=[fa] if sobre else (), cuello=cuello, pico=pico * e, faldon=faldon, giro1=giro1, cuadros=cuadros, encoge=-.01); di('cuerpo')
-    ps = [*arriba(c, o, r, T, pin_arriba, n[0], baja=baja, luz=luz, lejos=52, vuelto=vuelto, **k), marca(prenda65(fa, rf, Tf, n[1], pin_falda, .72, 60, quien=lambda p, D: np.zeros(len(p), int)), parte2, 'falda')]
-    if cinto: ps.append(cinturon(c, o, (cintura + .004) * e, *cinto))
-    return ps, o, fa
-def mujer_vestido():
-    limpia(); c = persona65('m', 27, .44, .42, 1.62, ideal=.7, head__head_oval=.5); fin = pose(upperarm01_R=(-.22, -1, -.03), lowerarm01_R=(-.12, -1, .12), upperleg01_L=(.02, -1, .01), upperleg01_R=(-.02, -1, .01)); m = estampado(CLARO, ['#d8574a', '#e8a23c', '#c8455f', '#7a4f9a'], .050, .015); ps, o, fa = vestido(c, fin, m, m, hem=.46, hasta=-.43, mangas=(.006, .010), cinto=('#e9e4d8', '#c9c2b0', .013), vuelto=False, pico=.03, cuello=(.078, .088), n=(640, 600)); ps += [ribete(ps[0], c.p('neck01') + [0, 0, .0]), *[ribete(ps[0], c.p('upperarm01.' + l) * .85 + c.p('lowerarm01.' + l) * .15, c.dir('upperarm01.' + l), n=11) for l in 'LR']]; w = en_mano(c, 'R'); bo = bolso65(w + [-.004, 0, -.095]); ps += bo
-    ps += [*[mete_bajo(z, [o]) for z in brazos(c, asoma(c, -.43), 310)], *bajo_de(piernas(c, .52), o, fa), *salones(c, '#c9b79a'), peinado65(c), craneo(c, .012, .046, 120, tocado=2, tras=.012)]; entrega65('mujer_vestido', c, ps, rig_tipo(c, ESPM, brazos=(1, .3), tocados=2, sin_tocado=.12, panza=.2), pelo='mujer', lado=1024)
-def bolso65(p, col='#3a231a', w=(.040, .12, .15), l='R', asa_=.10, cruz=False):
-    x, y, z = p; gz = lambda q, s: np.stack([x - s * (q[:, 1] - y), y + s * (q[:, 0] - x), q[:, 2]], 1); o = cajas([(x - w[0], y - w[1], z - w[2], x + w[0], y + w[1], z)]); subdivide_(o, 4); q = P(o); k = np.clip((q[:, 2] - z + w[2]) / w[2], 0, 1); q[:, 0] = x + (q[:, 0] - x) * (1 - .55 * k ** 2); q[:, 1] = y + (q[:, 1] - y) * (1 - .10 * k); ponP(o, q); R3 = (1, 1, 1); C = lambda p: hexa(col) * grano(p, .2, .1) * (1 - .35 * (np.minimum(abs(abs(p[:, 1] - y) - w[1]), abs(p[:, 2] - z + w[2])) < .010))[:, None] * np.where((np.hypot(p[:, 1] - y, p[:, 2] - z + .02) < .014)[:, None], 3.2, 1); a = tubito([[x, y - w[1] * .6, z - .006], [x, y - w[1] * .5, z + asa_ * .7], [x, y, z + asa_], [x, y + w[1] * .5, z + asa_ * .7], [x, y + w[1] * .6, z - .006]], .0055, 6, 12)
-    if cruz: ponP(o, gz(P(o), 1)); ponP(a, gz(P(a), 1)); C0 = C; C = lambda p: C0(gz(p, -1))  # colgado del antebrazo: el asa lo abraza de lado a lado
-    return [suelto(o, C, 40, miembro='brazo_' + l, w=R3, sub=0, lejos=10, nombre='bolso', etiq=lambda ce, n: np.where(abs(n[:, 0]) > .5, (n[:, 0] > 0) * 1, 2)), suelto(a, col, 40, miembro='brazo_' + l, w=R3, sub=0, nombre='asa')]
-def mujer_falda():
-    limpia(); c = persona65('m', 36, .52, .42, 1.61, ideal=.6, head__head_oval=.3); fin = pose(upperarm01_R=(-.16, -1, .05), lowerarm01_R=(.12, -.10, 1), wrist_R=(.35, -.12, 1), upperleg01_L=(.02, -1, .01), upperleg01_R=(-.02, -1, .01)); e = c.alto / 1.72
-    def blusa(p, u, v, q): C, co = camisa_pinta([None, Tubo([[0, 0, 0], [0, 0, 1]], .1)], bolsillo=False, botones=(9, 9))(p / e, u, v, q); x, y, z = p.T; [C.__setitem__(slice(None), lin_(C, hexa('#b9ab98'), .9 * (q == 0) * (y < 0) * suave(.0055, .004, np.hypot(x, z - b)))) for b in np.arange(1.02, 1.32, .058)]; return C, co
-    ps, o, fa = vestido(c, fin, blusa, lisa(bajo=.44), hem=.44, hasta=-.33, parte2='ropa2', cinto=('#241a18', '#a89a72', .014), vuelo=(.225, .175), nf=7, amp=.03, pico=.06, torso_=(.012, .030), faldon=(.150, .120), n=(690, 540)); w = c.p('lowerarm01.R') * .52 + c.p('wrist.R') * .48; ps += bolso65(w + [0, 0, -.115], '#3a231a', (.045, .115, .16), asa_=.165, cruz=True)
-    ps += [*brazos(c, asoma(c, -.36), 295), *bajo_de(piernas(c, .52), fa), *salones(c, '#241a18'), peinado65(c, .026, sem=5), craneo(c, -.005, .044, 120, tocado=2, tras=.010), *panuelo65(c, tocado=3)]; entrega65('mujer_falda', c, ps, rig_tipo(c, [8, 9, 11, 9, 8, 9, 10, 11], FALDAS, brazos=(1, .12), vara=.6, tocados=3, sin_tocado=.1, panza=.3, toca=['#e9e5db', '#8c3b34', '#35506b', '#c9b27a']), pelo='mujer', lado=1024)
-def senora_mayor():
-    limpia(); c = persona65('m', 68, .72, .35, 1.55, head__head_round=.3); gi = {'neck01': ((1, 0, 0), 5)}; fin = pose(upperarm01_R=(-.17, -1, .06), lowerarm01_R=(.42, -.12, 1), wrist_R=(.6, -.10, 1), upperleg01_L=(.02, -1, .01), upperleg01_R=(-.02, -1, .01)); m = estampado('#5a565a', ['#cfc9c4', '#8f8a90'], .040, .006, 3, lunares=True); m2 = lambda p, u, v, q: (m(p, u, v, q)[0], np.zeros(len(p))); ps, o, fa = vestido(c, fin, m2, m2, giro1=gi, hem=.34, hasta=-.10, parte2='nada', parte='nada', vuelto=False, vuelo=(.265, .225), nf=8, pico=.02, cuello=(.070, .076), torso_=(.012, .020), mangas=(.012, .024), baja=.12); ps.append(ribete(ps[0], c.p('neck01'), col='#4a464a', cod='mate', parte='nada')); w = c.p('lowerarm01.R') * .52 + c.p('wrist.R') * .48; ps += bolso65(w + [0, 0, -.095], '#17151a', (.050, .11, .15), asa_=.13)
-    ps += [*[mete_bajo(z, [o]) for z in brazos(c, asoma(c, -.10), 260)], *piernas(c, .42, 120), *salones(c, '#17151a'), craneo(c, .0, .046, 120, tocado=1, tras=.010, col='#b4b0aa'), *panuelo65(c, '#c9c4bc', tocado=2), manton(c, o)]; entrega65('senora_mayor', c, ps, rig_tipo(c, [10, 12, 10, 10, 12, 10, 10, 12], zancada=.86, brazos=(.8, .1), vara=.5, tocados=2, sin_tocado=.05, panza=.6, toca=['#3a383c', '#1d1c1f', '#5b5560', '#cfcac0']), pelo='mujer')
-def manton(c, prenda, col=CLARO, bajo=.27):
-    """toquilla de lana sobre los hombros, prendida en el pecho: una rejilla echada desde fuera sobre el vestido, así cae de los hombros sin meterse por las axilas"""
-    from mathutils.bvhtree import BVHTree; from scipy.ndimage import gaussian_filter as gf, maximum_filter as mx, map_coordinates as mc
-    nk = c.p('neck01'); C = nk + [0, .012, -.13]; A = BVHTree.FromPolygons(P(prenda).tolist(), [list(q.vertices) for q in prenda.data.polygons]); K, H_ = 120, 100; te = np.arange(K) * 2 * np.pi / K; ph = np.radians(np.linspace(86, -62, H_)); R = np.full((H_, K), np.nan)
-    for a, f in enumerate(ph):
-        for b, t in enumerate(te):
-            d = np.array([np.sin(t) * np.cos(f), -np.cos(t) * np.cos(f), np.sin(f)]); x = A.ray_cast(Vector(C + d * .6), Vector(-d), .56)
-            if x[0] is not None: R[a, b] = .6 - x[3]
-    for b in range(K): q = R[:, b]; m = np.isnan(q); q[m] = np.interp(np.where(m)[0], np.where(~m)[0], q[~m]) if not m.all() else .15
-    S = gf(mx(R, (9, 7), mode=('nearest', 'wrap')), (4, 3), mode=('nearest', 'wrap')); S = gf(np.maximum(S, R + .004), (1.5, 1.5), mode=('nearest', 'wrap')) + .010; tt = te[None]; S = S + .0045 * np.cos(17 * tt + 2 * np.sin(3 * tt)) * suave(.75, -.5, ph)[:, None]
-    X = C + S[..., None] * np.stack([np.sin(tt) * np.cos(ph)[:, None], -np.cos(tt) * np.cos(ph)[:, None], np.sin(ph)[:, None] * np.ones_like(tt)], 2); ho = np.hypot(X[..., 0], X[..., 1] - nk[1]); arr = np.interp(abs(np.degrees((te + np.pi) % (2 * np.pi) - np.pi)), [0, 60, 110, 180], [.066, .088, .098, .066]); zb = nk[2] - np.interp(abs(np.degrees((te + np.pi) % (2 * np.pi) - np.pi)), [0, 30, 80, 130, 180], [.21, .20, bajo - .03, bajo, bajo + .075]); i0 = (ho > arr).argmax(0).astype(float); i1 = np.array([(lambda w: w[0] if len(w) else H_ - 1)(np.where(X[:, b, 2] < zb[b])[0]) for b in range(K)], float); i0 = gf(i0, 3, mode='wrap'); i1 = gf(i1, 3, mode='wrap')
-    def rejilla(n, m):
-        t = np.linspace(0, 1, m)[:, None]; a = np.radians(np.interp(t, [0, .30, .62, .72, 1], [52, 30, 3, 3, 14])); u = a + (2 * np.pi - 2 * a) * np.linspace(0, 1, n)[None]; b = u / (2 * np.pi) * K; w = lambda M_, y: mc(np.concatenate([M_, M_[:, :1]], 1), [y, b], order=1); y0 = np.interp(b, np.arange(K + 1), np.r_[i0, i0[0]]); y1 = np.interp(b, np.arange(K + 1), np.r_[i1, i1[0]]); Y = y0 + (y1 - y0) * t; G = np.stack([w(X[..., e], Y) for e in range(3)], 2); F = [[q * n + r, q * n + r + 1, (q + 1) * n + r + 1, (q + 1) * n + r] for q in range(m - 1) for r in range(n - 1)]
-        me = bpy.data.meshes.new('manton'); me.from_pydata(G.reshape(-1, 3).tolist(), [], F); me.update(); o = bpy.data.objects.new('manton', me); bpy.context.collection.objects.link(o); nn = np.empty(len(F) * 3, np.float32); me.polygons.foreach_get('normal', nn); ce = G.reshape(-1, 3)[np.array(F)].mean(1); me.flip_normals() if ((ce - C) * nn.reshape(-1, 3)).sum(1).mean() < 0 else None; return o
-    return suelto(rejilla(260, 90), lambda p: hexa(col) * grano(p) * (1 - .20 * (np.sin(np.arctan2(p[:, 0], p[:, 1] - nk[1]) * 95) * np.sin(p[:, 2] * 420) > .2) - .25 * suave(.012, .006, abs((nk[2] - p[:, 2]) % .062 - .03)))[:, None], 999, 'ropa', 'mangas', None, .8, 26, 'tela', lambda ce, n: np.where(ce[:, 1] > nk[1], 2, np.where(ce[:, 0] > 0, 0, 1)), 0, 0, 'manton', 6, base=rejilla(23, 8))
-def peto(p, C, co, col='#e4e0d4', borde_='#b9b2a2'):
-    x, y, z = p.T; X = abs(x); m = ((y < 0) & (X < .115) & (z < 1.20)) | ((abs(X - .092 - .02 * suave(1.25, 1.42, z)) < .021) & (z > 1.0)); e = np.where((y < 0) & (z < 1.20), np.minimum(abs(X - .115), abs(z - 1.20)), 1); C = np.where(m[:, None], hexa(col) * grano(p), C); return lin_(C, hexa(borde_), .8 * m * suave(.005, .002, e)), np.where(m, 0, co)
-def mujer_puerta():
-    limpia(); c = persona65('m', 47, .64, .42, 1.58, head__head_round=.3); gi = {'neck01': ((0, 1, 0), 9)}; fin = pose(upperarm01_R=(-.22, -1, .24), lowerarm01_R=(.34, .42, 1), wrist_R=(.40, .40, 1), upperarm01_L=(.14, -1, .34), lowerarm01_L=(-.72, -.04, .80), wrist_L=(-.70, .02, .80), upperleg01_L=(.04, -1, .02), upperleg01_R=(-.03, -1, -.01)); e = c.alto / 1.72; m = estampado(CLARO, ['#8c8579', '#6e7787'], .034, .0055, 5, lunares=True); d = lambda p, u, v, q: delantal(p, u, v, q, *m(p, u, v, q), z0=1.03 * e, z1=.50, ancho=.19); ps, o, fa = vestido(c, fin, lambda p, u, v, q: peto(p / e, *m(p, u, v, q)), d, giro1=gi, hem=.42, hasta=-.24, col='#efece4', parte_cuello='nada', cod='mate', cinto=('#dcd8cc', '#cbc6b8', .012), vuelo=(.245, .205), nf=8, torso_=(.009, .015))
-    a, b = en_mano(c, 'R'), en_mano(c, 'L'); d_ = np.array([.06, -.16, 0]); pa = tubito([a + [0, 0, .28] - d_ * .25, a, [a[0] + .04, a[1] - .10, .20], [a[0] + .05, a[1] - .13, .16]], .0115, 6, 14); q = np.array([a[0] + .05, a[1] - .13, 0]); es = torneado([(.014, .24), (.030, .21), (.050, .10), (.070, .012), (0, .012)], 16, 'escoba'); ponP(es, P(es) * [1.7, .55, 1] + q)
-    ps += [suelto(pa, '#a5814d', 60, sub=0, lejos=8, nombre='palo', miembro='quieto', w=(0, 0, 0)), suelto(es, lambda p: hexa('#b9964e') * (1 - .3 * (np.sin(p[:, 0] * 700) > .4) - .5 * suave(.004, .002, abs(p[:, 2] - .17)))[:, None], 50, sub=0, lejos=10, nombre='escoba', miembro='quieto', w=(0, 0, 0)), *brazos(c, asoma(c, -.24), 295), *piernas(c, .50, 140), *salones(c, '#3a2f2a'), craneo(c, .0, .046, 120, tocado=1, tras=.010), *panuelo65(c, tocado=2)]; entrega65('mujer_puerta', c, ps, rig_tipo(c, [9, 12, 10, 11, 9, 12, 9, 11], brazos=(.1, .1), vara=.15, tocados=2, sin_tocado=.2, panza=.5, toca=['#e9e5db', '#8c3b34', '#35506b', '#5b5560']), pelo='mujer')
-def mujer_sentada(): # sin silla: se sienta en los bancos (asiento a 0,46 m) y en la silla suelta de las puertas
-    limpia(); c = persona65('m', 46, .58, .40, 1.60, head__head_round=.3); gi = {'neck01': ((0, 1, 0), -9)}; fin = pose(upperleg01_L=(.03, -.02, 1), upperleg01_R=(-.03, -.02, 1), lowerleg01_L=(-.02, -1, .06), lowerleg01_R=(.02, -1, .06), foot_L=(.06, -.12, 1), foot_R=(-.06, -.12, 1), upperarm01_L=(.16, -1, .20), lowerarm01_L=(-.52, -.34, 1), wrist_L=(-.7, -.35, 1), upperarm01_R=(-.16, -1, .20), lowerarm01_R=(.52, -.30, 1), wrist_R=(.7, -.36, 1)); c.posa(fin); h = c.p('upperleg01.L'); v = c.b[c.cuerpo]; s_ = v[(abs(v[:, 0]) < .16) & (abs(v[:, 1] - h[1]) < .1)][:, 2].min(); as_ = cajas([(-.21, h[1] - .25, s_ - .05, .21, h[1] + .15, s_ - .004)]); c.piso = s_ - .035; m = estampado(CLARO, ['#7c5a6e', '#4f6b7c', '#a8794a'], .045, .013, 8); ps, o, fa = vestido(c, fin, m, m, giro1=gi, hem=.42, hasta=-.26, cu_=(4, 44), mas=[as_], cuadros=84, cinto=('#4a3b34', '#a89a72', .013), vuelo=(.27, .23), nf=8, torso_=(.009, .016)); borra(as_)
-    sa = salones(c, '#2b201c'); ps += [*brazos(c, asoma(c, -.26), 295), *bajo_de(piernas(c, 9, 210, -9), fa, *[z.alto for z in sa]), *sa, craneo(c, .0, .046, 110, tocado=1, tras=.010), peinado65(c, .025, tocado=2, sem=8)]; entrega65('mujer_sentada', c, ps, rig_tipo(c, [9, 8, 12, 10, 9, 11, 8, 10], sentado=True, vara=.1, brazos=(.1, .1), tocados=2, sin_tocado=.05), pelo='mujer', lleva=sentado(c), lado=1024)
-def tapa_pelo(k=.012):
-    """mete hacia dentro lo que va bajo el paño"""
-    def h(G, M): x, y, z = abs(G[..., 0]), G[..., 1] - M['ojo'][1], G[..., 2] - M['ojo'][2]; return k * np.maximum.reduce([suave(.035, .060, y), suave(.050, .066, x), suave(-.02, -.06, z)])
-    return h
-def mujer_haik():
-    limpia(); c = persona65('m', 36, .5, .4, 1.59, nose__nose_hump_incr=.2); fin = pose(upperarm01_L=(.20, -1, .22), upperarm01_R=(-.20, -1, .22), lowerarm01_L=(-.62, .42, .62), lowerarm01_R=(.55, .22, .70), wrist_L=(-.6, .5, .3), wrist_R=(.7, .3, .3)); c.posa(fin); cu = c.malla('cuerpo'); ce = c.r[c.jo[c.hu['eye.L']['head']]].mean(0); tz = c.b[c.cuerpo][:, 2].max(); TODO = ('spine', 'root', 'breast', 'pelvis', 'clavicle', 'upperarm', 'shoulder', 'lowerarm', 'wrist', 'finger', 'metacarpal', 'upperleg')
-    m, s = ajusta(c, ce[2] + .045, .015, ('head', 'special', 'temporalis', 'orbicularis', 'oculi')); A = [ajusta(c, z, h, TODO) for z, h in ((1.27, .035), (1.15, .045), (1.02, .05), (.86, .055))]; T = Tubo([[0, m[1], tz + .014], [0, m[1], tz + .002], [0, m[1], tz - .03], [0, m[1], ce[2] + .03], [0, m[1] + .01, ce[2] - .05], [0, m[1] + .02, ce[2] - .12], [0, A[0][0][1], 1.32], *[[0, a[0][1], z] for a, z in zip(A, (1.27, 1.15, 1.02, .86))], [0, -.01, .55], [0, 0, .20]], [.03, .060, s[0] * .97, s[0] + .002, .088, .100, .175, *[a[1][0] for a in A], .275, .285], [.035, .075, s[1] * .97, s[1] + .002, .112, .118, .150, *[a[1][1] for a in A], .235, .225], k=64, ondas=lambda t, f: 1 + .035 * suave(.25, 1, t) * np.cos(7 * f + 6 * t) + .03 * suave(.5, 1, t) * np.cos(11 * f - 3 * t))
-    B = Tubo([[0, .005, .46], [0, .005, .30], [0, .005, .03]], [.165, .185, .205], [.128, .148, .165], k=64, n=20, ondas=lambda t, f: 1 + .05 * suave(0, .7, t) * np.cos(12 * f) + .03 * suave(0, .7, t) * np.cos(7 * f + 1)); b = volumen([B], .012, 2); corta(b, ((0, 0, .075), (0, 0, -1), 2), ((0, 0, .40), (0, 0, 1), 2)); rb = P(b); caf = tejido('caftan', lambda u, v: hexa('#ddd6c8') * (1 - .22 * raya(u, .05, (.0, .006)))[..., None], .05, .05, 'tela', 64)
-    o = volumen([T], .014, 3); corta(o, ((0, 0, .27), (0, 0, -1), 2)); ventana(o, (0, 0, ce[2] - .012), .055, .080, hasta=ce[1] + .035); labio(o, (0, ce[1] + .05, ce[2] - .012), .055, .080); r = P(o); simula(o, [cu, b], 60, dobla=.8, dist=.009, fija=lambda p: suave(ce[2] - .135, ce[2] - .100, p[:, 2])); plancha(o, 2); di('tela'); R = ruido((128, 128), 1, 5); lana = tejido('jaique', lambda u, v: hexa('#ded8ca') * (.97 + .05 * R - .07 * raya(v, .09, (.0, .005), (.011, .014)))[..., None], .09, .09, 'mate', 128)
-    ps = [marca(prenda65(o, r, [T], 1640, lana, .70, 110, sub=1, contraste=7, lupa=((0, ce[1] - .02, ce[2] - .02), .13, 1.3)), 'nada', 'falda'), marca(prenda65(b, rb, [B], 200, caf, .6, 14), 'ropa', 'falda'), marca(cuello65(c, .06, choca=o), 'piel', 'cuello'), *babuchas(c, '#8c3b2e')]
-    for z in ps[:2]: z.ori = (cKDTree(P(o if z is ps[0] else b)), P(o if z is ps[0] else b))
-    entrega65('mujer_haik', c, ps, rig_tipo(c, [11, 12, 11, 11, 12, 11, 12, 11], zancada=1.0, brazos=(0, 0), vara=0, cabeza=0, panza=.2), pelo=None, hunde=tapa_pelo(.014))
-def rifena_sombrero():
-    limpia(); c = persona65('m', 42, .58, .48, 1.60, nose__nose_hump_incr=.2); fin = pose(upperarm01_R=(-.24, -1, .02), lowerarm01_R=(-.10, .10, 1), wrist_R=(.25, .2, 1)); cu = mueve(c, ABRE, fin); o, r, T, _ = camisa65(c, fin, cu, bajo=.88, hasta=.0, torso_=(.016, .030), mangas=(.020, .036), cuello=(.066, .074), faldon=(.200, .155)); di('blusa')
-    za = [1.03, .99, .93, .84, .70, .45, .12]; q = [ajusta(c, z, h) for z, h in ((1.03, .030), (.99, .030), (.93, .034), (.84, .036))]; F = Tubo([[0, a[0][1], z] for a, z in zip(q, za)] + [[0, .0, .70], [0, .005, .45], [0, .01, .12]], [a[1][0] for a in q] + [.225, .245, .262], [a[1][1] for a in q] + [.185, .20, .215], k=72, ondas=lambda t, f: 1 + .035 * suave(.12, .8, t) * np.cos(11 * f + 1) + .025 * suave(.2, 1, t) * np.cos(6 * f)); f = volumen([F], .013, 3); corta(f, ((0, 0, .17), (0, 0, -1), 2), ((0, 0, .995), (0, 0, 1), 2)); rf = P(f); cu = c.malla('cuerpo'); simula(f, [cu, o], 44, dobla=1.2, fija=lambda p: (p[:, 2] > .965).astype(float)); plancha(f, 2); dobladillo(f); r = esconde(o, r, lambda p: p[:, 2] < .955); di('fouta'); R = ruido((128, 128), 1, 7)
-    fouta = tejido('fouta', lambda u, v: tinta(raya(u, .105, (.0, .034), (.042, .047), (.090, .096)), '#ddd6c6', '#9c2a24') * (1 + .05 * R)[..., None], .105, .105, 'mate', 128); blanco = tejido('pano', lambda u, v: hexa('#dcd6c8') * (1 + .03 * R)[..., None], .1, .1, 'mate', 128); z, pano = pano_cabeza(c, cu, blanco, 1.19, cara=(.052, .066), tris_=420, choca=[o], lejos=30); di('paño'); a, s = ajusta(c, .985, .040); marca(z, 'nada', 'tronco'); fo = marca(prenda65(f, rf, [F], 760, fouta, .70, 54), 'nada', 'falda'); fo.ori = (cKDTree(P(f)), P(f))
-    w = c.p('wrist.R') * .45 + c.p('lowerarm01.R') * .55; bx = torneado([(.0, 0), (.10, 0), (.125, .05), (.140, .12), (.146, .19), (.150, .20), (.142, .195), (.130, .12), (0, .11)], 40, 'cesta'); subdivide(bx); q = P(bx); g = np.arctan2(q[:, 1], q[:, 0]); C = hexa('#b28f55') * (1 + .16 * np.sign(np.sin(g * 20)) * np.sign(np.sin(q[:, 2] * 2 * np.pi / .04)))[:, None]; C = np.where(((np.hypot(q[:, 0], q[:, 1]) < .128) & (q[:, 2] > .10))[:, None], hexa('#5d6b34') * (1 + .35 * np.sin(q[:, 0] * 90) * np.sin(q[:, 1] * 80))[:, None], C); ce = w + [-.085, -.03, -.36]; ponP(bx, q * [.82, 1.05, 1] + ce); R3 = (1, 1, 0); som = [marca(q_, 'nada', 'cabeza', 0, (1, 0, 0)) for q_ in sombrero_paja(c, tris_=170)]
-    ps = [marca(prenda65(o, r, T, 620, lisa(rayas_=(.03, .004, '#cfc6b4')), .72, 40), 'ropa', 'mangas'), fo, z, marca(anillo(c, [0, a[1], .985], (0, 0, 1), s[0], s[1], .010, .030, col=lambda p: tinta(raya(p[:, 2], .022, (.0, .007)), '#7d2320', '#c9b48a'), tris_=80, nombre='faja'), 'nada', 'tronco'), *som, marca(cuello65(c, .06, choca=pano), 'piel', 'cuello'), *manos(c, .80, 230), *babuchas(c, '#7a5230'), suelto(bx, lambda p: C, 96, miembro='brazo_R', w=R3, sub=0, lejos=10, nombre='cesta'), suelto(tubito([ce + [0, -.13, .19], ce + [.03, -.10, .30], w + [0, -.03, .035], w + [0, .03, .035], ce + [.03, .10, .30], ce + [0, .13, .19]], .008, 6, 16), '#8a6b3c', 40, miembro='brazo_R', w=R3, sub=0, nombre='asa', etiq=lambda ce, n: (n[:, 0] > 0).astype(int))]
-    entrega65('rifena_sombrero', c, ps, rig_tipo(c, [12, 11, 12, 11, 12, 12, 11, 12], zancada=1.05, brazos=(.7, .1), vara=.3, cabeza=0, panza=.3), pelo=None, hunde=tapa_pelo(.012))
-
-# ------------------------------------------------------------------ niños
-def nino():
-    limpia(); c = persona65('h', 9, .46, .5, 1.30); k = c.alto / 1.72; fin = pose(upperarm01_R=(-.20, -1, -.02), lowerarm01_R=(.0, -1, .22)); cu = choque(c, fin, sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin, bajo=.42, pernera=(.070, .074), corto=True, hol=(.008, .016)); di('pantalón'); cu = mueve(c, ABRE, fin); o, r, T, _ = camisa65(c, fin, cu, bajo=.92 * k, hasta=-.24, torso_=(.005, .014), mangas=(.005, .011), mas=[pa], cuello=(.070, .076), faldon=(.150, .115)); di('camiseta')
-    ps = [*arriba(c, o, r, T, franjas_h(.030, '#8b97a5'), 720, vuelto=False, baja=.10)]; ps += [ribete(ps[0], c.p('neck01'), col='#8b97a5', alto=.007), marca(prenda65(pa, rp, Tp, 420, escala(pantalon_pinta(raya_=False, vuelta=False), k), .6, 40, quien=lambda p, D: quien65(p / k, D)), 'ropa2', 'piernas'), *brazos(c, asoma(c, -.24), 295)]
-    for l in 'LR': pi = pierna65(c, l, .52, -.1, 300); a = c.p('foot.' + l)[2]; calcetin(pi, a + .075, '#e4e0d6'); ps += [marca(pi, 'piel', 'pierna_' + l), *([marca(zapato65(c, l, '#4a3222', n=120), 'nada', 'pierna_' + l, w=(1, 1, 1))])]
-    entrega65('nino', c, ps, rig_tipo(c, [13, 14, 13, 14, 14, 13, 14, 13], ['#4a5568', '#6b5d49', '#3a3f4a', '#7a6a52'], panza=.1), pelo='hombre', grosor=.009)
-def franjas_h(per, col, base=CLARO): return lambda p, u, v, q: (lambda k: (mezcla(np.broadcast_to(hexa(base), (len(p), 3)) * grano(p), hexa(col), k), np.where(k > .5, 0, .25)))(raya(np.where(q == 0, p[:, 2], v), per, (0, per * .38)))
-def calcetin(z, alto, col):
-    """pinta el calcetín sobre la pierna al aire"""
-    p = P(z.alto); C = atributo(z.alto, 'color', 'color', 4)[:, :3] if z.alto.data.attributes['color'].data_type == 'FLOAT_COLOR' else None
-    if C is None: return
-    color(z.alto, np.where((p[:, 2] < alto)[:, None], hexa(col) * (1 - .12 * (np.sin(np.arctan2(p[:, 0], p[:, 1]) * 50) > 0))[:, None], C))
-def nina():
-    limpia(); c = persona65('m', 8, .46, .45, 1.24); k = c.alto / 1.72; fin = pose(upperleg01_L=(.02, -1, .01), upperleg01_R=(-.02, -1, .01), upperarm01_L=(.27, -1, -.02), upperarm01_R=(-.27, -1, -.02), lowerarm01_L=(.16, -1, .14), lowerarm01_R=(-.16, -1, .14)); m = estampado(CLARO, ['#d8574a', '#5c86b0', '#e0a83c'], .042, .011, 4); ps, o, fa = vestido(c, fin, m, m, cintura=1.04, hem=.46, hasta=-.30, vuelo=(.215, .185), nf=9, amp=.045, cuello=(.076, .082), pico=.0, torso_=(.006, .010), cinto=('#e9e4d8', '#e9e4d8', .010), n=(640, 640), hol=(.004, .02), vuelto=False, baja=.10); ps.append(ribete(ps[0], c.p('neck01'), alto=.0075, gordo=.004))
-    ps += [mete_bajo(z, [o]) for z in brazos(c, 0, 290)]
-    for l in 'LR': pi = pierna65(c, l, .50, -.1, 270); calcetin(pi, c.p('foot.' + l)[2] + .03, '#e9e6dd'); ps += [marca(mete_bajo(pi, [fa], .016), 'piel', 'pierna_' + l), marca(zapato(c, l, '#8c2f2a', '#3a201a', tris_=80), 'nada', 'pierna_' + l, w=(1, 1, 1))]
-    ps += [peinado65(c, .015, -.115, 1), *coletas(c, 2)]; entrega65('nina', c, ps, rig_tipo(c, [15, 15, 14, 15, 15, 14, 15, 15], tocados=2, sin_tocado=.05, panza=.1), pelo='mujer', grosor=.008, lado=1024)
-def coletas(c, tocado):
-    ce = c.r[c.jo[c.hu['eye.L']['head']]].mean(0); H = c.G['head']; w = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]); Rb = w @ H[0] @ w.T; tb = w @ H[1] + c.mv; L = []; Z = []
-    for s in (-1, 1): b = np.array([s * .066, .105, -.010]) + ce * [0, 1, 1]; pt = [b, b + [s * .022, .020, .004], b + [s * .032, .024, -.05], b + [s * .026, .012, -.12]]; o = tubito([Rb @ q + tb for q in pt], [.010, .020, .022, .004], 8, 14); L.append(o); t = torneado([(0, -.012), (.016, -.010), (.016, .010), (0, .012)], 8, 'lazo'); ponP(t, P(t) * [1.6, .8, 1] + Rb @ (b + [s * .008, .010, .004]) + tb); Z.append(t)
-    return [suelto(une(L), lambda p: hexa('#7d7d7d') * (.85 + .2 * np.sin(p[:, 0] * 900 + p[:, 2] * 200))[:, None], 90, 'pelo', 'cabeza', (1, 0, 0), .8, 10, 'tela', lambda ce, n: (n[:, 1] > 0).astype(int), 0, tocado, 'coletas'), suelto(une(Z), '#c9463c', 24, 'nada', 'cabeza', (1, 0, 0), .8, 0, 'mate', lambda ce, n: np.zeros(len(ce), int), 0, tocado, 'lazo')]
-def nino_pescando():
-    limpia(); c = persona65('h', 10.5, .42, .5, 1.38); k = c.alto / 1.72; gi = {'neck01': ((1, 0, 0), 8)}; fin = pose(upperarm01_R=(-.18, -1, .12), lowerarm01_R=(.16, -.16, 1), wrist_R=(.20, .02, 1), upperarm01_L=(.14, -1, .42), lowerarm01_L=(-.42, .02, 1), wrist_L=(-.40, .10, 1), upperleg01_L=(.07, -1, .06), upperleg01_R=(-.07, -1, -.03)); cu = choque(c, fin, gi, sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin, bajo=.45, pernera=(.074, .078), corto=True, hol=(.008, .016), giro1=gi); cu = mueve(c, ABRE, fin, giro1=gi); o, r, T, _ = camisa65(c, fin, cu, bajo=1.0 * k, hasta=-.26, torso_=(.007, .020), mangas=(.009, .020), mas=[pa], cuello=(.066, .072), pico=.02, faldon=(.150, .118), giro1=gi); di('ropa')
-    a, b = en_mano(c, 'R') + [0, 0, .0], en_mano(c, 'L'); d = b - a; d[2] = 0; d[0] *= .5; d = d / np.linalg.norm(d) + [0, 0, .46]; d /= np.linalg.norm(d); p0 = a - d * .30; p1 = p0 + d * 2.9; ca = Tubo([p0, (p0 + p1) / 2 + [0, 0, .02], p1 - [0, 0, .05]], [.012, .008, .004], k=6, n=12).objeto(); pt = p1 - [0, 0, .05]; hi = Tubo([pt, pt + [0, -.10, -.7], pt + [0, -.16, -1.75]], .0022, k=3, n=5).objeto(); fl = torneado([(0, -.03), (.013, 0), (0, .03)], 8, 'flotador'); ponP(fl, P(fl) + pt + [0, -.16, -1.75])
-    so = sombrero_paja(c, .060, 2, .175, 150, cordon=False); ps = [*arriba(c, o, r, T, escala(camisa_pinta(T, bolsillo=False, botones=(1.02, 1.40)), k), 720, baja=.12), marca(prenda65(pa, rp, Tp, 420, escala(pantalon_pinta(raya_=False, vuelta=False), k), .6, 40, quien=lambda p, D: quien65(p / k, D)), 'ropa2', 'piernas'), *[marca(q, 'nada', 'cabeza', 1, (1, 0, 0)) for q in so], *brazos(c, asoma(c, -.26), 295), *[marca(pierna65(c, l, .56, -.1, 300), 'piel', 'pierna_' + l) for l in 'LR'], suelto(ca, '#a98a4e', 70, sub=0, lejos=8, nombre='cana', etiq=lambda ce, n: np.zeros(len(ce), int)), suelto(hi, '#cfcfc4', 30, sub=0, nombre='hilo', etiq=lambda ce, n: np.zeros(len(ce), int)), suelto(fl, '#b8332a', 16, sub=0, nombre='flotador')]
-    entrega65('nino_pescando', c, ps, rig_tipo(c, [14, 13, 14, 13, 14, 14, 13, 14], ['#6b5d49', '#4a5568', '#7a6a52'], brazos=(0, 0), vara=0, tocados=1, sin_tocado=.4, panza=.1, cabeza=.5), grosor=.009)
-
-# ------------------------------------------------------------------ playa
-def banista_hombre():
-    limpia(); c = persona65('h', 33, .48, .56, 1.71, nose__nose_hump_incr=.2); fin = pose(upperarm01_L=(.62, -1, -.22), lowerarm01_L=(-.86, -.62, .30), wrist_L=(-.95, -.55, -.10), upperarm01_R=(-.15, -1, -.02), upperleg01_L=(.10, -1, .05), upperleg01_R=(-.07, -1, -.02), lowerleg01_L=(.04, -1, .0)); gi = {'neck01': ((0, 1, 0), 12)}; cu = choque(c, fin, gi, sin=PIES_BRAZOS); pa, rp, Tp = pantalon65(c, cu, fin, bajo=.70, pernera=(.094, .097), corto=True, hol=(.006, .012), cintura=1.0, giro1=gi); di('bañador'); zc = P(pa)[:, 2].max()
-    def pin(p, u, v, q): C, co = lisa(uso=0)(p, u, v, q); x, y, z = p.T; b = (z > .975) | ((q > 0) & (abs(abs(u) - .150) < .007)); C = np.where(b[:, None], hexa('#f3efe4'), C); C = lin_(C, C * .4, .5 * suave(.003, .001, abs(z - .972)) + .4 * (y < 0) * suave(.0025, .001, abs(x)) * (z > .86)); return C, np.where(b, 0, co)
-    bn = marca(prenda65(pa, rp, Tp, 420, pin, .8, 34, quien=quien65), 'ropa', 'piernas'); ps = [marca(mete_bajo(cuerpo65(c, 1700, lambda q: .78 < q[2] < .935 and abs(q[0]) < .165, 80), (bn.bajo, pa)), 'piel', None), bn, *[marca(mano65(c, l, 170), 'piel', 'brazo_' + l) for l in 'LR']]; entrega65('banista_hombre', c, ps, rig_tipo(c, [0, 3, 4, 1, 0, 3, 7, 1], brazos=(.5, .15), vara=.5))
-def banador_m(c, fin, gi, pin, y0, corte, falda_=None, **k): pass
-def tirantes(c, z, y0): pass
-def banador(c, gi={}, falda_=True, pin=None, n=560, sentada=False):
-    """bañador entero de los sesenta, con escote recto, tirantes anchos y (si falda_) faldita"""
-    e = c.alto / 1.72; h = c.p('upperleg01.L'); s0 = c.p('upperarm01.L'); z1 = s0[2] - .058 * e; zb = c.zona('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal', 'neck', 'head'); lg = c.zona('upperleg', 'lowerleg'); v = c.b; piv = h[2]; L = c.zona('lowerleg')
-    def el(f): q = v[f].mean(0); a = abs(q[0]); x0 = .035; esc_ = z1 + .035 * max(0, a - .04) / .06 * (a < .10) - .0 * (q[1] > 0); tir = False; ing = lg[f].mean() > (.62 if not sentada else .55) and True; return zb[f].max() < .35 and h[2] - .16 < q[2] < esc_ and q[1] > h[1] - .22 and not ing and L[f].max() < .01
-    o = ceñida(c, el, lambda p: .0045 + .004 * suave(1.0 * e, 1.15 * e, p[:, 2]) * 0, n, pin or lisa(), lisa=7, lejos=34, luz=.85); return [marca(o, 'ropa', None), *[suelto(cinta(c, s * .072 * e, z1 + .012), CLARO, 40, 'ropa', None, None, .8, 4, 'tela', lambda ce, n: np.zeros(len(ce), int), 0, 0, 'tirante') for s in (-1, 1)]]
-def banista_mujer():
-    limpia(); c = persona65('m', 29, .48, .42, 1.62, ideal=.7, head__head_oval=.3); gi = {'neck01': ((0, 1, 0), -12)}; fin = pose(upperarm01_L=(.17, -1, .0), upperarm01_R=(-.22, -1, .10), lowerarm01_R=(.30, -.62, .75), wrist_R=(.35, -.45, .8), upperleg01_L=(.05, -1, .02), upperleg01_R=(-.02, -1, -.02)); e = c.alto / 1.72; fa, rf, Tf, _ = falda65(c, fin, .985 * e, .735 * e, (.185, .155), 8, .03, (.006, .012), giro1=gi, cuadros=40); di('faldita'); pin = lisa(franjas=((1.215 * e, 1.232 * e, '#f3efe4'),)); pf = lisa(franjas=((.750 * e, .765 * e, '#f3efe4'), (.968 * e, .995 * e, '#f3efe4')))
-    fl = marca(prenda65(fa, rf, Tf, 320, pf, .8, 30, quien=lambda p, D: np.zeros(len(p), int)), 'ropa', 'falda'); bn = banador(c, pin=pin, n=500); mete_bajo(bn[0], (fl.bajo, fa), .008); ps = [marca(mete_bajo(cuerpo65(c, 1600, lambda q: .82 * e < q[2] < 1.14 * e and abs(q[0]) < .16, 80), (fl.bajo, bn[0].bajo, bn[0].alto)), 'piel', None), *bn, fl, *[marca(mano65(c, l, 160), 'piel', 'brazo_' + l) for l in 'LR'], peinado65(c, .025, tocado=1, sem=11), craneo(c, .035, .050, 120, tocado=2, tras=.004), gorro_bano(c, 3)]
-    entrega65('banista_mujer', c, ps, rig_tipo(c, ESPM, brazos=(.8, .3), vara=.7, tocados=3, sin_tocado=.1, panza=.2, toca=['#f1efe8', '#d9c25a', '#6fa3b8']), pelo='mujer')
-def gorro_bano(c, tocado):
-    """gorro de goma con flores en relieve, ceñido"""
-    o = casco65(c, ([0, 30, 50, 64, 74, 84, 92, 104, 130, 180], [.060, .056, .044, .020, -.012, -.030, -.040, -.050, -.058, -.060]), lambda f, z: .022 + .010 * suave(100, 140, f), nombre='gorro', cols=18, filas=(0, .24, .46, .66, .84, 1), cuelga=.60); return suelto(o[0], '#e9e5db', 999, 'toca', 'cabeza', (1, 0, 0), .8, 16, 'tela', LADOS, 0, tocado, 'gorro', 1, base=o[1])
-def banista_sentada():
-    limpia(); c = persona65('m', 38, .56, .40, 1.61, head__head_oval=.3); gi = {'neck01': ((0, 1, 0), 12)}; fin = pose(spine05=(0, 1, -.16), upperleg01_L=(-.03, .40, 1), upperleg01_R=(.07, .36, 1), lowerleg01_L=(.05, -.62, 1), lowerleg01_R=(.09, -.56, 1), foot_L=(.16, .75, .55), foot_R=(-.18, .75, .55), upperarm01_L=(.26, -1, -.42), lowerarm01_L=(.10, -1, -.34), wrist_L=(.25, -.30, -1), upperarm01_R=(-.26, -1, -.42), lowerarm01_R=(-.10, -1, -.34), wrist_R=(-.25, -.30, -1)); c.posa(fin, giro=gi); v = c.b[c.cuerpo]; h = c.p('upperleg01.L'); z0 = v[abs(v[:, 1] - h[1]) < .12][:, 2].min(); S0 = np.array([0, .42 - h[1], .018 - z0]); e = c.alto / 1.72
-    r_ = lambda p, u, v, q: (lambda k: (mezcla(np.broadcast_to(hexa(CLARO), (len(p), 3)) * grano(p), hexa('#f7f4ea'), k), np.where(k > .5, 0, .25)))(raya(p[:, 0], .034, (0, .012))); W = np.array([[-.42, .86, 0], [.42, .86, 0], [.42, -.82, 0], [-.42, -.82, 0]]); N = 24; g = np.linspace(0, 1, N); X, Y = np.meshgrid(g, g); n1 = ruido((N, N), 3, 2); V = np.stack([-.42 + .84 * X + .010 * n1, -.82 + 1.68 * Y + .010 * n1.T, .010 + .006 * np.clip(n1, 0, 2)], -1).reshape(-1, 3) - S0; F = [[i * N + j, i * N + j + 1, (i + 1) * N + j + 1, (i + 1) * N + j] for i in range(N - 1) for j in range(N - 1)]; me = bpy.data.meshes.new('toalla'); me.from_pydata(V.tolist(), [], F); me.update(); t = bpy.data.objects.new('toalla', me); bpy.context.collection.objects.link(t); tc = lambda p: (lambda y: np.where(((y > .62) & (y < .70) | (y > .74) & (y < .77) | (y < -.60) & (y > -.68))[:, None], hexa('#f4efe2'), hexa('#4f7f95')) * grano(p))(p[:, 1] + S0[1] - .02)
-    bn = banador(c, pin=r_, sentada=True, n=560); ps = [marca(mete_bajo(cuerpo65(c, 1600, lambda q: q[2] > h[2] + .06 and q[2] < 1.14 * e and abs(q[0]) < .15 and q[1] > h[1] - .16, 80), (bn[0].bajo, bn[0].alto)), 'piel', None), *bn, *[marca(mano65(c, l, 170), 'piel', 'brazo_' + l) for l in 'LR'], suelto(t, tc, 90, luz=.5, lejos=6, sub=0, nombre='toalla', etiq=lambda ce, n: np.zeros(len(ce), int)), peinado65(c, .025, tocado=1, sem=11), *[marca(q, 'nada', 'cabeza', 2, (1, 0, 0)) for q in sombrero_paja(c, .060, 2, .19, 150, cordon=False)], gorro_bano(c, 3)]
-    entrega65('banista_sentada', c, ps, rig_tipo(c, [9, 8, 9, 11, 10, 8, 9, 8], sentado=True, vara=.05, brazos=(0, 0), tocados=3, sin_tocado=.1, toca=['#f1efe8', '#d9c25a', '#6fa3b8']), pelo='mujer', lleva=tuple(S0))
-if __name__ == '__main__':
-    for i in sys.argv[1:]: globals()[i]()
+# La gente de 1965 con cuerpos fotografiados (Microsoft Rocketbox, MIT). python herramientas/modelos/gente.py <carpeta de .npz> <Rocketbox> [ropa|tipo ...]
+# avatar.py saca de cada avatar la malla y los pesos; aquí se viste: qué pieza del desplegado es cada prenda, qué se tira, qué se añade, y con qué foto. Dos niveles: cerca y lejos.
+import sys,os,json,glob,numpy as np
+A=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[A,os.path.dirname(A)]
+from caras import mapa,lin,srgb,lee,ORDEN
+from islas import islas
+from scipy.ndimage import gaussian_filter as gf, map_coordinates as mc, distance_transform_edt as edt
+from PIL import Image,ImageDraw
+C,R=sys.argv[1]+'/',sys.argv[2]
+_c={}
+def base(n):
+    if n not in _c: d=dict(np.load(C+n+'.npz')); d['I']=islas(d); _c[n]=d
+    return _c[n]
+# ---------- mallas: piezas = lista de (V, N por esquina, UV, W, T, TL, parte, foto) por triángulo ----------
+def cabeza(n): # (pieza de la cabeza, (ojo, ojo))
+    d=base(n); I=d['I']; ca=[i for i in range(I.max()+1) if 'head' in str(d['mats'][d['M'][np.argmax(I==i)]])]; c=max(ca,key=lambda i:(I==i).sum()); o=[i for i in ca if (I==i).sum()==126 and abs(np.ptp(d['V'][d['T'][I==i]][...,0])-.034)<.008]; assert len(o)==2,(n,o); return c,o
+def craneo(n): # medidas para los tocados: a cada altura bajo la coronilla, medios ejes y centro z
+    d=base(n); c,_=cabeza(n); V=d['V'][np.unique(d['T'][d['I']==c])]; y0=V[:,1].max(); 
+    def f(h): q=V[(V[:,1]>y0-h-.012)&(V[:,1]<y0-h+.012)]; return np.abs(q[:,0]).max(),(q[:,2].max()-q[:,2].min())/2,(q[:,2].max()+q[:,2].min())/2
+    return y0,f
+def trozo(n,ids,S=1024): # un cuadrado liso dentro de esas piezas, para lo que no tiene desplegado propio
+    m=mascara(n,ids,S,0); e=edt(np.pad(m,1))[1:-1,1:-1]; y,x=np.unravel_index(np.argmax(e),e.shape); r=e[y,x]*.66; return (x-r)/S,1-(y+r)/S,2*r/S
+class Cuerpo:
+    def __init__(s): s.p=[];s.n=[];s.uv=[];s.w=[];s.k=[];s.g=[]   # por esquina; k: parte*2+foto; g: grupo de reducción
+    def pon(s,P,N,UV,W,parte,foto,g=0): # todo por esquina: (t,3,…)
+        t=len(P); s.p.append(P);s.n.append(N);s.uv.append(UV);s.w.append(W);s.k.append(np.full(t,parte*2+foto));s.g.append(np.full(t,g))
+    def de(s,n,que,g=0,uv=None,mueve=None): # que: {isla: parte} del avatar n
+        d=base(n); 
+        for i,parte in que.items():
+            t=np.where(d['I']==i)[0]; 
+            if not len(t): continue
+            cab=parte in (4,6); P=d['V'][d['T'][t]]; N=d['LN'][d['TL'][t]]; u=d['uv'][d['TL'][t]]; u=mapa(u.reshape(-1,2)).reshape(-1,3,2) if cab else (uv(u) if uv else u); W=d['w'][d['T'][t]]
+            if mueve: P,N=mueve(P,N)
+            s.pon(P,N,u,W,parte,1 if cab else 0,g)
+    def corta(s,g,f): # deja del grupo g sólo lo que tiene f(x,y,z)>=0, partiendo los triángulos por la raya
+        for i in range(len(s.p)):
+            if s.g[i][0]!=g: continue
+            D=f(*np.moveaxis(s.p[i],-1,0)); d=D>=0; n=d.sum(1); A=[s.p[i],s.n[i],s.uv[i],s.w[i]]; sal=[[a[n==3]] for a in A]; de=[np.where(n==3)[0]]
+            for q,solo in ((1,True),(2,False)):
+                t=np.where(n==q)[0]
+                if not len(t): continue
+                k=np.argmax(d[t] if solo else ~d[t],1); o=(k[:,None]+np.arange(3))%3; X=[a[t[:,None],o] for a in A]; e=D[t[:,None],o]; r1=(e[:,0]/(e[:,0]-e[:,1]))[:,None]; r2=(e[:,0]/(e[:,0]-e[:,2]))[:,None]; 
+                m=[(x[:,0]+(x[:,1]-x[:,0])*r1,x[:,0]+(x[:,2]-x[:,0])*r2) for x in X]
+                if solo: [l.append(np.stack([x[:,0],a,b],1)) for l,x,(a,b) in zip(sal,X,m)]; de.append(t)
+                else: [l.extend([np.stack([a,x[:,1],x[:,2]],1),np.stack([a,x[:,2],b],1)]) for l,x,(a,b) in zip(sal,X,m)]; de+=[t,t]
+            s.p[i],s.n[i],s.uv[i],s.w[i]=[np.concatenate(l) for l in sal]; de=np.concatenate(de); s.k[i]=s.k[i][de]; s.g[i]=s.g[i][de]
+        q=[i for i in range(len(s.p)) if len(s.p[i])]; s.p,s.n,s.uv,s.w,s.k,s.g=[[l[i] for i in q] for l in (s.p,s.n,s.uv,s.w,s.k,s.g)]; return s
+    def infla(s,g,m): # separa la prenda del cuerpo: m metros, o función de la altura
+        for i in range(len(s.p)):
+            if s.g[i][0]==g: s.p[i]=s.p[i]+s.n[i]*(m(s.p[i][...,1:2]) if callable(m) else m)
+        return s
+    def cabeza(s,n,g=4,mas=()): # la cabeza y los dos ojos del avatar n
+        c,o=cabeza(n); s.de(n,{i:4 for i in [c,*o,*mas]},g); return s
+    def torno(s,perfil,uv,parte,hueso=5,g=5,n=20,foto=0,forma=None): # perfil: [(x,z,y)] medios ejes y altura, ya en metros; uv(a,v) de 0 a 1
+        A=np.linspace(0,2*np.pi,n+1); m=len(perfil); P=np.array([[(x*np.sin(a),y,z*np.cos(a)) for a in A] for x,z,y in perfil]); a,v=np.meshgrid(np.linspace(0,1,n+1),np.linspace(0,1,m)); 
+        if forma: P=forma(P,a,v)
+        U=np.stack(uv(a,v),-1); t=[]
+        for i in range(m-1):
+            for j in range(n): q=((i,j),(i,j+1),(i+1,j+1),(i+1,j)); t+=[(q[0],q[1],q[2]),(q[0],q[2],q[3])]
+        t=np.array(t); X=P[t[...,0],t[...,1]]; ok=np.linalg.norm(np.cross(X[:,1]-X[:,0],X[:,2]-X[:,0]),axis=1)>1e-8; t=t[ok]; X=X[ok]; N=np.cross(X[:,1]-X[:,0],X[:,2]-X[:,0]); N/=np.linalg.norm(N,axis=1,keepdims=True); W=np.zeros((len(t),3,22)); W[...,hueso]=1
+        s.pon(X,np.repeat(N[:,None],3,1),U[t[...,0],t[...,1]],W,parte,foto,g); return s
+    def junta(s): return [np.concatenate(x) for x in (s.p,s.n,s.uv,s.w,s.k,s.g)]
+def cierra(p,uv,w,k,n=None): # vértices únicos y normales suaves entre piezas
+    q=np.round(p.reshape(-1,3)*4000).astype(int); _,ip=np.unique(q,axis=0,return_inverse=True); ip=ip.reshape(-1)
+    if n is None:
+        f=np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0]); nn=np.zeros((ip.max()+1,3)); np.add.at(nn,ip,np.repeat(f,3,0)); n=nn[ip]
+    else: n=n.reshape(-1,3)
+    n=n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-12); u=np.round(uv.reshape(-1,2)*8192).astype(int); clave=np.c_[ip,u,np.repeat(k,3),np.round(n*24).astype(int)]
+    _,a,b=np.unique(clave,axis=0,return_index=True,return_inverse=True); return p.reshape(-1,3)[a],n[a],uv.reshape(-1,2)[a],w.reshape(-1,22)[a],np.repeat(k,3)[a],b.reshape(-1,3)
+def reduce(p,uv,w,k,g,metas): # colapso de Blender por grupos: {grupo: fracción de triángulos}
+    import bpy; o=[]
+    for gr,f in metas.items():
+        s=g==gr
+        if not s.any(): continue
+        P,U,W,K=p[s],uv[s],w[s],k[s]
+        if f>=1: o.append((P,U,W,K)); continue
+        q=np.round(P.reshape(-1,3)*20000).astype(int); _,a,b=np.unique(q,axis=0,return_index=True,return_inverse=True); b=b.reshape(-1,3); ok=(b[:,0]!=b[:,1])&(b[:,1]!=b[:,2])&(b[:,0]!=b[:,2]); b,U,K=b[ok],U[ok],K[ok]
+        bpy.ops.wm.read_factory_settings(use_empty=True); me=bpy.data.meshes.new('m'); me.from_pydata(P.reshape(-1,3)[a].tolist(),[],b.tolist()); l=me.uv_layers.new(name='u'); 
+        if len(me.polygons)!=len(b): me.validate()
+        l.data.foreach_set('uv',U.reshape(-1).astype(np.float32)); ks=np.unique(K); 
+        for x in ks: me.materials.append(bpy.data.materials.new(str(x)))
+        me.polygons.foreach_set('material_index',np.searchsorted(ks,K).astype(np.int32)); ob=bpy.data.objects.new('o',me); bpy.context.collection.objects.link(ob); Wa=W.reshape(-1,22)[a]
+        for h in range(22):
+            v=ob.vertex_groups.new(name=str(h)); 
+            for i in np.where(Wa[:,h]>.004)[0]: v.add([int(i)],float(Wa[i,h]),'REPLACE')
+        m=ob.modifiers.new('d','DECIMATE'); m.ratio=f; m.use_collapse_triangulate=True; e=ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); r=e.to_mesh(); r.calc_loop_triangles()
+        V=np.array([v.co[:] for v in r.vertices]); WW=np.zeros((len(V),22)); 
+        for v in r.vertices:
+            for q in v.groups: WW[v.index,q.group]=q.weight
+        T=np.array([t.vertices[:] for t in r.loop_triangles]); L=np.array([t.loops[:] for t in r.loop_triangles]); u=np.array([x.uv[:] for x in r.uv_layers[0].data]); mi=np.array([t.material_index for t in r.loop_triangles]); o.append((V[T],u[L],WW[T],ks[mi]))
+    return [np.concatenate(x) for x in zip(*o)]
+def empaca(p,n,uv,w,k,t): # huesos y pesos en cuatro bytes: ver gente.glsl.js
+    w=w/(w.sum(1,keepdims=True)+1e-9); o=np.argsort(-w,1)[:,:3]; q=np.take_along_axis(w,o,1); q/=q.sum(1,keepdims=True); w3=np.clip(np.round(q[:,2]/.34*31),0,31).astype(int); w2=np.clip(np.round(q[:,1]*255),0,255).astype(int); parte=k//2
+    c=np.c_[o[:,0]+32*parte,o[:,1]+32*(w3>>2),w2]; return dict(p=np.round(p,4).reshape(-1).tolist(),n=np.round(n,3).reshape(-1).tolist(),uv=np.round(uv,5).reshape(-1).tolist(),i=t.reshape(-1).tolist(),c=c.reshape(-1).tolist(),w=(o[:,2]+32*(w3&3)).tolist(),f=(k%2).tolist())
+def guarda(id,cuerpo,ropa,rig,cerca,lejos):
+    p,n,uv,w,k,g=cuerpo.junta(); niv=[]
+    for m in (cerca,lejos): m={q:min(1,v/max(1,(g==q).sum())) if v>1 else v for q,v in m.items()}; a=reduce(p,uv,w,k,g,m); niv.append(empaca(*cierra(*a)))
+    d=f'gen/modelos/{id}'; os.makedirs(d,exist_ok=True); 
+    for f in os.listdir(d): os.remove(f'{d}/{f}')
+    rig={'esq':'h','ropa2':[[.6,.6,.6]],'toca':[[.8,.8,.8]],**rig}; rig['caras']=[ORDEN.index(c) for c in rig['caras']]; json.dump(dict(id=id,lado=0,ropa=ropa,tri=[len(v['i'])//3 for v in niv],rig=rig,niveles=niv),open(d+'/malla.json','w'),separators=(',',':')); print(id,[len(v['i'])//3 for v in niv],[len(v['p'])//3 for v in niv])
+# ---------- fotos de la ropa ----------
+def tex(n,k='body_color',S=1024): return np.asarray(lee(R,n,k).resize((S,S),Image.LANCZOS)).astype(np.float32)/255
+def relieve(n,S=1024,k='body_normal',f=1): q=tex(n,k,S)*2-1; s=.62*q[...,2]+.55*q[...,1]+.12*q[...,0]; return np.clip(s/.62,.35,1.5)**f
+def mascara(n,ids,S=1024,crece=6,mat=0): # dónde está cada pieza en la foto, con margen
+    d=base(n); im=Image.new('L',(S,S)); D=ImageDraw.Draw(im)
+    for i in ids:
+        for t in np.where(d['I']==i)[0]: D.polygon([tuple(x) for x in d['uv'][d['TL'][t]]*[S,-S]+[0,S]],fill=255)
+    m=np.asarray(im)>0; return edt(~m)<=crece
+def lum(a): return a@np.array([.30,.59,.11])
+class Foto:
+    def __init__(s,n,S=1024): s.n=n;s.S=S;s.a=lin(tex(n,S=S)); s.cod=np.full((S,S),20,np.uint8); s.nuevo=np.zeros((S,S),bool)
+    def tela(s,ids,rel=1,nivel=.86,crudo=1,de=None,pint=None,suave=0): # la deja en blanco para teñirla: arrugas de la foto y del relieve, sin color
+        m=mascara(s.n,ids,s.S); a=s.a if de is None else lin(tex(de,S=s.S)); L=lum(a); L=gf(L,suave) if suave else L; med=np.median(L[m]); L=np.clip(L/med,.25,1.8)**crudo*relieve(s.n if de is None else de,s.S,f=rel); L=np.clip(L/np.percentile(L[m],70)*nivel,0,1); o=np.repeat(L[...,None],3,2)
+        if pint is not None: o=o*pint
+        s.a=np.where(m[...,None],o,s.a); return s
+    def piel(s,ids,de=None,rel=.5): # piel sin tono propio: se lo da la cara
+        m=mascara(s.n,ids,s.S); a=s.a if de is None else lin(tex(de,S=s.S)); med=np.median(a[m],0); a=a/med*.45*relieve(s.n if de is None else de,s.S,f=rel)[...,None]; s.a=np.where(m[...,None],np.clip(a,0,1),s.a); s.cod[m]=38; return s
+    def sitio(s): # dónde cae en el cuerpo cada punto de la foto: x, y, z en metros
+        if not hasattr(s,'_xyz'):
+            d=base(s.n); S=s.S; o=np.full((S,S,3),np.nan)
+            for t in range(len(d['T'])):
+                if 'body' not in str(d['mats'][d['M'][t]]): continue
+                u=d['uv'][d['TL'][t]]*[S,-S]+[0,S]; x0,y0=np.maximum(np.floor(u.min(0)).astype(int)-1,0); x1,y1=np.minimum(np.ceil(u.max(0)).astype(int)+2,S); X,Y=np.meshgrid(np.arange(x0,x1)+.5,np.arange(y0,y1)+.5); a,b,c=u; D=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
+                if abs(D)<1e-9: continue
+                l1=((X-a[0])*(c[1]-a[1])-(c[0]-a[0])*(Y-a[1]))/D; l2=((b[0]-a[0])*(Y-a[1])-(X-a[0])*(b[1]-a[1]))/D; e=-.05; m=(l1>e)&(l2>e)&(l1+l2<1-e); P=d['V'][d['T'][t]]; q=P[0]+l1[...,None]*(P[1]-P[0])+l2[...,None]*(P[2]-P[0]); o[y0:y1,x0:x1][m]=q[m]
+            i=edt(np.isnan(o[...,0]),return_distances=False,return_indices=True); s._xyz=o[i[0],i[1]]
+        return np.moveaxis(s._xyz,-1,0)
+    def pinta(s,ids,f): # f(color, x,y,z, u,v) -> color, en lineal
+        m=mascara(s.n,ids,s.S)[...,None]; v,u=np.mgrid[:s.S,:s.S]/s.S; s.a=np.where(m,np.clip(f(s.a,*s.sitio(),u,v),0,1),s.a); return s
+    def pega(s,ids,n,donde=None): # trae la foto de otro avatar en el mismo sitio del desplegado
+        m=mascara(s.n,ids,s.S); m=m&donde(*s.sitio()) if donde else m; s.a=np.where(m[...,None],lin(tex(n,S=s.S)),s.a); return s
+    def tinta(s,ids,color,fuerza=1): m=mascara(s.n,ids,s.S)[...,None]; L=lum(s.a)[...,None]; s.a=np.where(m,s.a*(1-fuerza)+L*np.array(color)*fuerza,s.a); return s
+    def guarda(s,id,S=None):
+        d=base(s.n); m=mascara(s.n,[i for i in range(d['I'].max()+1) if 'body' in str(d['mats'][d['M'][np.argmax(d['I']==i)]])],s.S,2)|s.nuevo; q=edt(~m,return_distances=False,return_indices=True); s.a=s.a[q[0],q[1]]; s.cod=s.cod[q[0],q[1]] # el fondo toma el color de la orilla
+        d=f'gen/modelos/{id}'; os.makedirs(d,exist_ok=True); im=Image.fromarray((srgb(s.a)*255+.5).astype(np.uint8)); S=S or s.S; im.resize((S,S),Image.LANCZOS).save(d+'/foto.webp',quality=90); Image.fromarray(s.cod).convert('RGB').resize((S,S)).save(d+'/codigo.webp',quality=80); json.dump(dict(id=id,lado=S,niveles=[]),open(d+'/malla.json','w')); print('foto',id,S)
+if __name__=="__main__": sys.modules["gente"]=sys.modules["__main__"]
+from tipos import ROPA,TIPOS
+if __name__=='__main__':
+    for q in sys.argv[3:] or list(ROPA)+list(TIPOS):
+        if q in ROPA: ROPA[q](Foto).guarda(q,ROPA[q].__dict__.get('lado'))
+        elif q in TIPOS: TIPOS[q](Cuerpo,guarda)
+        else: raise SystemExit('no existe '+q)

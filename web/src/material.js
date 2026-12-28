@@ -1,7 +1,7 @@
 // Un único sombreador para todo lo construido (y su hermano para lo repetido y para las hojas).
 import * as T from 'three'
 import { LUZ } from './luz.glsl.js'
-import { GENTE, uRig } from './gente.glsl.js'
+import { GENTE, uRig, uHuesos } from './gente.glsl.js'
 import { LISTA, CAPAS } from '../../gen/materiales.mjs'
 import { PARTES } from './partes.js'
 import { COMUN } from './suelos/comun.glsl.js'; import { ACERA } from './suelos/acera.glsl.js'; import { ASFALTO } from './suelos/asfalto.glsl.js'; import { TIERRA } from './suelos/tierra.glsl.js'; import { ARENA } from './suelos/arena.glsl.js'
@@ -41,7 +41,7 @@ void main(){
   m=modelMatrix*instanceMatrix; vTinte=aTinte.rgb;
   #ifdef PASO
   #ifdef GENTE // gente: huesos, andares y variedad (gente.glsl.js)
-  vec4 cg=color; vec2 ug=uv/64.0; persona(p.xyz,n,ug,cg.rgb,vTinte,color,normal.w,position.w>31.5);
+  vec4 cg=color; vec2 ug=uv/64.0; float kg=position.w; persona(p.xyz,n,ug,cg.rgb,vTinte,kg,color,normal.w,position.w>31.5);
   #else // animales: aTinte.w = fase; normal.w = cuánto balancea ese vértice (pierna/brazo, con signo)
   float f=aTinte.w; if(f>0.0){ float a=sin(f)*normal.w*0.75; float y0=normal.w>0.0?0.92:1.38; if(abs(normal.w)>0.3) y0=p.y>0.95?1.4:0.92; float c=cos(a),s=sin(a); vec2 q=vec2(p.z,p.y-y0); p.z=q.x*c-q.y*s; p.y=y0+q.x*s+q.y*c; p.y+=abs(sin(f))*0.03; }
   #endif
@@ -53,7 +53,7 @@ void main(){
   #endif
   vW=w.xyz; vN=normalize(mat3(m)*n); vC=color; vK=int(position.w+0.5); vUv=uv/256.0; 
   #ifdef GENTE
-  vC=cg; vUv=ug;
+  vC=cg; vUv=ug; vK=int(kg+0.5);
   #endif
   #ifdef PASO
   vL=0.12; // el cuarto dato es el paso, no la lámpara
@@ -98,7 +98,7 @@ void main(){
     }${P === 'obra' ? ' else if(tipo>1.5&&tipo<2.5){ vec4 c=texture(tRotulo,vUv/128.0); a=lin(c.rgb)*lin(vC.rgb); }' : ''}`}
     tinte=tipo>2.5; }
     #ifdef GENTE
-    tinte=tinte||abs(vPiel)>0.5; float mecha=a.r; if(vPiel>0.5&&a.r<0.10){ mecha=texture(tRuido,vec2(vUv.x*0.9,vUv.y*0.12)).r; a*=0.45+1.35*mecha; } // el pelo, a mechones
+    tinte=tinte||abs(vPiel)>0.5; bool pelo=false; if(vPiel>0.5&&vK>=32){ float q=texture(tModelo,vec3(vUv/128.0,float(vK-32))).a; pelo=q>0.225; } // en la gente el código dice: 0,15 piel, 0,3 pelo
     #endif
     #ifdef INST
     if(tinte) a*=vTinte;
@@ -110,7 +110,7 @@ void main(){
   a=mix(vec3(dot(a,vec3(0.30,0.59,0.11))),a,0.86);
   #endif
   #ifdef GENTE
-  if(vPiel>0.5) a=mix(vec3(dot(a,vec3(0.30,0.59,0.11))),a,0.80)*1.05;
+  if(vPiel>0.5) a=mix(vec3(dot(a,vec3(0.30,0.59,0.11))),a,0.88);
   #endif
   a.g-=max(0.0,a.g-max(a.r,a.b))*0.35; // película de entonces: los verdes salen apagados
   #ifdef GENTE
@@ -125,7 +125,7 @@ void main(){
     luz+=uSolCol*max(nl,0.0)*s*mix(1.0,cav,0.4);
   #endif
   #ifdef GENTE // gente: la luz se cuela un poco por la piel y la tela no se apaga de golpe
-  luz+=uSolCol*s*(vPiel>0.5?vec3(0.17,0.09,0.07):vec3(0.07))*smoothstep(-0.45,0.05,nl)*(1.0-smoothstep(0.05,0.55,nl))*(0.4+0.6*ao); if(vPiel>0.5){ rug=0.55; esp=mix(0.10*mecha*mecha,0.13,smoothstep(0.05,0.16,a.r)); } else if(vPiel<-0.5){ rug=0.46; esp=0.01+0.048*smoothstep(0.03,0.18,mecha); }
+  luz+=uSolCol*s*(vPiel>0.5&&!pelo?vec3(0.17,0.09,0.07):vec3(0.07))*smoothstep(-0.45,0.05,nl)*(1.0-smoothstep(0.05,0.55,nl))*(0.4+0.6*ao); if(pelo){ rug=0.5; esp=0.035; } else if(vPiel>0.5){ rug=0.52; esp=0.075; } else if(vPiel<-0.5){ rug=0.8; esp=0.015; }
   #endif
   if(uLuz>0.0){
   #ifdef HOJA
@@ -167,4 +167,4 @@ export const mHojaF = crea({ HOJA: 1 }, HOJAS)
 export const pTodo = FD({ SINHILO: 1 }); export const pCopia = FD({ INST: 1 }); export const pHoja = FD({ INST: 1, HOJA: 1 }); export const pHojaF = FD({ HOJA: 1 })
 mTodo.userData = { sombra: pTodo }; for (const m of mCopias) m.userData.sombra = pCopia; mCopias.userData = { sombra: pCopia }; mHoja.userData.sombra = pHoja; mHojaF.userData.sombra = pHojaF; mGente.userData.sombra = pCopia
 // gente: el mismo programa para todos; cada tipo trae sus huesos, sus caras y sus telas. La sombra repite la postura para que nadie se la haga a sí mismo
-export const genteDe = rig => { const uniforms = { ...U, uRig: { value: uRig(rig) } }; const defines = { INST: 1, PASO: 1, GENTE: 1 }; const m = crea(defines, { uniforms }); m.userData.sombra = FD(defines); m.userData.sombra.uniforms = uniforms; return m }
+export const genteDe = rig => { const uniforms = { ...U, tHuesos: uHuesos, uRig: { value: uRig(rig) } }; const defines = { INST: 1, PASO: 1, GENTE: 1 }; const m = crea(defines, { uniforms }); m.userData.sombra = FD(defines); m.userData.sombra.uniforms = uniforms; return m }
