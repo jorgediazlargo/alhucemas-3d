@@ -1,0 +1,18 @@
+lod = 0
+# Junta: letrero de letras de palo recortadas y negras, separadas del muro (las de la foto 94 decian JUNTA MUNICIPAL). Origen: centro, cara del muro.
+W = 0.36
+H = 0.62
+g = 0.105
+c = 0.09
+def ex(p) = extrude2d(p, 0, 0.035)
+_M = ex([(0, 0), (g, 0), (g, 0.38), (0.22, 0.14), (0.44 - g, 0.38), (0.44 - g, 0), (0.44, 0), (0.44, H), (0.44 - g, H), (0.22, 0.33), (g, H), (0, H)])
+_U = ex([(0, c), (c, 0), (W - c, 0), (W, c), (W, H), (W - g, H), (W - g, g), (g, g), (g, H), (0, H)])
+_N = ex([(0, 0), (g, 0), (g, 0.37), (W - g, 0), (W, 0), (W, H), (W - g, H), (W - g, 0.25), (g, H), (0, H)])
+_I = ex([(0, 0), (g, 0), (g, H), (0, H)])
+_C = ex([(c, 0), (W - 0.04, 0), (W - 0.04, g), (g, g), (g, H - g), (W - 0.04, H - g), (W - 0.04, H), (c, H), (0, H - c), (0, c)])
+_P = ex([(0, 0), (g, 0), (g, 0.23), (W - c, 0.23), (W, 0.23 + c), (W, H - c), (W - c, H), (0, H)]) - (box(W - 2 * g, 0.19, 1) | move(W / 2, 0.425, 0))
+_L = ex([(0, 0), (W - 0.06, 0), (W - 0.06, g), (g, g), (g, H), (0, H)])
+_A = ex([(0, 0), (g, 0), (g, 0.15), (W - g, 0.15), (W - g, 0), (W, 0), (W, H - c), (W - c, H), (c, H), (0, H - c)]) - (box(W - 2 * g, 0.26, 1) | move(W / 2, 0.385, 0))
+_D = ex([(0, 0), (W - c, 0), (W, c), (W, H - c), (W - c, H), (0, H)]) - (box(W - 2 * g, H - 2 * g, 1) | move(W / 2, H / 2, 0))
+_t = _M + (_U | move(0.55, 0, 0)) + (_N | move(1.02, 0, 0)) + (_I | move(1.49, 0, 0)) + (_C | move(1.705, 0, 0)) + (_I | move(2.135, 0, 0)) + (_P | move(2.35, 0, 0)) + (_A | move(2.8, 0, 0)) + (_L | move(3.27, 0, 0)) + (_I | move(3.67, 0, 0)) + (_D | move(3.885, 0, 0)) + (_A | move(4.355, 0, 0)) + (_D | move(4.825, 0, 0))
+letras = (box(5.18, 0.03, 0.42) if lod else _t | move(-2.59, -H / 2, 0) | rot(90, 0, 0) | move(0, -0.008, 0)) | mat("metal", color="#8b8882" if lod else "#23272c")

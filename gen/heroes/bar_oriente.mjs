@@ -1,4 +1,7 @@
-// Café Bar Oriente, Plaza del Rif: casa estrecha con ventanas en tríos, frontón con mascarón en el pretil y gran toldo a rayas (fotos 145, 191, 52, 189).
+// Café Bar Oriente, Plaza del Rif: casa estrecha con ventanas en tríos, frontón con mascarón en el pretil y gran toldo a rayas (fotos 145, 62, 191, 52, 189).
+// Las escayolas (cartela del frontón, capiteles, borlas, friso de roleos y flores de la celosía) son de Bob: gen/bob/bar_oriente_adorno.pipe.
+import { Malla } from '../malla.mjs'
+import { pon } from '../bob.mjs'
 import { moldea, zocalo, losa } from './oriente.mjs'
 export const id = 'bar_oriente'
 export const ROTULO = 'NUEVO ORIENTE' // así en la 145, de 1963; en la 52, de los años 40, «CAFÉ BAR ORIENTE»
@@ -8,15 +11,25 @@ export const vistas = [
   { desde: [-14, 6.2, 27], a: [0, 4.7, 0], fov: 24, hora: 15.2, foto: 145 },
   { desde: [-6.5, 1.65, 11], a: [0.3, 4.2, 0], fov: 60, hora: 12, foto: 52 },
   { desde: [6.5, 1.65, 5], a: [-0.5, 1.3, 1], fov: 60, hora: 11 },
-  { desde: [-13, 15, -20], a: [0, 5, -5], fov: 42, hora: 10 }
+  { desde: [-13, 15, -20], a: [0, 5, -5], fov: 42, hora: 10 },
+  { desde: [-3.2, 1.65, 9], a: [-0.4, 7.2, 0], fov: 46, hora: 14 }
 ]
 export const luces = [[-2.2, 2.75, 1.1, 1.5], [1.4, 2.75, 1.1, 1.5]]
-const CAL = '#f1ead9'; const OCRE = '#e6dcc6'; const BLANCO = '#f8f4e9'
+const CAL = '#f1ead9'; const OCRE = '#e6dcc6'; const BLANCO = '#f8f4e9'; const FRISO = '#c8b793'
+const adorno = (M, n, x, y, z, escala = 1) => { const i0 = M.ind.length; const fz = M.P([x, y, z])[2]; pon(M, 'bar_oriente_adorno', { x, y, z, escala, partes: new RegExp('^(' + n + ')$') }) // sin las caras que dan al muro
+  const o = M.ind.splice(i0); for (let i = 0; i < o.length; i += 3) { const [A, B, C] = [0, 1, 2].map(k => M.pos.slice(o[i + k] * 3, o[i + k] * 3 + 3)); const nz = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (nz > -1e-6 && (A[2] + B[2] + C[2]) / 3 > fz) M.ind.push(o[i], o[i + 1], o[i + 2]) } }
+function celosia (M, x0, y0, x1, y1) { // aspas de escayola con flores en los cruces, bajo cada ventana (69 y 62)
+  const n = Math.round((x1 - x0) / 0.46); const a = (x1 - x0) / n; const f = 2; const b = (y1 - y0) / f; M.mat('cal', BLANCO); const g = 0.026
+  const tira = (p, q, d = 0) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); const u = [-(q[1] - p[1]) / l * g, (q[0] - p[0]) / l * g]; const v = (c, s, z) => [c[0] + u[0] * s, c[1] + u[1] * s, z]; const z = 0.045 + d; M.cuad(v(p, -1, z), v(q, -1, z), v(q, 1, z), v(p, 1, z), { n: [0, 0, 1] }); M.cuad(v(p, 1, z), v(q, 1, z), v(q, 1, 0.018), v(p, 1, 0.018)); M.cuad(v(q, -1, z), v(p, -1, z), v(p, -1, 0.018), v(q, -1, 0.018)) }
+  for (let i = -f; i < n; i++) { const A = Math.max(0, i); const B = Math.min(n, i + f); if (B <= A) continue; tira([x0 + A * a, y0 + (A - i) * b], [x0 + B * a, y0 + (B - i) * b]); tira([x0 + A * a, y1 - (A - i) * b], [x0 + B * a, y1 - (B - i) * b], 0.008) }
+  for (let i = 0; i < n; i++) for (let j = 0; j < f; j++) if ((i + j) % 2 === 0 || n < 4) adorno(M, 'flor', x0 + (i + 0.5) * a, y0 + (j + 0.5) * b, 0.045)
+}
 const Y = { cornisa: 8.05, friso: 7.35, dintel: 7.05, alf: 5.4, repisa: 4.37 }
 const VX = [[-3.27, 1.24], [-1.1, 1.72], [1.55, 1.47]] // las tres ventanas, desiguales como en la foto
 const PX = [[-3.45, -1.92], [-1.28, 0.72], [1.36, 3.1]] // entrepaños rehundidos que las contienen
 
-export function construye (M, { P }) {
+export function construye (M, op) { const O = new Malla(M.lod); dibuja(O, op); M.une(O) } // en malla aparte: las limpiezas de caras y los estirados van en coordenadas propias
+function dibuja (M, { P }) {
   const lej = M.lod
   // ---- fachada ----
   const g = [{ x: -3.27, y: 1.05, w: 1.3, h: 2.35 }, { x: -1.15, y: 0, w: 1.85, h: 3.4 }, { x: 1.45, y: 0, w: 1.6, h: 3.4 }]
@@ -32,11 +45,11 @@ export function construye (M, { P }) {
     P.ventana(M, o, { color: '#4d5a4d', hojas: i === 1 ? 3 : 2, prof: 0.18, alfeizar: false })
     if (lej) return
     M.mat('cal', BLANCO).caja(q.x, Y.alf - 0.07, 0, q.x + q.w, Y.alf, 0.1, 'tid')
-    ramo(M, q.x + q.w * (i ? 0.62 : 0.55), q.y + 0.1, i ? 0.8 : 1.15)
+    celosia(M, q.x, q.y, q.x + q.w, Y.alf - 0.08)
   }))
   // friso, repisa y cornisa
-  const fr = 0.03; M.mat('revoco', OCRE).cuad([-L, Y.friso, fr], [L, Y.friso, fr], [L, Y.cornisa, fr], [-L, Y.cornisa, fr])
-  if (!lej) { M.mat('cal', CAL).cuad([-L, Y.friso, 0], [L, Y.friso, 0], [L, Y.friso, fr], [-L, Y.friso, fr], { n: [0, -1, 0] }); M.mat('revoco', '#cdbf9f'); M.caja(-L, Y.friso - 0.02, 0, L, Y.friso + 0.03, 0.05, 't') }
+  const fr = 0.03; M.mat('revoco', FRISO).cuad([-L, Y.friso, fr], [L, Y.friso, fr], [L, Y.cornisa, fr], [-L, Y.cornisa, fr])
+  if (!lej) { M.mat('cal', CAL).cuad([-L, Y.friso, 0], [L, Y.friso, 0], [L, Y.friso, fr], [-L, Y.friso, fr], { n: [0, -1, 0] }); M.mat('revoco', '#cdbf9f'); M.caja(-L, Y.friso - 0.02, 0, L, Y.friso + 0.03, 0.05, 't'); for (let i = 0; i < 10; i++) adorno(M, 'roleo', -3.42 + i * 0.72, (Y.friso + Y.cornisa) / 2 - 0.04, 0.03, 1.15); for (const x of [-4.02, 3.95]) adorno(M, 'borla', x, Y.friso - 0.02, 0.02, 1.45) }
   M.mat('cal', BLANCO); moldea(M, lej ? [[0, Y.cornisa - 0.05], [0.2, Y.cornisa], [0.2, Y.cornisa + 0.08], [-0.25, Y.cornisa + 0.08]] : [[0, Y.cornisa - 0.1], [0.06, Y.cornisa - 0.08], [0.1, Y.cornisa - 0.02], [0.22, Y.cornisa], [0.22, Y.cornisa + 0.08], [-0.25, Y.cornisa + 0.1]], [[-L, -F], [-L, 0], [L, 0]].slice(1))
   M.caja(-3.6, Y.repisa - 0.05, 0, 3.25, Y.repisa + 0.06, 0.17, 't')
   // ---- pretil con frontón (145) ----
@@ -49,8 +62,8 @@ export function construye (M, { P }) {
     const banda = silueta.slice(2); M.mat('cal', BLANCO); for (let i = 0; i < banda.length - 1; i++) { const [a, c] = [banda[i], banda[i + 1]]; const l = Math.hypot(c[0] - a[0], c[1] - a[1]); const x = [(c[0] - a[0]) / l, (c[1] - a[1]) / l]; const k = [x[1], -x[0]]; const f = (p, s, z) => [p[0] + k[0] * s, p[1] + k[1] * s, z]; const [o, d] = [0.06, -0.12]; const [z0, z1] = [-0.3, 0.07]
       const A = [a[0] - x[0] * 0.02, a[1] - x[1] * 0.02]; const C = [c[0] + x[0] * 0.02, c[1] + x[1] * 0.02]
       M.cuad(f(C, d, z1), f(A, d, z1), f(A, o, z1), f(C, o, z1), { n: [0, 0, 1] }); M.cuad(f(C, o, z1), f(A, o, z1), f(A, o, z0), f(C, o, z0)); M.cuad(f(A, d, z1), f(C, d, z1), f(C, d, -0.02), f(A, d, -0.02)); M.cuad(f(A, d, z0), f(C, d, z0), f(C, o, z0), f(A, o, z0), { n: [0, 0, -1] }) }
-    for (const x of [-4, 3.92]) { M.mat('cal', BLANCO).caja(x - 0.6, 9.46, -0.46, x + 0.6, 9.56, 0.12, ''); mensula(M, x, 9.42) }
-    mascaron(M, -0.15, 9.02); for (const x of [-2.95, 2.62]) borla(M, x, 9)
+    for (const x of [-4, 3.92]) { const w = x < 0 ? 0.56 : 0.62; const p = [[x - w, 9.44], [x + w, 9.44], [x + w, 9.54]]; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI; p.push([x + Math.cos(a) * (w - 0.05), 9.54 + Math.sin(a) * 0.2]) } p.push([x - w, 9.54]); M.mat('cal', BLANCO).perfil(p, -0.46, 0.11); adorno(M, 'capitel', x, 9.42, 0.05) } // machones con remate en lomo (62)
+    adorno(M, 'cartela|follaje', -0.15, 9.02, -0.02, 1.36); for (const x of [-2.95, 2.62]) adorno(M, 'borla', x, 9.12, -0.02, 0.95)
   }
   // ---- rótulo ----
   M.mat('madera', '#59625c').caja(-3.55, 3.86, 0, 3.2, 4.27, 0.09, 't')
@@ -96,25 +109,6 @@ function toldoRayas (M, x0, x1, y, vuelo, caida) { // lona a listas con faldón 
   if (M.lod) return
   M.mat('metal', '#6d6a62').tubo([[E(0), y - caida, vuelo - 0.03], [E(n), y - caida, vuelo - 0.03]], 0.022, 5); M.tubo([[x0, y + 0.02, 0.1], [x1, y + 0.02, 0.1]], 0.045, 6)
   for (const x of [x0 + 0.05, x1 - 0.05]) M.tubo([[x, y - 1.25, 0.05], [x < 0 ? E(0) + 0.04 : E(n) - 0.04, y - caida, vuelo - 0.04]], 0.016, 5)
-}
-const bulto = (M, x, y, z, r, s = [1, 1, 0.55]) => M.esfera(x, y, z, r, 6, s)
-function ramo (M, x, y, e) { // ramo de estuco bajo cada ventana: hojas en abanico y tres flores
-  M.mat('cal', '#ded3bb'); for (let i = 0; i < 9; i++) { const a = -1.25 + i * 0.3125; const l = (0.42 - Math.abs(a) * 0.08) * e; const c = Math.sin(a); const q = Math.cos(a); const p = (t, s, z) => [x + c * l * t + q * s * e, y + 0.03 + q * l * t - c * s * e, z]; M.tri(p(0, 0, 0.025), p(0.6, 0.055, 0.03), p(0.6, 0, 0.075)); M.tri(p(0, 0, 0.025), p(0.6, 0, 0.075), p(0.6, -0.055, 0.03)); M.tri(p(0.6, 0.055, 0.03), p(1, 0, 0.03), p(0.6, 0, 0.075)); M.tri(p(0.6, 0, 0.075), p(1, 0, 0.03), p(0.6, -0.055, 0.03)) }
-  M.mat('cal', '#ece3cf'); for (const [a, c, r] of [[0, 0.2, 0.085], [0.17, 0.1, 0.07], [-0.16, 0.12, 0.07], [0.02, 0.52, 0.06], [0.2, 0.42, 0.05]]) bulto(M, x + a * e, y + c * e, 0.05, r * e)
-}
-function borla (M, x, y) { M.mat('cal', BLANCO); bulto(M, x, y, 0.0, 0.1); for (let i = 1; i < 5; i++) bulto(M, x + (i % 2 ? 0.02 : -0.02), y - i * 0.13, 0, 0.085 - i * 0.012); M.caja(x - 0.03, y - 0.7, -0.02, x + 0.03, y, 0.015, 't') }
-function mensula (M, x, y) { // cartela con dos volutas y acanaladuras
-  M.mat('cal', '#e6dcc7').perfil([[x - 0.26, y], [x - 0.22, y - 0.26], [x - 0.09, y - 0.56], [x + 0.09, y - 0.56], [x + 0.22, y - 0.26], [x + 0.26, y]], 0.05, 0.12)
-  M.mat('cal', BLANCO); for (const s of [-1, 1]) { const p = []; for (let i = 0; i <= 9; i++) { const a = i / 9 * 8.2; const r = 0.12 * (1 - i / 11); p.push([x + s * (0.14 - Math.cos(a) * r), y - 0.15 + Math.sin(a) * r, 0.14]) } M.tubo(p, 0.026, 4) }
-  for (const s of [-0.07, 0, 0.07]) M.caja(x + s - 0.018, y - 0.52, 0.12, x + s + 0.018, y - 0.3, 0.155, 't')
-}
-function mascaron (M, x, y) { // cabeza de león entre roleos y guirnaldas
-  M.mat('cal', '#e2d9c5'); M.perfil([[x - 0.36, y + 0.42], [x - 0.42, y + 0.1], [x - 0.3, y - 0.32], [x, y - 0.62], [x + 0.3, y - 0.32], [x + 0.42, y + 0.1], [x + 0.36, y + 0.42], [x, y + 0.56]], -0.02, 0.06)
-  M.mat('cal', BLANCO); M.esfera(x, y + 0.08, 0.07, 0.25, 10, [1, 1.12, 0.7]); M.esfera(x, y - 0.05, 0.2, 0.115, 8, [1.1, 0.8, 0.9]); M.esfera(x, y + 0.08, 0.23, 0.05, 6, [0.8, 1.8, 0.8]); for (const s of [-1, 1]) { M.esfera(x + s * 0.1, y + 0.2, 0.2, 0.06, 6, [1.3, 0.6, 0.7]); bulto(M, x + s * 0.24, y + 0.3, 0.09, 0.09) }
-  M.mat('cal', '#6b6250'); for (const s of [-1, 1]) M.esfera(x + s * 0.1, y + 0.13, 0.225, 0.028, 5); M.caja(x - 0.09, y - 0.14, 0.2, x + 0.09, y - 0.115, 0.292, 't')
-  M.mat('cal', BLANCO); for (let i = 0; i < 11; i++) { const a = -0.55 + i / 10 * 4.24; bulto(M, x + Math.cos(a) * 0.34, y + 0.08 + Math.sin(a) * 0.38, 0.06, 0.13, [1, 1, 0.7]) } // melena
-  for (const s of [-1, 1]) { for (let i = 0; i < 6; i++) bulto(M, x + s * (0.5 + i * 0.035 - (i > 3 ? (i - 3) * 0.05 : 0)), y + 0.3 - i * 0.12, 0.02, 0.105 - i * 0.008); M.tubo([[x + s * 0.3, y + 0.5, 0.03], [x + s * 0.48, y + 0.54, 0.04], [x + s * 0.62, y + 0.44, 0.03]], 0.045, 5) }
-  for (let i = 0; i < 4; i++) bulto(M, x + (i % 2 ? 0.05 : -0.05), y - 0.45 - i * 0.09, 0.05, 0.085 - i * 0.012)
 }
 function mesa (M, x, z, a) { M.en(x, 0, z, a, () => { M.mat('liso', '#e9e6dc').caja(-0.33, 0.72, -0.33, 0.33, 0.75, 0.33); M.mat('madera', '#6a5138').caja(-0.29, 0.65, -0.29, 0.29, 0.72, 0.29, 'ab'); for (const s of [-1, 1]) for (const t of [-1, 1]) M.caja(s * 0.27 - 0.02, 0, t * 0.27 - 0.02, s * 0.27 + 0.02, 0.65, t * 0.27 + 0.02, 'ab') }) }
 function silla (M) { // de tijera, asiento y respaldo de tablillas; mira a +z

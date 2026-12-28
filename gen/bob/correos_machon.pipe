@@ -1,0 +1,5 @@
+lod = 0
+# Correos: machon de la tapia del jardin, con albardilla volada y achaflanada (foto 106). Origen: centro, a ras de suelo.
+fuste = box(0.42, 0.4, 2.6, z0=-1) | mat("cal_vieja", color="#f6ead2")
+capa = (box(0.54, 0.52, 0.1, z0=1.6) | bevel(top_rim, 0.05)) if not lod else box(0.54, 0.52, 0.1, z0=1.6)
+capa = capa | mat("cal", color="#fdf6e6")

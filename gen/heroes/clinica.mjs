@@ -2,6 +2,7 @@
 // La fachada del rótulo está en z=0 y mira a la calle; la verja va 3,6 m por delante. El jardín está 35 cm por encima de la acera y la planta baja, 60.
 import { pared, faldon } from './mercado.mjs'
 
+import { pon } from '../bob.mjs'
 export const id = 'clinica'
 const A = -8.4; const B = 2.2 // caras izquierda y derecha de la casa (10,6 m)
 const F = -14 // fondo de la casa
@@ -16,7 +17,8 @@ export const vistas = [
   { desde: [-20, 4, -3], a: [-6, 3.2, -6.5], fov: 50, hora: 17 },
   { desde: [15, 15, 15], a: [-2, 2, -5], fov: 46, hora: 11 },
   { desde: [14, 11, -26], a: [-3, 2, -6], fov: 46, hora: 9 },
-  { desde: [-10, 1.7, 13], a: [-3, 3.4, 0], fov: 55, hora: 21.2 }
+  { desde: [-10, 1.7, 13], a: [-3, 3.4, 0], fov: 55, hora: 21.2 },
+  { desde: [-14.6, 1.2, 19.6], a: [1.6, 4.6, -1.2], fov: 46, hora: 13, foto: 151 }
 ]
 export const luces = [[-5.6, 3.45, -1.4, 0.8], [-3.6, 6.2, 1.2, 0.35], [-9.4, 5.9, -7.2, 0.5], [6.6, 2.5, 3.9, 0.6]]
 
@@ -24,11 +26,11 @@ const CAL = ['cal', '#f8f6f0']; const ZOC = ['revoco', '#b9b6ae']; const OSC = '
 const POR = { x: -2.1, z: -2.75 } // rincón interior del porche: de A a POR.x y de 0 a POR.z
 
 // Ventana de dos hojas con cuarterones cruzados: marco exterior y, dentro, una cruz desdoblada que deja cuadros en las esquinas (151)
-function celosia (M, h, { prof = 0.16, color = OSC, hojas = 2, filas = 2 } = {}) {
+function celosia (M, h, { prof = 0.08, color = OSC, hojas = 2, filas = 2 } = {}) {
   const { x, y, w, h: a } = h
   if (M.lod) { M.mat('madera', color).cuad([x, y, 0.03], [x + w, y, 0.03], [x + w, y + a, 0.03], [x, y + a, 0.03]); return }
   M.en(x, y, -prof, 0, () => {
-    M.mat('liso', '#f0eee4').cuad([0, 0, -0.03], [w, 0, -0.03], [w, a, -0.03], [0, a, -0.03]) // visillo blanco detrás del cristal: en la foto los cuadros son claros
+    M.mat('liso', '#fffdf6').cuad([0, 0, -0.03], [w, 0, -0.03], [w, a, -0.03], [0, a, -0.03]) // visillo blanco detrás del cristal: en la foto los cuadros son claros
     M.mat('madera', color); const q = (x0, y0, x1, y1, g = 0.03, l = 'tab') => M.caja(x0, y0, -0.02, x1, y1, g, l); const m = 0.085
     q(0, 0, m, a, 0.05, 't'); q(w - m, 0, w, a, 0.05, 't'); q(m, 0, w - m, m, 0.05, 't'); q(m, a - m, w - m, a, 0.05, 't')
     for (let i = 1; i < hojas; i++) q(w * i / hojas - 0.07, m, w * i / hojas + 0.07, a - m, 0.05)
@@ -39,37 +41,35 @@ function celosia (M, h, { prof = 0.16, color = OSC, hojas = 2, filas = 2 } = {})
       q(X + an / 2 - b / 2, Y, X + an / 2 + b / 2, Y + v, 0.012); q(X + an / 2 - b / 2, Y + al - v, X + an / 2 + b / 2, Y + al, 0.012)
     }
   })
-  M.mat('cal', '#efebe1').caja(x - 0.05, y - 0.06, -prof, x + w + 0.05, y, 0.05, 't')
 }
-function arcada (M, h, { prof = 0.18, cortina = true } = {}) { // ventana de medio punto con montante de abanico y cortina recogida
+function arcada (M, h, { prof = 0.12, cortina = true } = {}) { // ventana de medio punto con montante de abanico y cortina recogida
   const { x, y, w, h: a } = h; const r = w / 2; const cy = y + a - r; const cx = x + r; const z = -prof
   if (M.lod) { M.mat('vidrio').cuad([x, y, 0.03], [x + w, y, 0.03], [x + w, y + a - 0.1, 0.03], [x, y + a - 0.1, 0.03]); return }
   M.mat('vidrio').cuad([x, y, z - 0.04], [x + w, y, z - 0.04], [x + w, y + a, z - 0.04], [x, y + a, z - 0.04])
   if (cortina) { M.mat('tela', '#a8705a'); const n = 7; for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const f = t => 0.06 + (r - 0.08) * Math.min(1, Math.max(0.12, (0.86 - t) * 1.25)); const t0 = i / n; const t1 = (i + 1) / n; const Y = t => y + 0.05 + (a - r - 0.05) * t; const p = [[cx, Y(t0)], [cx + s * f(t0) * 0.75, Y(t0)], [cx + s * f(t1) * 0.75, Y(t1)], [cx, Y(t1)]].map(q => [q[0], q[1], z - 0.03]); s > 0 ? M.cuad(...p) : M.cuad(p[1], p[0], p[3], p[2]) } }
   M.mat('madera', OSC); const q = (x0, y0, x1, y1) => M.caja(x0, y0, z - 0.02, x1, y1, z + 0.04, 't'); q(x, y, x + 0.07, cy); q(x + w - 0.07, y, x + w, cy); q(x + 0.07, y, x + w - 0.07, y + 0.07); q(x + 0.07, cy - 0.04, x + w - 0.07, cy + 0.03); q(cx - 0.03, y + 0.07, cx + 0.03, cy - 0.04); for (const t of [0.36, 0.7]) q(x + 0.07, y + (cy - y) * t, x + w - 0.07, y + (cy - y) * t + 0.03)
   const arco = (R, g) => M.tubo(Array.from({ length: 11 }, (_, i) => [cx + Math.cos(i / 10 * Math.PI) * R, cy + Math.sin(i / 10 * Math.PI) * R, z + 0.01]), g, 4); arco(r - 0.035, 0.04); arco(r * 0.45, 0.018); for (const t of [0.25, 0.5, 0.75]) { const c = Math.cos(t * Math.PI); const s = Math.sin(t * Math.PI); M.tubo([[cx + c * r * 0.45, cy + s * r * 0.45, z + 0.01], [cx + c * r, cy + s * r, z + 0.01]], 0.015, 3) }
-  M.mat('cal', '#efebe1').caja(x - 0.05, y - 0.06, z, x + w + 0.05, y, 0.05, 't')
+
 }
-// Vano del porche: dintel recto con las esquinas en cuarto de círculo sobre los capiteles
-function vanoPorche (M, x0, x1, y1, z) { // rellena entre pilares: dos cartelas curvas; y1 es la cara de abajo del dintel
-  const r = 0.34; for (const [x, s] of [[x0, 1], [x1, -1]]) { const n = M.lod ? 1 : 5; const p = i => { const a = i / n * Math.PI / 2; return [x + s * r * (1 - Math.cos(a)), y1 - r * (1 - Math.sin(a))] }; for (let i = 0; i < n; i++) { const a = p(i); const b = p(i + 1); for (const [zz, d] of [[z, 1], [z - 0.3, -1]]) { const t = [[x, y1, zz], [a[0], a[1], zz], [b[0], b[1], zz]]; (s * d > 0) ? M.tri(...t, { n: [0, 0, d] }) : M.tri(t[0], t[2], t[1], { n: [0, 0, d] }) } const q = [[a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], z - 0.3], [a[0], a[1], z - 0.3]]; s > 0 ? M.cuad(...q.reverse()) : M.cuad(...q) } }
-}
-const columna = (M, x, z, y0, y1) => { M.mat('cal', '#f4f1ea'); M.en(x, 0, z, 0, () => { if (M.lod) { M.caja(-0.13, y0, -0.13, 0.13, y1, 0.13, 'ab'); return } M.caja(-0.19, y0, -0.19, 0.19, y0 + 0.16, 0.19, 'b'); M.torno([[0.19, y0 + 0.16], [0.17, y0 + 0.24], [0.135, y0 + 0.28], [0.125, y1 - 0.4], [0.15, y1 - 0.37], [0.13, y1 - 0.33], [0.2, y1 - 0.12]], 12); M.caja(-0.2, y1 - 0.12, -0.2, 0.2, y1, 0.2, '') }) }
+// Columna del porche con su dado y las cartelas curvas que redondean el vano (Bob); hacia: giros de cada cartela
+const columna = (M, x, z, hacia) => { pon(M, 'clinica_porche', { x, y: S, z, partes: /^(columna|dado)$/, lado: 0.9 }); for (const giro of hacia) pon(M, 'clinica_porche', { x, y: S, z, giro, partes: /^cartela$/ }) }
 
 function casa (M, P) {
   const bajo = M.lod; const YD = 3.62; const z = { cal: CAL, zoc: null, prof: 0.22, paso: 3 }
   // frente. Abajo a la derecha, macizo con su ventana; a la izquierda el porche abierto
-  const vb = { x: -1.25, y: 1.72, w: 1.05, h: 1.5 }; const v1 = [{ x: -7.65, y: 5.0, w: 1.75, h: 1.45 }, { x: -4.9, y: 5.0, w: 1.75, h: 1.45 }]; const va = { x: -0.75, y: 4.35, w: 0.84, h: 1.95, arco: 'medio' }
+  const vb = { x: -1.0, y: 1.5, w: 1.3, h: 1.75 }; const v1 = [{ x: -7.65, y: 5.0, w: 1.75, h: 1.45 }, { x: -4.9, y: 5.0, w: 1.75, h: 1.45 }]; const va = { x: -0.75, y: 4.35, w: 0.84, h: 1.95, arco: 'medio' }
   pared(M, POR.x, -1, B, YD, [vb], { ...z, zoc: ZOC, alto: S + 0.25 }); pared(M, A, YD, B, PR, [...v1, va], z)
-  for (const h of v1) celosia(M, h); arcada(M, va); P.ventana(M, vb, { tipo: 'postigo', postigo: '#4b5d52', color: OSC, prof: 0.2 })
-  if (!bajo) { M.rotulo('عيادة طبية جراحية اسبانية', -5.35, 7.47, 5.8, 0.6, 0.02, { fondo: '#f0eee7', tinta: LETRA, letra: 'naskh', cuerpo: 0.95 }); M.rotulo('C L I N I C A', -5.3, 7.02, 2.4, 0.27, 0.02, { fondo: '#f0eee7', tinta: LETRA, letra: 'fina', cuerpo: 1 }); M.rotulo('MEDICO-QUIRURGICA ESPAÑOLA', -5.35, 6.7, 5.6, 0.4, 0.02, { fondo: '#f0eee7', tinta: LETRA, letra: 'fina', cuerpo: 0.74 }) } else M.mat('liso', '#8b918f').cuad([-7.4, 6.75, 0.03], [-2.5, 6.75, 0.03], [-2.5, 7.15, 0.03], [-7.4, 7.15, 0.03])
+  for (const h of v1) celosia(M, h); arcada(M, va); P.ventana(M, vb, { tipo: 'postigo', postigo: '#41504a', color: OSC, prof: 0.1, alfeizar: false })
+  if (!bajo) { M.rotulo('عيادة طبية جراحية اسبانية', -5.35, 7.47, 5.8, 0.6, 0.02, { fondo: '#f0eee7', tinta: LETRA, letra: 'naskh', cuerpo: 0.95 }); M.rotulo('C L I N I C A', -5.3, 7.02, 2.4, 0.27, 0.02, { fondo: '#f0eee7', tinta: LETRA, letra: 'fina', cuerpo: 0.95 }); M.rotulo('MEDICO-QUIRURGICA ESPAÑOLA', -5.35, 6.7, 5.6, 0.4, 0.02, { fondo: '#f0eee7', tinta: LETRA, letra: 'fina', cuerpo: 0.74 }) } else M.mat('liso', '#8b918f').cuad([-7.4, 6.75, 0.03], [-2.5, 6.75, 0.03], [-2.5, 7.15, 0.03], [-7.4, 7.15, 0.03])
   // porche: piso, techo, paredes de dentro, dos columnas al frente y la de la esquina
   const xd = -3.7; const { x: px, z: pz } = POR
   M.mat('losa', '#c2b6a4').cuad([A, S, 0], [px, S, 0], [px, S, pz], [A, S, pz]); M.mat('hormigon', '#b5b1a6'); M.cuad([A, -1, 0], [px, -1, 0], [px, S, 0], [A, S, 0]); M.cuad([A, -1, pz], [A, -1, 0], [A, S, 0], [A, S, pz])
   M.mat('cal', '#efece4').cuad([A, YD, pz], [px, YD, pz], [px, YD, 0], [A, YD, 0])
   M.en(0, 0, pz, 0, () => { const p = { x: xd - 0.55, y: S, w: 1.1, h: 2.3 }; const q = { x: -6.9, y: S + 0.95, w: 1.2, h: 1.35 }; pared(M, A, S, px, YD, [p, q], z); P.puerta(M, p, { color: '#5a4636', paneles: 3, prof: 0.12, escalon: false }); P.ventana(M, q, { color: '#e6e2d6', prof: 0.14 }) }); M.en(px, 0, pz / 2, -Math.PI / 2, () => pared(M, pz / 2, S, -pz / 2, YD, [], z))
-  const xm = -5.85; const c = [[A + 0.17, -0.17], [xm, -0.17], [A + 0.17, pz + 0.02]]; columna(M, c[0][0], c[0][1], S, YD - 0.42); columna(M, xm, -0.17, S, YD - 0.42)
-  M.mat(...CAL); for (const x of [A + 0.17, xm]) M.caja(x - 0.17, YD - 0.42, -0.32, x + 0.17, YD, 0.0, 'ab'); if (!bajo) { vanoPorche(M, A + 0.34, xm - 0.17, YD, 0); vanoPorche(M, xm + 0.17, px, YD, 0); M.en(A, 0, 0, -Math.PI / 2, () => vanoPorche(M, pz, -0.34, YD, 0)) }
+  const xm = -5.85; const c = [[A + 0.18, -0.15], [xm, -0.15], [A + 0.18, pz + 0.02]]; const Q = Math.PI / 2; columna(M, c[0][0], c[0][1], [0, Q]); columna(M, xm, -0.15, [0, 2 * Q]); columna(M, c[2][0], c[2][1], [-Q]); columna(M, px - 0.17, -0.15, [2 * Q]) // la última, adosada al macizo
+  if (!bajo) { // baranda corta de balaustres a la derecha de los peldaños
+    M.mat('cal', '#f4f1ea').caja(-2.78, S, -0.27, px - 0.38, S + 0.1, -0.05, 'b'); M.caja(-2.8, S + 0.66, -0.28, px - 0.34, S + 0.76, -0.04); for (const x of [-2.7, -2.58, -2.46]) pon(M, 'clinica_porche', { x, y: S, z: -0.16, partes: /^balaustre$/ })
+  }
   if (!bajo) { M.mat('sillar', '#cfc6b4'); for (let i = 0; i < 2; i++) M.caja(xd - 0.9 - i * 0.15, J - 0.02, 0, xd + 0.9 + i * 0.15, S - i * 0.125, 0.3 * (i + 1), 'tb'); M.mat('liso', '#fff1d2').esfera(-5.6, YD - 0.16, -1.4, 0.13, 8) }
 
   // costado izquierdo (el que se ve a la izquierda de la 151). Local: x de −14 (fondo) a 0 (esquina)

@@ -1,0 +1,12 @@
+lod = 0
+# Piezas menudas del Grupo Escolar: canecillo del alero, ménsula del tejadillo y parteluz (fotos 155 y 70). Cada una en su origen; de lejos no se ponen.
+def arco(cx, cz, r, a0, a1, n) = [(cx+r*cos(radians(a0+(a1-a0)*i/n)), cz+r*sin(radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
+# canecillo: cola en el muro (y=0), cabeza en papo de paloma a 0,85; cara de arriba en z=0
+_pc = [(0,0),(0,-0.17),(0.5,-0.17)] + arco(0.62,-0.17,0.07,180,90,3) + arco(0.7,-0.02,0.12,-80,-8,4) + [(0.85,0)]
+canecillo = extrude2d(_pc,-0.05,0.05) | rot(90,0,0) | rot(0,0,-90) | smooth(40) | mat("madera", color="#6d5138")
+# ménsula en S bajo la losa del tejadillo; cara de arriba en z=0
+_pm = [(0,0),(0,-0.62),(0.05,-0.62)] + arco(0.05,-0.5,0.12,-60,40,4) + arco(0.27,-0.36,0.12,170,95,4) + arco(0.44,-0.13,0.11,-75,0,4) + [(0.56,-0.07),(0.56,0)]
+mensula = extrude2d(_pm,-0.08,0.08) | rot(90,0,0) | rot(0,0,-90) | smooth(40) | mat("cal", color="#f8f5ee")
+# parteluz: basa, fuste y capitel de cesta con su cimacio, 1,95 de alto
+_co = revolve([(0,0),(0.1,0),(0.1,0.05),(0.078,0.08),(0.088,0.11),(0.066,0.14),(0.06,1.5),(0.08,1.52),(0.08,1.55),(0.062,1.57),(0.07,1.68),(0.105,1.76),(0,1.76)], segs=12)
+parteluz = _co + box(0.24,0.24,0.1,z0=1.755) + box(0.2,0.2,0.1,z0=1.85) | smooth(38) | mat("cal", color="#f8f5ee")

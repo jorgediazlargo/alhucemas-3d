@@ -1,0 +1,24 @@
+# Café Bar Oriente: escayolas de la fachada (fotos 62 y 145). Relieves con la cara a −y; cada pieza con su origen en el centro
+lod = 0
+def gota(x,z,r,a=1,b=1,n=1) = icosphere(r,0 if lod else n) | scale(a,0.6,b) | move(x,0,z)
+# cartela del frontón: escudo con marco de rollos, venera arriba, guirnaldas a los lados y colgante
+_esc = extrude2d([(-0.27,0.3),(-0.13,0.34),(0,0.3),(0.13,0.34),(0.27,0.3),(0.29,0.06),(0.24,-0.14),(0.13,-0.3),(0,-0.42),(-0.13,-0.3),(-0.24,-0.14),(-0.29,0.06)],0,0.1) | bevel(top_rim,0.04,segs=2) | rot(90,0,0)
+_campo = sphere(0.2,segs=12) | scale(1,0.5,1.25) | move(0,-0.09,-0.02)
+def rollo(x,z,s) = tube([(x+s*0.1*(1-i/9)*cos(radians(50*i)),-0.05,z+0.1*(1-i/9)*sin(radians(50*i))) for i in range(7)],[0.035-0.002*i for i in range(7)],segs=5)
+_rollos = rollo(-0.36,0.32,-1) + rollo(0.36,0.32,1) + rollo(-0.31,-0.2,-1) + rollo(0.31,-0.2,1)
+_venera = [gota(0.11*sin(radians(a)),0.43+0.11*cos(radians(a)),0.055,0.7,1.5) | rot(0,a*0.8,0,origin=(0.11*sin(radians(a)),0,0.43+0.11*cos(radians(a)))) for a in (-70,-35,0,35,70)]
+_guir = [gota(s*(0.4+0.1*sin(radians(i*30))+0.05*(i%2)),0.31-i*0.105,0.1-abs(i-2.5)*0.01,1,0.9) for s in (-1,1) for i in range(7)]
+_colg = [gota(0.03*(-1)**i,-0.44-i*0.085,0.07-0.01*i) for i in range(3)]
+cartela = _esc + _campo | smooth(40) | mat("cal",color="#ece4d2")
+follaje = join(_rollos,_venera,_guir,_colg) | smooth(45) | mat("cal",color="#f8f4e9")
+# borla o guirnalda que cuelga de la cornisa en los machones
+borla = join([gota((0.05-0.005*i)*(-1)**i,-0.06-i*0.085,0.1-0.007*i,1.15,0.8) for i in range(9)],gota(0,-0.84,0.03,0.8,1.8,0)) | smooth(45) | mat("cal",color="#f8f4e9")
+# capitel de los machones del pretil: dos volutas y estrías
+def voluta(s) = tube([(s*(0.15-(0.125*(1-i/11))*cos(radians(47*i))),-0.05,-0.13+(0.125*(1-i/11))*sin(radians(47*i))) for i in range(10)],[0.03-0.0015*i for i in range(10)],segs=5)
+capitel = join(extrude2d([(-0.26,0),(-0.22,-0.26),(-0.09,-0.54),(0.09,-0.54),(0.22,-0.26),(0.26,0)],0,0.05)|bevel(top_rim,0.02)|rot(90,0,0),voluta(-1),voluta(1),[box(0.035,0.05,0.24,at=(x,-0.06,-0.4))|bevel(vertical,0.012) for x in (-0.07,0,0.07)]) | smooth(35) | mat("cal",color="#f1ead9")
+# friso: un módulo de roleo con hoja, para repetir cada 0,72 m
+def hoja(x,z,a,l) = extrude2d([(0,-0.02),(l*0.3,-l*0.24),(l*0.75,-l*0.2),(l,0.02),(l*0.6,l*0.16),(l*0.25,l*0.14),(0,0.02)],0,0.024) | bevel(top_rim,0.01) | rot(90,0,0) | rot(0,-a,0) | move(x,0,z)
+def vol(x,s) = tube([(x+(0.19*(1-i/13))*cos(radians(200-s*40*i)),-0.012,s*0.0+(0.19*(1-i/13))*sin(radians(200-s*40*i))*s) for i in range(11)],[0.024-0.0012*i for i in range(11)],segs=4)
+roleo = join(vol(0,1),vol(0.36,1)|scale(1,1,-1),gota(0,0,0.05,1,1,0),gota(0.36,0,0.05,1,1,0),hoja(0.13,0.1,35,0.17),hoja(-0.12,-0.1,215,0.13),hoja(0.49,-0.1,-35,0.17),hoja(0.24,0.1,145,0.13),hoja(0.18,-0.06,-60,0.13)) | smooth(40) | mat("cal",color="#ddd1b6")
+# flor de los cruces de la celosía de escayola
+flor = join([gota(0.055*cos(radians(a)),0.055*sin(radians(a)),0.05,1,1,0) for a in (45,135,225,315)],gota(0,0,0.035,1,1,0)|move(0,-0.02,0)) | smooth(45) | mat("cal",color="#f3ecdb")

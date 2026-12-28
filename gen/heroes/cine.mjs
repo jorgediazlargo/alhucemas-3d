@@ -2,13 +2,14 @@
 // de ahí salen dos fachadas a 45°: a la derecha la larga (30 m, foto 180) y a la izquierda la corta (18 m, foto 54).
 import { Malla } from '../malla.mjs'
 import { pared } from './mercado.mjs'
+import { pon } from '../bob.mjs'
 
 export const id = 'cine'
 const R = 5.2; const Q = Math.PI / 4; const C = Math.SQRT1_2 // radio de la esquina
 const LD = 30 - R; const LI = 18 - R // tramos rectos de cada fachada
 const AL = 12.9; const AL2 = 11.2 // remate de la sala y del cuerpo de atrás (54: el muro largo baja un escalón al final)
 const ESC = 21 // hasta aquí llega el cuerpo alto por la fachada larga (desde el fin de la curva)
-const MZ = 6.35 // cara de abajo de la marquesina
+const MZ = 5.7; const MT = 6.12 // marquesina: por abajo en el muro y cara de arriba (54 y 180)
 const ZO = 1.25
 const pD = (x, z = 0) => [R * C + x * C + z * C, -R + R * C - x * C + z * C] // punto de la fachada larga -> planta
 const pI = (x, z = 0) => [-R * C + x * C - z * C, -R + R * C + x * C + z * C] // x negativo: se aleja de la esquina
@@ -21,9 +22,11 @@ export const vistas = [
   { desde: [1, 1.7, 9.5], a: [-0.3, 3, 0], fov: 62, hora: 17 },
   { desde: [-3, 1.7, 17], a: [0, 4.6, 0], fov: 52, hora: 21.3 },
   { desde: [26, 24, 26], a: [2, 3, -14], fov: 46, hora: 11 },
-  { desde: [-34, 18, -36], a: [2, 4, -14], fov: 46, hora: 15 }
+  { desde: [-34, 18, -36], a: [2, 4, -14], fov: 46, hora: 15 },
+  { desde: [-8.75, 0.6, 28.03], a: [-3.61, 3.2, 9.09], fov: 24.6, hora: 17, foto: 54 }, // cámara deducida de la foto
+  { desde: [10.2, 1.68, 4.4], a: [5.6, 2.2, -1.2], fov: 62, hora: 10 }
 ]
-export const luces = [...[-0.6, -0.2, 0.2, 0.6].map(a => [Math.sin(a) * (R + 0.95), MZ - 0.25, Math.cos(a) * (R + 0.95) - R, 0.75]), [...pI(-3, 0.9)], [...pD(1.8, 0.8)]].map(l => l.length === 2 ? [l[0], MZ - 0.25, l[1], 0.6] : l).concat([[0, MZ + 0.75, 1.75, 0.6], [-1, MZ + 0.75, 1.6, 0.4], [1, MZ + 0.75, 1.6, 0.4]])
+export const luces = [...[-0.6, -0.2, 0.2, 0.6].map(a => [Math.sin(a) * (R + 0.95), MZ + 0.02, Math.cos(a) * (R + 0.95) - R, 0.75]), [...pI(-3, 0.9)], [...pD(1.8, 0.8)]].map(l => l.length === 2 ? [l[0], MZ + 0.02, l[1], 0.6] : l).concat([[-2.1, MT + 0.6, 1.5, 0.6], [-1.2, MT + 0.6, 1.7, 0.5]])
 
 const CAL = ['cal', '#f7efe2']; const GRIS = ['revoco', '#8a9a9b']; const GRIS2 = '#768a8d'; const ZOC = ['revoco', '#8b9594']; const PUERTA = '#7f9187'; const ROJO = '#b5342c'
 
@@ -52,27 +55,30 @@ function vitrina (M, x, y, w, h, k, color = '#5d4a38') { // cartelera con marco 
   cartel(M, k, x, y, w, h, 0.02)
 }
 
-// puerta doble chapada, con recerco gris azulado de bordillo saliente
-function portal (M, P, c, w, a, { hojas = 2, ancho = 0.42, alto = 0.5, ciega } = {}) {
-  const h = { x: c - w / 2, y: 0.12, w, h: a }
-  if (!M.lod) { M.mat(...GRIS); const x0 = h.x - ancho; const x1 = h.x + w + ancho; const y1 = h.y + a + alto; M.caja(x0, -1, 0, h.x, y1, 0.06, 't'); M.caja(h.x + w, -1, 0, x1, y1, 0.06, 't'); M.caja(h.x, h.y + a, 0, h.x + w, y1, 0.06, 't'); M.mat('revoco', GRIS2).caja(x0 - 0.06, y1, 0, x1 + 0.06, y1 + 0.13, 0.16, 't'); M.mat('hormigon').caja(h.x, -0.05, -0.3, h.x + w, 0.12, 0.12, 't') } else M.mat(...GRIS).cuad([h.x - ancho, 0, 0.02], [h.x + w + ancho, 0, 0.02], [h.x + w + ancho, h.y + a + alto, 0.02], [h.x - ancho, h.y + a + alto, 0.02])
-  P.puerta(M, h, { color: PUERTA, hojas, paneles: 4, prof: 0.28, montante: ciega ? 0 : 0.45, escalon: false }); return h
+// puerta doble de cuarterones con recerco gris de nicho y cornisa (gen/bob/cine_portales.pipe). c: eje
+function portal (M, P, c, { hueco = 2.4, a = 2.6 } = {}) {
+  pon(M, 'cine_portales', { x: c, partes: /^solo/ }); const x = c - hueco / 2; if (M.lod) { M.mat('madera', PUERTA).cuad([x, 0.12, 0.18], [x + hueco, 0.12, 0.18], [x + hueco, 0.12 + a, 0.18], [x, 0.12 + a, 0.18]); return }
+  hojas(M, x, 'b', 1.2); M.mat('hormigon').caja(x, -0.05, -0.3, x + hueco, 0.12, 0.2, 't')
 }
+function hojas (M, x, cual, w) { for (const i of [0, 1]) pon(M, 'cine_hoja', { x: x + i * w, y: 0.12, z: -0.2, partes: new RegExp('^' + cual) }); M.mat('madera', '#66786e').caja(x + w - 0.03, 0.12, -0.2, x + w + 0.03, 2.72, -0.165, 'tb'); M.mat('cromo', '#8d7440').esfera(x + w - 0.1, 1.15, -0.15, 0.03, 6) }
 const neon = (M, pts, r, c, n = 5) => { M.mat('liso', c); M.tubo(pts, r, n) }
 const curva = (p, n) => { const o = []; for (let i = 0; i < p.length - 1; i++) { const [a, b, c, d] = [p[Math.max(0, i - 1)], p[i], p[i + 1], p[Math.min(p.length - 1, i + 2)]]; for (let k = 0; k < n; k++) { const t = k / n; o.push([0, 1].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))) } } o.push(p[p.length - 1]); return o }
-// «Cinema» de un solo trazo, como el letrero de la foto 54. Unidades: alto de la x = 1
-const TRAZO = [[1.5, 1.75], [1.25, 2.05], [0.7, 1.95], [0.15, 1.2], [0.1, 0.4], [0.6, 0], [1.3, 0.2], [1.75, 0.85], [1.8, 0.9], [1.78, 0.2], [2.0, 0.02], [2.35, 0.45], [2.5, 0.95], [2.52, 0.05], [2.6, 0.55], [2.95, 0.98], [3.15, 0.75], [3.15, 0.15], [3.4, 0.02], [3.8, 0.4], [4.25, 0.75], [4.15, 1.0], [3.85, 0.85], [3.8, 0.35], [4.05, 0.02], [4.5, 0.2], [4.8, 0.9], [4.84, 0.05], [4.95, 0.65], [5.25, 0.98], [5.42, 0.7], [5.42, 0.05], [5.55, 0.65], [5.85, 0.98], [6.02, 0.7], [6.02, 0.15], [6.25, 0.02], [6.6, 0.45], [7.15, 0.97], [6.75, 0.9], [6.6, 0.35], [6.85, 0.02], [7.2, 0.45], [7.32, 0.95], [7.28, 0.25], [7.5, 0.0], [7.95, 0.35]]
+// «cine» de un solo trazo, como el letrero de la foto 54. Unidades: alto de la x = 1
+const TRAZO = [[1.6, 0.92], [1.0, 0.97], [0.35, 0.6], [0.08, 0.2], [0.4, 0], [1.1, 0.35], [1.75, 0.88], [1.92, 0.85], [1.93, 0.2], [2.15, 0.04], [2.55, 0.7], [2.75, 0.95], [2.72, 0.08], [3.05, 0.72], [3.4, 0.98], [3.6, 0.72], [3.58, 0.18], [3.8, 0.04], [4.3, 0.4], [4.85, 0.8], [4.8, 1.05], [4.45, 0.95], [4.25, 0.5], [4.4, 0.06], [4.85, 0.12], [5.3, 0.5], [5.85, 1.12]]
 
+const MARCO = [[-0.75, 8.0, 1.0, 8.06], [-0.75, 8.84, 1.0, 8.9], [-0.55, 8.2, 0.8, 8.25], [-0.55, 8.62, 0.8, 8.7], [-0.75, 8.06, -0.69, 8.84], [0.94, 8.06, 1.0, 8.84], [-0.55, 8.25, -0.5, 8.62], [0.75, 8.25, 0.8, 8.62]]
 function esquina (M, P) { // todo en plano: x es desarrollo de la curva, de −4,08 a 4,08
   const L = R * Q; const O = new Malla(M.lod); const bajo = M.lod
   const pt = { x: -1.55, y: 0.12, w: 3.1, h: 2.95 }; const tq = { x: -3.3, y: 1.22, w: 1.05, h: 1.35 }
   const px = 0.68; pared(O, -L, -1, L, 3.72, [pt, tq], { cal: GRIS, zoc: ['revoco', '#7d8d8f'], alto: ZO, prof: 0.42, pasoX: px, paso: 2 })
   // paño de tableros entre el portal y la marquesina, cuerpo alto liso
-  const pn = [[-4.0, 1.42], [-2.5, 1.42], [-1.0, 2.0], [1.08, 1.42], [2.58, 1.42]]; const H = pn.map(([x, w]) => ({ x, y: 3.98, w, h: 2.14 })); pared(O, -L, 3.72, L, MZ, H, { cal: CAL, zoc: null, prof: 0.09, pasoX: px, paso: 3 }); pared(O, -L, MZ, L, AL, [], { cal: CAL, zoc: null, pasoX: px, paso: 3, ys: [MZ + 0.22, MZ + 0.6, AL - 0.6] })
+  const pn = [[-4.0, 1.42], [-2.5, 1.42], [-1.0, 2.0], [1.08, 1.42], [2.58, 1.42]]; const H = pn.map(([x, w]) => ({ x, y: 3.98, w, h: 1.54 })); pared(O, -L, 3.72, L, MZ, H, { cal: CAL, zoc: null, prof: 0.09, pasoX: px, paso: 3 }); pared(O, -L, MZ, L, AL, [], { cal: CAL, zoc: null, pasoX: px, paso: 3, ys: [MT + 1, AL - 0.6] })
   if (bajo) { O.mat('liso', '#3a3f40').cuad([pt.x, 0, 0.03], [0, 0, 0.03], [0, 3.05, 0.03], [pt.x, 3.05, 0.03]); O.cuad([0, 0, 0.03], [-pt.x, 0, 0.03], [-pt.x, 3.05, 0.03], [0, 3.05, 0.03]); O.mat('liso', '#b9774a'); for (const h of [H[1], H[3]]) O.cuad([h.x, h.y, 0.03], [h.x + h.w, h.y, 0.03], [h.x + h.w, h.y + h.h, 0.03], [h.x, h.y + h.h, 0.03]) } else {
     O.mat('cal', '#efe3d0'); for (const h of H) { const n = Math.ceil(h.w / px); for (let i = 0; i < n; i++) { const a = h.x + h.w * i / n; const b = h.x + h.w * (i + 1) / n; O.cuad([a, h.y, -0.09], [b, h.y, -0.09], [b, h.y + h.h, -0.09], [a, h.y + h.h, -0.09]) } }
     // imposta del portal
-    O.mat('revoco', GRIS2); for (let i = 0; i < 12; i++) O.caja(-L + 2 * L * i / 12, 3.66, 0, -L + 2 * L * (i + 1) / 12, 3.8, 0.14, 'tid')
+    O.mat('revoco', GRIS2).moldura([[0.002, 3.6], [0.05, 3.63], [0.05, 3.67], [0.13, 3.71], [0.15, 3.74], [0.15, 3.8], [0, 3.83]], Array.from({ length: 17 }, (_, i) => [-L + 2 * L * i / 16, 0]))
+    O.mat('metal', '#5d6361').caja(-0.42, 3.5, 0, 0.22, 3.6, 0.26, 't'); O.mat('metal', '#474d4b').caja(-0.36, 3.42, 0.03, 0.16, 3.5, 0.22, 'ta') // pantalla de luz sobre la puerta (54)
+    for (const [a, b, c, d] of MARCO) { const n = c - a > 0.5 ? 4 : 1; for (let i = 0; i < n; i++) { const w = (c - a) / n; O.mat(...CAL).caja(a + w * i, b, 0, a + w * (i + 1), d, 0.014, n > 1 ? 'tid' : 't') } } // recuadro junto al mástil (54): 1,4 cm, para que no manche la sombra del muro
     // puertas: cuatro hojas de cristal y reja, con montante de barrotes
     O.mat('vidrio').cuad([pt.x, 0.12, -0.4], [0, 0.12, -0.4], [0, 3.07, -0.4], [pt.x, 3.07, -0.4]); O.cuad([0, 0.12, -0.4], [-pt.x, 0.12, -0.4], [-pt.x, 3.07, -0.4], [0, 3.07, -0.4])
     O.mat('metal', '#8b9896'); const w = pt.w / 4; for (let i = 0; i <= 4; i++) { const x = pt.x + w * i; O.caja(x - 0.045, 0.12, -0.38, x + 0.045, 3.07, -0.3, 't') } for (let i = 0; i < 4; i++) { const x = pt.x + w * i; O.caja(x, 2.32, -0.38, x + w, 2.42, -0.3, 't'); O.mat('metal', '#a9b1ab').caja(x + 0.045, 0.12, -0.38, x + w - 0.045, 0.82, -0.33, 't'); O.mat('metal', '#8b9896'); O.caja(x + 0.045, 0.82, -0.38, x + w - 0.045, 0.88, -0.31, 't'); for (let k = 1; k < 6; k++) O.caja(x + w * k / 6 - 0.009, 0.88, -0.35, x + w * k / 6 + 0.009, 3.05, -0.335, 'tab'); O.mat('cromo', '#b59a55').caja(x + (i % 2 ? 0.1 : w - 0.14), 1.05, -0.33, x + (i % 2 ? 0.14 : w - 0.1), 1.45, -0.27, 't'); O.mat('metal', '#8b9896') }
@@ -82,74 +88,70 @@ function esquina (M, P) { // todo en plano: x es desarrollo de la curva, de −4
     O.rotulo('TAQUILLA', tq.x + tq.w / 2, 2.83, 1.15, 0.3, 0.05, { fondo: '#f0e6cf', tinta: ROJO, marco: ROJO, letra: 'deco' }); O.rotulo('BUTACA      2 DH\nGALLINERO  1 DH', -3.75, 1.95, 0.55, 0.42, 0.03, { fondo: '#f4efdf', tinta: '#26333a', letra: 'maquina' })
     vitrina(O, 2.35, 2.08, 0.95, 1.38, 'luna'); vitrina(O, 3.45, 2.08, 0.75, 1.1, 'puerto'); O.rotulo('HOY', 2.35, 3.0, 0.5, 0.24, 0.03, { fondo: ROJO, tinta: '#fff4dc', letra: 'palo' })
     // grandes tableros pintados bajo la marquesina
-    const g = (k, x, w, y, h) => { O.mat('madera', '#4e3d2e').caja(x - w / 2 - 0.05, y - h / 2 - 0.05, -0.06, x + w / 2 + 0.05, y + h / 2 + 0.05, 0.02, 't'); cartel(O, k, x, y, w, h, 0.045) }; g('tesoro', -1.79, 1.32, 5.05, 2.0); g('desierto', 1.79, 1.32, 5.05, 2.0)
-    O.rotulo('GRAN CINEMA', 0, 5.62, 1.86, 0.5, 0.025, { fondo: '#efe3d0', tinta: ROJO, letra: 'deco' }); O.rotulo('السينما الكبرى', 0, 4.98, 1.7, 0.5, 0.02, { fondo: '#efe3d0', tinta: '#3f5a62', letra: 'arabe' }); O.rotulo('HOY · 7 TARDE Y 10 NOCHE', 0, 4.38, 1.7, 0.24, 0.02, { fondo: '#efe3d0', tinta: '#3a3a38', letra: 'fina' })
+    const g = (k, x, w, y, h) => { O.mat('madera', '#4e3d2e').caja(x - w / 2 - 0.05, y - h / 2 - 0.05, -0.06, x + w / 2 + 0.05, y + h / 2 + 0.05, 0.02, 't'); cartel(O, k, x, y, w, h, 0.045) }; g('tesoro', -1.79, 0.98, 4.75, 1.42); g('desierto', 1.79, 0.98, 4.75, 1.42)
+    O.rotulo('GRAN CINEMA', 0, 5.24, 1.7, 0.4, 0.025, { fondo: '#efe3d0', tinta: ROJO, letra: 'deco' }); O.rotulo('السينما الكبرى', 0, 4.74, 1.5, 0.42, 0.02, { fondo: '#efe3d0', tinta: '#3f5a62', letra: 'arabe' }); O.rotulo('HOY · 7 TARDE Y 10 NOCHE', 0, 4.26, 1.6, 0.22, 0.02, { fondo: '#efe3d0', tinta: '#3a3a38', letra: 'fina' })
   }
   dobla(O, R); M.une(O)
 }
 
-function marquesina (M) { // losa volada que corre 4,6 m por la fachada corta, dobla la esquina y muere en la larga
-  const n = M.lod ? 5 : 16; const v = 1.55; const LIz = 5.3; const LDe = 2.3; const esp = 0.2
-  const dentro = [pI(-LIz), ...arco(R, n), pD(LDe)]; const fuera = [pI(-LIz + 0.7, v), ...arco(R + v, n), pD(LDe - 0.7, v)]; const pI1 = pI(-LIz, 0.75); const pD1 = pD(LDe, 0.75)
-  const y0 = MZ; const y1 = MZ + esp; const N = dentro.length
-  M.mat('cal', '#e9e1d2'); for (let i = 0; i < N - 1; i++) { const [a, b, c, d] = [dentro[i], dentro[i + 1], fuera[i + 1], fuera[i]]; M.cuad([a[0], y0, a[1]], [b[0], y0, b[1]], [c[0], y0, c[1]], [d[0], y0, d[1]], { n: [0, -1, 0] }) }
-  M.mat('hormigon', '#b7b0a2'); for (let i = 0; i < N - 1; i++) { const [a, b, c, d] = [dentro[i], dentro[i + 1], fuera[i + 1], fuera[i]]; M.cuad([d[0], y1, d[1]], [c[0], y1, c[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], { n: [0, 1, 0] }) }
-  const pts = [dentro[0], pI1, ...fuera, pD1, dentro[N - 1]]; for (const [a, b, c] of [[dentro[0], pI1, fuera[0]], [dentro[N - 1], fuera[N - 1], pD1]]) { M.mat('cal', '#e9e1d2').tri([a[0], y0, a[1]], [c[0], y0, c[1]], [b[0], y0, b[1]], { n: [0, -1, 0] }); M.mat('hormigon', '#b7b0a2').tri([a[0], y1, a[1]], [b[0], y1, b[1]], [c[0], y1, c[1]], { n: [0, 1, 0] }) }
-  M.mat('cal', '#efe7d8').moldura(M.lod ? [[0, y0], [0, y1]] : [[0, y0], [0, y0 + 0.13], [0.05, y0 + 0.13], [0.05, y1 + 0.03], [0, y1 + 0.03]], pts)
-  if (M.lod) return
-  M.mat('revoco', ROJO).moldura([[0.055, y0 + 0.15], [0.055, y1 + 0.01]], pts.slice(1, -1)) // filete rojo del canto
-  const nervio = (x, z, g) => M.en(x, 0, z, g, () => { M.mat('cal', '#e2d9c8'); const p = [[0, y0], [v - 0.25, y0], [v - 0.25, y0 - 0.07], [0, y0 - 0.3]]; for (const s of [-0.06, 0.06]) M.cuad(...(s > 0 ? [[s, p[3][1], 0], [s, p[2][1], p[2][0]], [s, p[1][1], p[1][0]], [s, p[0][1], 0]] : [[s, p[2][1], p[2][0]], [s, p[3][1], 0], [s, p[0][1], 0], [s, p[1][1], p[1][0]]])); M.cuad([-0.06, p[3][1], 0], [0.06, p[3][1], 0], [0.06, p[2][1], p[2][0]], [-0.06, p[2][1], p[2][0]]); M.cuad([-0.06, p[2][1], p[2][0]], [0.06, p[2][1], p[2][0]], [0.06, y0, p[1][0]], [-0.06, y0, p[1][0]]) })
-  const bombo = (x, z, g) => M.en(x, 0, z, g, () => { M.mat('liso', '#fff3d6').caja(-0.36, y0 - 0.05, v * 0.42, 0.36, y0 - 0.005, v * 0.42 + 0.22, 'a') }) // tubos de luz bajo la losa (los rectángulos de la 54 y la 180)
-  for (let i = -3; i <= 3; i++) { const a = i * Q / 3.5; nervio(Math.sin(a) * R, Math.cos(a) * R - R, a); if (i < 3) { const b = a + Q / 7; bombo(Math.sin(b) * R, Math.cos(b) * R - R, b) } }
-  for (const x of [-4.2, -2.8, -1.4]) { nervio(...pI(x), -Q); bombo(...pI(x + 0.7), -Q) } nervio(...pD(1.2), Q)
+function marquesina (M) { // losa afilada de Bob; por debajo, las rejillas de luz oscuras de la 54 y la 180
+  pon(M, 'cine_marquesina', { lado: 2 }); if (M.lod) return
+  const L = R * Q; const sitio = (s, f) => { const a = Math.max(-Q, Math.min(Q, s / R)); const t = s > L ? s - L : s < -L ? s + L : 0; const x = Math.sin(a) * R + t * Math.cos(a); const z = Math.cos(a) * R - R - t * Math.sin(a); M.en(x, 0, z, a, f) }
+  for (let i = -6; i <= 4; i++) sitio(i * 1.2 + 0.3, () => { M.mat('metal', '#3d3f3b').caja(-0.33, MT - 0.262, 0.98, 0.33, MT - 0.2, 1.16, 'a') })
+  for (let i = 0; i < 26; i++) { const a = -Q + 2 * Q * i / 26; const b = -Q + 2 * Q * (i + 1) / 26; const V = (t, r, y) => [Math.sin(t) * r, y, Math.cos(t) * r - R]; M.mat('revoco', '#b9aea0').cuad(V(a, R + 1.557, MT - 0.045), V(b, R + 1.557, MT - 0.045), V(b, R + 1.557, MT - 0.012), V(a, R + 1.557, MT - 0.012)) } // chorreo del canto
 }
 
-function letrero (M) { // neón de trazo y mástil con aspas detrás (54)
-  const y = MZ + 0.33; const zb = R + 1.2; const k = 0.46; const W = 7.95 * k
-  if (M.lod) { M.mat('liso', ROJO).cuad([-1.8, y, 1.25], [1.8, y, 1.25], [1.8, y + 0.7, 1.25], [-1.8, y + 0.7, 1.25]); M.cuad([1.8, y, 1.23], [-1.8, y, 1.23], [-1.8, y + 0.7, 1.23], [1.8, y + 0.7, 1.23]); return }
-  const c = curva(TRAZO, 4).map(([x, h]) => { const s = x * k - W / 2 + h * 0.07; const a = s / zb; return [Math.sin(a) * zb, y + h * k, Math.cos(a) * zb - R] })
-  neon(M, c, 0.034, '#d8392f', 5); neon(M, c.filter((_, i) => i % 2 === 0).map(p => [p[0], p[1], p[2] + 0.035]), 0.014, '#ffb3a0', 3)
-  const pi = curva([[1.95, 1.42], [2.03, 1.5], [2.0, 1.56]], 2).map(([x, h]) => { const a = (x * k - W / 2 + h * 0.07) / zb; return [Math.sin(a) * zb, y + h * k, Math.cos(a) * zb - R] }); neon(M, pi, 0.04, '#d8392f', 5)
-  M.mat('metal', '#4b5254'); for (let i = -5; i <= 5; i++) { const a = i * 0.34 / zb; const x = Math.sin(a) * (zb - 0.06); const z = Math.cos(a) * (zb - 0.06) - R; M.caja(x - 0.012, MZ + 0.2, z - 0.012, x + 0.012, y + (i % 2 ? 0.45 : 0.2), z + 0.012, 'b') } M.tubo(Array.from({ length: 9 }, (_, i) => { const a = (i - 4) * 0.45 / zb; return [Math.sin(a) * (zb - 0.06), y + 0.02, Math.cos(a) * (zb - 0.06) - R] }), 0.018, 4)
-  // mástil
-  const zm = 0.34; M.mat('metal', '#4d6a6c').caja(-0.05, MZ + 0.2, zm - 0.05, 0.05, MZ + 3.35, zm + 0.05); M.caja(-0.13, MZ + 2.95, zm - 0.03, 0.13, MZ + 3.05, zm + 0.03)
-  for (const [h, w, d] of [[1.05, 0.5, -0.42], [2.0, 0.36, 0.34], [2.55, 0.28, 0.28]]) for (const s of [-1, 1]) neon(M, [[s * 0.04, MZ + h, zm + 0.05], [s * w * 0.55, MZ + h + d * 0.35, zm + 0.05], [s * w, MZ + h + d, zm + 0.05]], 0.026, '#4e9a94', 4)
-  neon(M, [[0, MZ + 1.0, zm + 0.075], [0, MZ + 3.3, zm + 0.075]], 0.02, '#7fc2b8', 4)
+function letrero (M) { // neón de trazo y mástil con dos pares de aspas caídas, a la izquierda del eje (54)
+  const zb = R + 1.36; const k = 0.345; const W = 5.85 * k; const c0 = -0.335; const y = MT + 0.1
+  const pto = ([x, h], d = 0) => { const a = c0 + (x * k - W / 2) / zb; return [Math.sin(a) * (zb + d), y + h * k, Math.cos(a) * (zb + d) - R] }
+  if (M.lod) { const q = [pto([0, 0]), pto([5.85, 0]), pto([5.85, 1]), pto([0, 1])]; M.mat('liso', '#8f3a30').cuad(...q); M.cuad(q[1], q[0], q[3], q[2]); return }
+  const c = curva(TRAZO, 4); neon(M, c.map(q => pto(q)), 0.034, '#b5392e', 5); neon(M, c.filter((_, i) => i % 2 === 0).map(q => pto(q, 0.035)), 0.013, '#ffb3a0', 3); { const q = pto([2.12, 1.4]); M.mat('liso', '#b5392e').esfera(...q, 0.055, 6) }
+  M.mat('metal', '#4b5254'); for (let i = 0; i <= 6; i++) { const q = pto([0.1 + i * 0.93, 0], -0.05); M.caja(q[0] - 0.012, MT - 0.02, q[2] - 0.012, q[0] + 0.012, y + (i % 2 ? 0.28 : 0.08), q[2] + 0.012, 'b') } M.tubo(Array.from({ length: 7 }, (_, i) => pto([5.7 * i / 6, 0.02], -0.05)), 0.016, 4)
+  // mástil, sujeto al muro
+  M.en(Math.sin(-0.223) * R, 0, Math.cos(-0.223) * R - R, -0.223, () => {
+    const b = MT + 0.92; const t = MT + 2.6; M.mat('metal', '#5b7371').caja(-0.065, b, 0.1, 0.065, t - 0.12, 0.2); M.mat('metal', '#2f3836').cilindro(0, t - 0.36, 0.15, 0.085, t, 0.07, 8, { suelo: true }); for (const h of [b + 0.25, t - 0.5]) { M.mat('metal', '#46524f').caja(-0.03, h, 0, 0.03, h + 0.05, 0.1, 'tf'); M.caja(-0.085, h - 0.03, 0.09, 0.085, h + 0.08, 0.21) }
+    for (const [h, w, d] of [[t - 0.56, 0.27, 0.26], [b + 0.4, 0.36, 0.32]]) for (const s of [-1, 1]) { M.mat('metal', '#4d6664').tubo([[s * 0.05, h, 0.16], [s * w * 0.7, h - d * 0.45, 0.17], [s * w, h - d * 0.72, 0.17], [s * w, h - d, 0.17]], 0.024, 5) }
+  })
+  for (let i = 0; i < 2; i++) { const a = 0.235 + i * 0.122; M.en(Math.sin(a) * (R + 1.3), MT, Math.cos(a) * (R + 1.3) - R, a, () => { M.mat('metal', '#6a5147').caja(-0.4, 0.04, -0.03, 0.4, 0.36, 0.03, ''); M.mat('metal', '#4b5254').caja(-0.3, -0.02, -0.02, -0.26, 0.04, 0.02, 'ab'); M.caja(0.26, -0.02, -0.02, 0.3, 0.04, 0.02, 'ab') }) } // tablero de chapa sobre el canto (54)
 }
 
 function larga (M, P) { // fachada larga (180)
   M.en(...[pD(0)[0], 0, pD(0)[1]], Q, () => {
-    const h1 = { x: 2.0, y: 0.12, w: 1.25, h: 2.75 }; const h2 = { x: 4.1, y: 0.12, w: 1.9, h: 2.75 }; const h3 = { x: 20.7, y: 0.12, w: 2.4, h: 2.75 }
-    const S = Array.from({ length: 7 }, (_, i) => ({ x: 11.6 + i * 1.2, y: 7.15, w: 0.68, h: 2.55 })); const F = Array.from({ length: 13 }, (_, i) => ({ x: 7.0 + i * 0.99, y: 1.42, w: 0.86, h: 1.06 }))
+    const h1 = { x: 2.5, y: 0.12, w: 0.76, h: 2.68 }; const h2 = { x: 4.31, y: 0.12, w: 1.7, h: 2.75 }; const h3 = { x: 20.7, y: 0.12, w: 2.4, h: 2.6 }
+    const S = Array.from({ length: 7 }, (_, i) => ({ x: 11.6 + i * 1.2, y: 7.15, w: 0.68, h: 2.55 })); const F = Array.from({ length: 14 }, (_, i) => ({ x: 6.72 + i * 0.96, y: 1.42, w: 0.88, h: 1.06 }))
     const z = { cal: CAL, zoc: ZOC, alto: ZO, prof: 0.28 }
-    pared(M, 0, -1, 6.6, 5.2, [h1, h2], { ...z, ys: [3.3, 3.52, 3.8] }); pared(M, 6.6, -1, 20.2, 5.2, F, { ...z, prof: 0.07, paso: 4, ys: [1.24, 2.54, 2.74] }); pared(M, 20.2, -1, LD, 5.2, [h3], { ...z, ys: [3.35, 3.54, 3.8] }); pared(M, 0, 5.2, ESC, AL, S, { ...z, zoc: null, prof: 0.35, ys: [6.6, 6.98, 9.62, 10.2, 10.6, AL - 0.55] }); pared(M, ESC, 5.2, LD, AL2, [], { ...z, zoc: null })
+    pared(M, 0, -1, 6.6, 5.2, [h1, h2], { ...z, ys: [3.3, 3.52, 3.8] }); pared(M, 6.6, -1, 20.2, 2.98, F, { ...z, alto: 9, prof: 0.07, paso: 4, ys: [1.24, 2.6] }); pared(M, 6.6, 2.98, 20.2, 5.2, [], { ...z, zoc: null, ys: [3.3] }); pared(M, 20.2, -1, LD, 5.2, [h3], { ...z, ys: [3.35, 3.54, 3.8] }); pared(M, 0, 5.2, ESC, AL, S, { ...z, zoc: null, prof: 0.17, pasoX: 1.1, ys: [6.2, 6.6, 6.98, 9.62, 10.2, 10.6, AL - 0.55] }); pared(M, ESC, 5.2, LD, AL2, [], { ...z, zoc: null })
+    if (!M.lod) M.mat(...CAL).cuad([0, 5.1, -0.012], [LD, 5.1, -0.012], [LD, 5.3, -0.012], [0, 5.3, -0.012]) // tapa las rendijas entre paños partidos de distinta manera
     // portales
     const bajo = M.lod
-    if (!bajo) {
-      M.mat(...GRIS); const y1 = 3.35; M.caja(1.6, -1, 0, h1.x, y1, 0.06, 't'); M.caja(h1.x + h1.w, -1, 0, h2.x, y1, 0.06, 't'); M.caja(h2.x + h2.w, -1, 0, 6.4, y1, 0.06, 't'); for (const h of [h1, h2]) M.caja(h.x, 2.87, 0, h.x + h.w, y1, 0.06, 't'); M.mat('revoco', GRIS2).caja(1.54, y1, 0, 6.46, y1 + 0.13, 0.17, 't'); M.mat('hormigon').caja(h1.x, -0.05, -0.3, h1.x + h1.w, 0.12, 0.12, 't'); M.caja(h2.x, -0.05, -0.3, h2.x + h2.w, 0.12, 0.12, 't')
-    } else M.mat(...GRIS).cuad([1.6, 0, 0.02], [6.4, 0, 0.02], [6.4, 3.4, 0.02], [1.6, 3.4, 0.02])
-    P.puerta(M, h1, { color: PUERTA, hojas: 1, paneles: 4, prof: 0.28, montante: 0.8, escalon: false }); P.puerta(M, h2, { color: PUERTA, paneles: 5, prof: 0.28, escalon: false }); portal(M, P, 21.9, 2.4, 2.75, { ciega: 1 })
+    pon(M, 'cine_portales', { x: 1.6, partes: /^grupo/ }); portal(M, P, 21.9)
+    if (bajo) { M.mat('madera', PUERTA); for (const h of [h1, h2]) M.cuad([h.x, h.y, 0.18], [h.x + h.w, h.y, 0.18], [h.x + h.w, h.y + h.h, 0.18], [h.x, h.y + h.h, 0.18]) } else {
+      hojas(M, h2.x, 'a', 0.85); M.mat('hormigon').caja(h1.x, -0.05, -0.3, h1.x + h1.w, 0.12, 0.2, 't'); M.caja(h2.x, -0.05, -0.3, h2.x + h2.w, 0.12, 0.2, 't')
+      M.en(h1.x, h1.y, 0, 0, () => { const { w, h } = h1; const z = -0.2; M.mat('vidrio').cuad([0, 1.2, z], [w, 1.2, z], [w, h, z], [0, h, z]); M.mat('madera', PUERTA); for (const [a, b, c, d] of [[0, 0, 0.07, h], [w - 0.07, 0, w, h], [w / 2 - 0.025, 1.2, w / 2 + 0.025, h - 0.07], [0.07, h - 0.07, w - 0.07, h], [0.07, 1.95, w - 0.07, 2.0], [0.07, 0, w - 0.07, 1.22]]) M.caja(a, b, z, c, d, z + 0.05, 'tb'); for (const y of [0.14, 0.66]) M.caja(0.13, y, z + 0.05, w - 0.13, y + 0.44, z + 0.075, 't') }) // media puerta con cristales
+    }
     // ventana corrida de siete ranuras, con lamas y guardapolvo
-    for (const s of S) { M.mat('persiana', '#6d6a5e').cuad([s.x, s.y, bajo ? 0.03 : -0.3], [s.x + s.w, s.y, bajo ? 0.03 : -0.3], [s.x + s.w, s.y + s.h, bajo ? 0.03 : -0.3], [s.x, s.y + s.h, bajo ? 0.03 : -0.3]) }
+    for (const s of S) { const z = bajo ? 0.03 : -0.15; const m = s.y + s.h - 0.62; M.mat('persiana', '#8a8679').cuad([s.x, s.y, z], [s.x + s.w, s.y, z], [s.x + s.w, m, z], [s.x, m, z]); M.mat('liso', '#1d1c1a').cuad([s.x, m, z], [s.x + s.w, m, z], [s.x + s.w, s.y + s.h, z], [s.x, s.y + s.h, z]); if (!bajo) M.mat('madera', '#6f6c62').caja(s.x, m - 0.03, z, s.x + s.w, m + 0.03, z + 0.05, 'tid') } // la persiana no llega arriba (180)
     M.mat('cal', '#eee5d6').caja(11.0, 10.0, 0, 20.1, 10.16, 0.5, 't'); if (!bajo) { M.caja(11.2, 9.88, 0, 19.9, 10.0, 0.2, 'ta'); M.caja(11.4, 7.02, 0, 19.7, 7.15, 0.1, 't') }
-    // friso de carteleras de la larga: marco corrido y carteles en unas cuantas
-    M.mat(...(bajo ? ['liso', '#c4b59a'] : ['revoco', GRIS2])); if (bajo) M.cuad([7, 1.4, 0.03], [19.9, 1.4, 0.03], [19.9, 2.5, 0.03], [7, 2.5, 0.03]); else {
-      M.caja(6.7, 2.56, 0, 20.1, 2.7, 0.1, 't'); M.caja(6.7, 1.27, 0, 20.1, 1.36, 0.08, 't')
-      F.forEach((f, i) => { M.mat('cal', '#e6dcc8').cuad([f.x, f.y, -0.07], [f.x + f.w, f.y, -0.07], [f.x + f.w, f.y + f.h, -0.07], [f.x, f.y + f.h, -0.07]); const k = [0, -1, 2, 4, -1, 5, -1, 3, 1, -1, -1, 0, -1][i]; if (k >= 0) cartel(M, ORDEN[k], f.x + f.w / 2, f.y + f.h / 2, 0.7, 0.98, -0.045) })
-      M.rotulo('PRÓXIMAMENTE', 13.4, 3.06, 2.8, 0.36, 0.03, { fondo: '#f3ead9', tinta: '#4d6266', letra: 'deco' })
-      M.mat('metal', '#3a3f40').cilindro(5.2, 4.2, 0.12, 0.13, 4.44, 0.13, 8, { suelo: true }) // timbre de la función (la bola oscura de la 180)
+    // friso de vitrinas cerradas: banda gris hasta 3 m y catorce parejas de puertecillas blancas (180)
+    if (bajo) { M.mat('revoco', '#8b9594').cuad([6.6, ZO, 0.03], [20.1, ZO, 0.03], [20.1, 3, 0.03], [6.6, 3, 0.03]); M.mat('cal', '#e9e4d8').cuad([6.9, 1.44, 0.05], [19.9, 1.44, 0.05], [19.9, 2.48, 0.05], [6.9, 2.48, 0.05]) } else {
+      M.mat('revoco', GRIS2).moldura([[0, 2.92], [0.06, 2.95], [0.09, 2.97], [0.09, 3.03], [0, 3.05]], [[6.42, 0], [20.18, 0]]); M.caja(6.42, 1.24, 0, 20.18, 1.34, 0.08, 'tid')
+      F.forEach((f, i) => { const k = { 1: 0, 4: 2, 8: 5, 11: 3 }[i]; if (k !== undefined) { M.mat('cal', '#e6dcc8').cuad([f.x, f.y, -0.07], [f.x + f.w, f.y, -0.07], [f.x + f.w, f.y + f.h, -0.07], [f.x, f.y + f.h, -0.07]); cartel(M, ORDEN[k], f.x + f.w / 2, f.y + f.h / 2, 0.7, 0.98, -0.045); return }
+        for (const s of [0, 1]) { const a = f.x + 0.012 + s * f.w / 2; const b = a + f.w / 2 - 0.024; M.mat('madera', '#e4ddcf').caja(a, f.y + 0.012, -0.07, b, f.y + f.h - 0.012, -0.03, 'tb') } M.mat('metal', '#3a3f40').caja(f.x + f.w / 2 - 0.03, f.y + 0.5, -0.03, f.x + f.w / 2 + 0.03, f.y + 0.57, -0.01, 't') })
+      M.mat('metal', '#33393a').esfera(5.23, 4.07, 0.2, 0.16, 10); M.cilindro(5.23, 4.2, 0.2, 0.05, 4.27, 0.04, 6); M.caja(5.21, 4.22, 0, 5.25, 4.26, 0.2, 't') // globo oscuro de la 180
+      M.mat('cal', '#ddd6c8').caja(0.93, 4.1, 0, 1.13, 4.27, 0.07, 't'); M.caja(0.8, 4.18, 0, 0.93, 4.2, 0.02, 't'); M.caja(0.8, 4.2, 0, 0.82, MZ + 0.05, 0.02, 't') // caja de empalme y su cable (180)
     }
     P.cornisa(M, [[0, 0], [ESC, 0]], AL - 0.5, { sale: 0.16, alto: 0.2, color: CAL[1] }); P.cornisa(M, [[ESC, 0], [LD, 0]], AL2 - 0.4, { sale: 0.14, alto: 0.18, color: CAL[1] })
   })
 }
 function corta (M, P) { // fachada corta (54): portal, dos tableros altos y la escalera del gallinero marcada en relieve
   M.en(pI(0)[0], 0, pI(0)[1], -Q, () => {
-    const bajo = M.lod; const z = { cal: CAL, zoc: ZOC, alto: ZO, prof: 0.28 }; const hp = { x: -6.9, y: 0.12, w: 2.3, h: 2.6, prof: 0.28 }; const T = [{ x: -3.25, y: 3.15, w: 1.5, h: 2.97 }, { x: -1.6, y: 3.15, w: 1.4, h: 2.97 }]; const v = { x: -11.4, y: 4.2, w: 0.9, h: 0.9 }
-    pared(M, -LI, -1, 0, MZ, [hp, ...T, v], { ...z, prof: 0.09, ys: [3.35, 3.6] }); pared(M, -LI, MZ, 0, AL, [], { ...z, zoc: null, ys: [MZ + 0.25, MZ + 0.7, 9.6, 10.2, AL - 0.55] }); portal(M, P, hp.x + hp.w / 2, hp.w, hp.h, { ciega: 1, ancho: 0.5 })
-    if (bajo) { M.mat('liso', '#b9774a').cuad([-3.2, 3.2, 0.03], [-1.8, 3.2, 0.03], [-1.8, 6, 0.03], [-3.2, 6, 0.03]); return }
-    M.mat('cal', '#efe3d0'); for (const h of T) M.cuad([h.x, h.y, -0.09], [h.x + h.w, h.y, -0.09], [h.x + h.w, h.y + h.h, -0.09], [h.x, h.y + h.h, -0.09]); M.mat('madera', '#4e3d2e').caja(-3.2, 3.55, -0.07, -1.8, 5.75, 0.0, 't'); cartel(M, 'puerto', -2.5, 4.65, 1.3, 2.1, 0.03); vitrina(M, -2.45, 2.08, 1.0, 1.4, 'arabe'); vitrina(M, -0.95, 2.08, 1.0, 1.4, 'risa')
+    const bajo = M.lod; const z = { cal: CAL, zoc: ZOC, alto: ZO, prof: 0.28 }; const hp = { x: -6.95, y: 0.12, w: 2.4, h: 2.6, prof: 0.28 }; const T = [{ x: -3.35, y: 3.06, w: 1.55, h: 2.46 }, { x: -1.65, y: 3.06, w: 1.45, h: 2.46 }]; const v = { x: -11.4, y: 4.2, w: 0.9, h: 0.9 }
+    pared(M, -LI, -1, 0, MZ, [hp, ...T, v], { ...z, prof: 0.09, ys: [3.35, 3.6] }); pared(M, -LI, MZ, 0, AL, [], { ...z, zoc: null, ys: [MT, MT + 0.4, 9.6, 10.2, AL - 0.55] }); portal(M, P, hp.x + hp.w / 2)
+    if (bajo) { M.mat('liso', '#b9774a').cuad([-3.2, 3.4, 0.03], [-2, 3.4, 0.03], [-2, 5.3, 0.03], [-3.2, 5.3, 0.03]); return }
+    M.mat('cal', '#efe3d0'); for (const h of T) M.cuad([h.x, h.y, -0.09], [h.x + h.w, h.y, -0.09], [h.x + h.w, h.y + h.h, -0.09], [h.x, h.y + h.h, -0.09]); M.mat('madera', '#4e3d2e').caja(-3.18, 3.4, -0.07, -1.98, 5.2, 0.0, 't'); cartel(M, 'puerto', -2.58, 4.3, 1.1, 1.7, 0.03); vitrina(M, -2.45, 2.08, 1.0, 1.4, 'arabe'); vitrina(M, -0.95, 2.08, 1.0, 1.4, 'risa')
     M.mat('persiana', '#6d6a5e').cuad([v.x, v.y, -0.08], [v.x + v.w, v.y, -0.08], [v.x + v.w, v.y + v.h, -0.08], [v.x, v.y + v.h, -0.08])
-    M.mat('cal', '#efe2cd'); const n = 9; const x0 = -LI + 0.05; const y0 = 7.5; for (let i = 0; i < n; i++) M.caja(x0 + i * 0.5, y0 + i * 0.27, 0, x0 + (i + 1) * 0.5, y0 + i * 0.27 + 0.42, 0.02, 't'); M.caja(x0 + n * 0.5, y0 + (n - 1) * 0.27 + 0.02, 0, -3.1, y0 + (n - 1) * 0.27 + 0.42, 0.02, 't')
+    M.mat('cal', '#e9dcc4'); const n = 10; const x0 = -10.9; const y0 = 7.55; const w = 0.34; const d = 0.19; for (const [q, e, k] of [[0, 0.3, 0.05], [-0.5, 0.1, 0.03]]) { for (let i = 0; i < n; i++) M.caja(x0 + i * w, y0 + i * d + q, 0, x0 + (i + 1) * w, y0 + i * d + q + e + (i < n - 1 ? 0.02 : 0), k, 't'); M.caja(x0 + n * w, y0 + (n - 1) * d + q, 0, -1.0, y0 + (n - 1) * d + q + e, k, 'ti') } // la escalera del gallinero, en relieve doble
+    M.mat('metal', '#cfc6b4').caja(-6.2, 3.78, 0, -5.5, 3.92, 0.22, 't'); M.mat('metal', '#474d4b').caja(-6.14, 3.72, 0.03, -5.56, 3.78, 0.18, 'ta')
     P.cornisa(M, [[-LI, 0], [0, 0]], AL - 0.5, { sale: 0.16, alto: 0.2, color: CAL[1] })
   })
 }

@@ -1,0 +1,16 @@
+# Hotel del Quemado: una crujía de la fachada (dos plantas). Aleta quebrada en diente de sierra con el canto matado, y antepecho vencido
+# hacia fuera que nace remetido y termina en un labio: visto desde la playa queda en sombra (foto 115). Origen: eje de la aleta, y=0 en la punta.
+lod = 0
+PL = 2.95
+W = 3.4
+G = 0.14
+FO = 1.8
+# canto de la aleta en [y, z]; saca pecho a dos tercios de cada planta
+def aro(c) = [(FO, 0), (0.62+c, 0), (c, 1.95), (0.62+c, PL), (c, PL+1.95), (0.62+c, 2*PL), (FO, 2*PL)]
+_a = extrude2d(aro(0), -G, G) if lod else loft([(-G, aro(0.035)), (-G+0.035, aro(0)), (G-0.035, aro(0)), (G, aro(0.035))])
+aleta = _a | rot(90, 0, 90) | mat("cal", color="#f7f4ec")
+_p = [(1.04, -0.16), (0.56, 0.46), (0.5, 0.5), (0.5, 0.64), (0.53, 0.67), (0.7, 0.67), (0.7, 0.5), (1.0, 0.06), (FO, 0.06), (FO, -0.16)]
+_q = [(1.04, -0.16), (0.52, 0.66), (0.7, 0.66), (FO, 0.06), (FO, -0.16)]
+_t = extrude2d(_q if lod else _p, 0, W) | rot(90, 0, 90)
+_hueco = box(W - 2*G, 6, 9, at=(W/2, 0, 3))
+antepecho = _t | add(_t | move(0, 0, PL)) | intersect(_hueco) | mat("cal", color="#f7f4ec")

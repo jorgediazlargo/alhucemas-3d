@@ -1,13 +1,14 @@
 // Viviendas de funcionarios del Parque Chico, 1950 (fotos 5 y 7): prismas blancos sin cornisa, ventana apaisada de cuatro hojas de lamas, portal metido bajo pérgola de viguetas.
 // El portal se mete hasta z=−1,35: el cuerpo de detrás no debe llevar cara delantera.
 import * as V from './_vivienda.mjs'
+import { gasta } from './_barrio.mjs'
 export const id = 'parque_chico'; export const tipo = 'vivienda'; export const ancho = [7, 18]; export const plantas = [1, 1]
 export function fachada (M, { w, azar, fuerza } = {}) {
   const R = V.dado(azar, fuerza); const cal = ['cal', R.de(['#fbfaf6', '#faf9f5', '#f9f6ee'], 'cal')]; const lam = R.de(['#b9b7a8', '#a9bba6', '#9fb2bb', '#b39a7c', '#d8d4c6'], 'lam'); const alto = 3.2; const L = []; const izq = R.si(0.5, 'izq'); const pw = Math.min(2.7, w * 0.3); const F = 1.35
   const px = w > 11 ? w * (izq ? 0.36 : 0.64) - pw / 2 : izq ? w * 0.16 : w * 0.84 - pw; const px1 = px + pw; const c1 = R.entre(0.55, 0.75, 'c1'); const c2 = R.entre(0.2, 0.36, 'c2'); const t1 = [0, px, izq ? c2 : c1]; const t2 = [px1, w, izq ? c1 : c2]; const zoc = R.si(0.35, 'zoc') ? '#c4c1b8' : null
   for (const [a, b, c] of [t1, t2]) {
     const l = b - a; const B = []; if (l > 1.9) { const k = l > 6.4 ? 2 : 1; for (let i = 0; i < k; i++) { const x = a + l * (k > 1 ? (i + 0.5) / k : a ? 0.6 : 0.42); B.push({ t: 'g', ...V.hueco(x, 1.0, Math.min(l - 0.7, 1.9), 1.2) }) } } if (l > 3.4) B.push({ t: 'c', ...V.hueco(a ? b - 0.55 : a + 0.55, 1.5, 0.45, 0.4) }); else if (l <= 1.9 && l > 1.1) B.push({ t: 'c', ...V.hueco((a + b) / 2, 1.4, 0.5, 0.5) }); const Q = B.filter((h, i) => h.t === 'g' || !B.some(g => g.t === 'g' && h.x < g.x + g.w + 0.25 && h.x + h.w > g.x - 0.25))
-    V.pano(M, a, b, [...(zoc ? [[-1, 0.45, 'cal', zoc]] : []), [zoc ? 0.45 : -1, alto, ...cal]], Q, { prof: 0.16, ys: [0.55] })
+    const v0 = M.nv; V.pano(M, a, b, [...(zoc ? [[-1, 0.45, 'cal', zoc]] : []), [zoc ? 0.45 : -1, alto, ...cal]], Q, { prof: 0.16, ys: [0.55] }); gasta(M, v0, { hz: zoc ? 0.45 : null, s: w * 7, k: 0.35 }) // salpicado de tierra junto a la acera
     Q.forEach((h, i) => { if (h.t === 'g') { const u = R('u', a ? 1 : 0, i); const n = h.w > 1.5 ? 4 : 2; if (u < 0.6) V.lamas(M, h, { color: lam, hojas: n, z: -0.07 }); else { V.vidriera(M, h, { color: '#ece8dc', hojas: n, trav: [] }); if (u < 0.8) V.persiana(M, h, { color: lam, baja: R.entre(0.3, 0.8, 'b', i) }); else V.lamas(M, h, { color: lam, abre: h.w < 1.5 ? 2 : 0, hojas: n }) } if (!M.lod) M.mat(...cal).caja(h.x - 0.01, h.y - 0.1, 0, h.x + h.w + 0.01, h.y, 0.13, 't'); if (R.si(0.25, 'mz', a ? 1 : 0, i)) V.macetas(M, h.x + h.w / 2, h.y, 0.03, R, i) } else { M.mat('vidrio'); V.rect(M, h.x, h.y, h.x + h.w, h.y + h.h, M.lod ? 0.03 : -0.14); if (!M.lod) V.reja(M, h, { cada: 0.12, z: -0.05 }) } })
     M.mat(...cal); V.peto(M, a, b, alto - 0.02, alto + c, 0.18, 'b', 0.015); if (!M.lod && R.si(0.5, 'alb')) M.mat('cal', '#efece3').caja(a, alto + c, -0.21, b, alto + c + 0.05, 0.045, '')
   }

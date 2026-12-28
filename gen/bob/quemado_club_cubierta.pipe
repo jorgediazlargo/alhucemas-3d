@@ -1,0 +1,16 @@
+# Club del Quemado: losas voladas de bovedillas colgadas. El canto cuelga en ondas y cada panza se va aplanando hacia la vidriera (conoide):
+# es lo que dibuja las cuñas de sombra de la foto 115. z=0 en las cúspides; y=0 en el canto, hacia dentro +y.
+lod = 0
+K = 3 if lod else 10
+CAL = "#f7f4ec"
+def onda(w, n, f, c) = [(w*(i + j/K), -f*(1 - (2*j/K - 1)**2) + c) for i in range(n) for j in range(K)] + [(w*n, c)]
+def seccion(y, pts, alto) = [(p[0], y, p[1]) for p in pts] + [(p[0], y, p[1]) for p in alto]
+# comedor: diez ondas; bajo el arco el canto es bajo y a la derecha sube
+_X = 25.2
+_alto = [(_X, 0.5), (6.8, 0.5), (6.8, 0.07), (0, 0.07)]
+comedor = loft([seccion(0, onda(2.52, 10, 0.4, 0), _alto), seccion(1.9, onda(2.52, 10, 0.0, -0.04), _alto)])
+ | smooth(angle=30) | mat("cal", color=CAL)
+# ala izquierda: cinco ondas más anchas y canto fino (foto 50)
+_Y = 14.7
+ala = loft([seccion(0, onda(2.94, 5, 0.4, 0), [(_Y, 0.17), (0, 0.17)]), seccion(3.75, onda(2.94, 5, 0.0, -0.04), [(_Y, 0.17), (0, 0.17)])])
+ | smooth(angle=30) | mat("cal", color=CAL)

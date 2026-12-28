@@ -1,0 +1,18 @@
+lod = 0
+# Tejaroz del mercado: tres hiladas de cobijas sobre canales, con las bocas tomadas de cal (fotos 60 y 100).
+a = 27
+nx = 8 if lod else 19
+paso = 3.88/nx
+s = 3 if lod else 6
+filas = 1 if lod else 3
+largo = 0.80/filas
+def media(r, y, z) = [(r*cos(pi*i/s), y, z+r*sin(pi*i/s)) for i in range(s+1)]
+r = paso*0.36
+# cada cobija: más ancha abajo que arriba, montada sobre la de arriba
+_cobija = loft([media(r, 0, 0.02), media(r*0.84, largo+0.05, 0)])
+cobijas = _cobija | array(nx, (paso,0,0)) | array(filas, (0,largo,0)) | move(-1.94+paso/2, 0, 0) | rot(a,0,0) | move(0,-0.77,4.70) | smooth(40) | mat("teja", color="#a3806c")
+canales = box(3.88, 0.80, 0.03) | move(0, 0.42, -0.015) | rot(a,0,0) | move(0,-0.77,4.70) | mat("teja", color="#76503f")
+_boca = extrude2d([(r*0.80*cos(pi*i/s), r*0.80*sin(pi*i/s)) for i in range(s+1)], 0.012) | rot(90,0,0) | array(nx, (paso,0,0)) | move(-1.94+paso/2, 0, 0.02) | rot(a,0,0) | move(0,-0.77,4.70)
+bocas = _boca | mat("cal", color="#efe9dc")
+# cresta de ladrillos de canto, encalada
+cresta = box(paso-0.02, 0.10, 0.20, z0=5.07) | array(nx, (paso,0,0)) | move(-1.94+paso/2, -0.05, 0) | mat("cal", color="#efe9dc")

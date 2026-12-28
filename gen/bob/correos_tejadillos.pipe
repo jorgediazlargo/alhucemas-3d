@@ -1,0 +1,17 @@
+lod = 0
+# Correos: tejadillos de losa fina sobre las parejas de arcos y las saeteras (foto 105): canto recto, algo de caida y dos mensulas.
+# Origen: centro del tejadillo, linea de arriba en el muro; vuela hacia -y.
+OSC = "#4a372a"
+def losa(w, v) = box(w, v, 0.055) | move(0, -v / 2, -0.03) | rot(7, 0, 0) | mat("cal", color="#efe4cd")
+def bajo(w, v) = box(w - 0.02, v - 0.015, 0.045) | move(0, -v / 2 + 0.01, -0.075) | rot(7, 0, 0) | mat("madera", color=OSC)
+_men = extrude2d([(0, 0), (0, -0.24), (0.07, -0.22), (0.13, -0.16), (0.2, -0.13), (0.3, -0.12), (0.34, -0.03)], -0.035, 0.035) | rot(90, 0, 0) | rot(0, 0, -90) | move(0, 0, -0.07)
+def pies(w, n) = (box(0.02) | move(0, -0.1, -0.05)) if lod else (_men | move(-w / 2 + 0.14, 0, 0) | array(n, ((w - 0.28) / (n - 1), 0, 0)))
+a_losa = losa(2.75, 0.46)
+a_bajo = bajo(2.75, 0.46)
+a_pies = pies(2.75, 4) | mat("madera", color=OSC)
+b_losa = losa(1.25, 0.46)
+b_bajo = bajo(1.25, 0.46)
+b_pies = pies(1.25, 2) | mat("madera", color=OSC)
+c_losa = losa(2.0, 0.6)
+c_bajo = bajo(2.0, 0.6)
+c_pies = pies(2.0, 3) | mat("madera", color=OSC)

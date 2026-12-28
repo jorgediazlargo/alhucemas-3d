@@ -1,0 +1,26 @@
+lod = 0
+# Portada del mercado: rosca del gran arco de herradura, tejaroz de teja sobre ménsulas y grada (fotos 60 y 100).
+# Origen: eje de la puerta, a ras de acera, en la línea de fachada; el muro de la portada está en y = -0.05.
+cy = 2.40
+zo = 1.38
+n = 8 if lod else 26
+q = 0.42
+def arco(r, a0, a1, m) = [(r*cos(a0+(a1-a0)*i/m), cy+r*sin(a0+(a1-a0)*i/m)) for i in range(m+1)]
+# anillo de herradura por dentro y de pies derechos por fuera, como lo pinta la 60
+def anillo(ri, re, p) = [(re, p)] + arco(re, 0, pi, n) + [(-re, p), (-ri*cos(q), p)] + arco(ri, pi+q, -q, n) + [(ri*cos(q), p)]
+_banda = extrude2d(anillo(1.16, 1.71, 0.1), 0.075) | rot(90,0,0) | move(0,-0.04,0)
+_filete = extrude2d(anillo(1.60, 1.71, 0.1), 0.02) | rot(90,0,0) | move(0,-0.112,0)
+_alto = box(6, 3, 6, z0=zo)
+_bajo = box(6, 3, zo, z0=0)
+rosca = (_banda + _filete if not lod else _banda) * _alto | mat("cal", color="#dfddd5")
+rosca_pie = (_banda + _filete if not lod else _banda) * _bajo | mat("revoco", color="#8f9697")
+# boquilla: el aro claro que asoma por dentro, con todo el grueso del muro
+_aro = extrude2d(anillo(1.0, 1.18, 0.1), 0.58) | rot(90,0,0) | move(0,0.5,0)
+aro = _aro * _alto | mat("cal", color="#fbf8f1")
+aro_pie = _aro * _bajo | mat("revoco", color="#8f9697")
+# viga del tejaroz con su media caña y ménsulas de cuatro rollos
+viga = extrude2d([(0.04,4.44),(0.40,4.44),(0.40,4.49),(0.44,4.52),(0.50,4.54),(0.50,4.62),(0.04,4.62)], 3.9) | rot(90,0,-90) | move(1.95,0,0) | mat("cal", color="#f8f5ee")
+def rollo(i) = [(0.10+0.085*i+0.035, 4.44-0.125*(4-i)), (0.10+0.085*i+0.075, 4.44-0.125*(4-i)+0.03), (0.10+0.085*i+0.085, 4.44-0.125*(4-i)+0.07), (0.10+0.085*i+0.07, 4.44-0.125*(4-i)+0.105)]
+_perfil = [(0.04,3.94)] + rollo(0) + rollo(1) + rollo(2) + rollo(3) + [(0.41,4.45),(0.04,4.45)]
+_mensula = extrude2d(_perfil, 0.3) | rot(90,0,-90)
+mensulas = _mensula | move(1.92,0,0) | add(_mensula, at=(-1.62,0,0)) | mat("cal", color="#f8f5ee")

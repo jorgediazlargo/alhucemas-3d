@@ -1,0 +1,94 @@
+lod = 0
+# Portada de la iglesia de San José: arco del hastial, columnas, óculo, puerta, machones y espadaña (fotos 27, 14 y 155).
+# Metros, z arriba, la fachada mira a -y. Los paños lisos, los vidrios y las hojas de la puerta van en gen/heroes/iglesia.mjs.
+YS = 7.1
+SA = 16 if lod else 80
+SC = 6 if lod else 16
+
+# --- arco del hastial: listel, toro, escocia ancha y dos filetes; por fuera, media caña de tejadillo
+_pa = [(3.82,-0.12),(4.6,-0.12),(4.6,0.72),(4.12,0.3),(3.82,0.12)] if lod else [(3.82,-0.13),(4.57,-0.13),(4.6,-0.1),(4.6,0.67),(4.575,0.71),(4.47,0.71),(4.45,0.655),(4.415,0.665),(4.36,0.63),(4.27,0.5),(4.2,0.34),(4.1,0.33),(4.09,0.25),(3.95,0.24),(3.93,0.15),(3.82,0.14)]
+arco = revolve(_pa + [_pa[0]], segs=SA) | rot(90,0,0) | move(0,0,YS) | cut(box(12,4,8,z0=YS-8)) | smooth(38) | mat("cal", color="#f7f4ec")
+
+# --- óculo: aro ancho con baquetón fuera y dentro, y derrame hacia el vidrio
+_po = [(1.05,0),(1.56,0),(1.56,0.1),(1.05,0.1)] if lod else [(1.05,-0.3),(1.59,-0.02),(1.59,0.055),(1.565,0.085),(1.52,0.085),(1.5,0.06),(1.47,0.1),(1.16,0.115),(1.13,0.15),(1.075,0.15),(1.05,0.12)]
+oculo = revolve(_po + [_po[0]], segs=(10 if lod else 36)) | rot(90,0,0) | move(0,0,7.45) | smooth(38) | mat("cal", color="#f7f4ec")
+
+# --- columnas: basa ática, fuste con éntasis y collarino
+def fuste(r, h) = [(0,0),(r*1.1,0),(r*0.9,h),(0,h)] if lod else [(0,0),(r*1.36,0),(r*1.42,0.03),(r*1.42,0.07),(r*1.36,0.1),(r*1.2,0.115),(r*1.13,0.15),(r*1.2,0.185),(r*1.24,0.2),(r*1.24,0.225),(r*1.18,0.25),(r*1.04,0.26),(r,0.31),(r*1.015,h*0.36),(r*0.97,h*0.7),(r*0.9,h-0.09),(r*0.9,h-0.05),(r*1.06,h-0.04),(r*1.1,h-0.015),(r*1.06,h),(0,h)]
+# hoja de acanto: secciones de rombo (nervio saliente) que suben pegadas a la cesta y vuelven la punta
+def hoja(p, w, g) = loft([[(-w[i],-p[i][0],p[i][1]),(0,-p[i][0]-g*p[i][2],p[i][1]+g*p[i][3]),(w[i],-p[i][0],p[i][1]),(0,-p[i][0]+0.012*p[i][2],p[i][1]-0.012*p[i][3])] for i in range(len(p))])
+# r, z, normal (hacia fuera, hacia arriba)
+_h1 = hoja([(0.225,0.0,1,0),(0.24,0.09,1,0),(0.262,0.165,0.9,0.4),(0.31,0.2,0.3,0.95),(0.345,0.18,-0.6,0.8),(0.34,0.145,-1,0.1)], [0.07,0.088,0.08,0.062,0.04,0.012], 0.03)
+_h2 = hoja([(0.222,0.1,1,0),(0.24,0.23,1,0),(0.27,0.32,0.9,0.4),(0.325,0.36,0.3,0.95),(0.365,0.335,-0.6,0.8),(0.355,0.295,-1,0.1)], [0.05,0.082,0.075,0.058,0.04,0.012], 0.03)
+# voluta de esquina: cinta que sube y se enrosca bajo el ábaco
+_vo = loft([[(-0.036,-r,z),(-0.036,-r-nx*0.03,z+nz*0.03),(0.036,-r-nx*0.03,z+nz*0.03),(0.036,-r,z)] for (r,z,nx,nz) in [(0.25,0.27,1,0),(0.285,0.38,0.9,0.4),(0.345,0.435,0.4,0.9),(0.41,0.42,-0.7,0.7),(0.41,0.355,-0.7,-0.7),(0.362,0.355,0.7,-0.7),(0.362,0.39,1,0.3)]])
+_cesta = revolve([(0,-0.02),(0.222,-0.02),(0.225,0.24),(0.25,0.38),(0.285,0.455),(0,0.455)], segs=14)
+_cap0 = revolve([(0,0),(0.22,0),(0.33,0.55),(0,0.55)], segs=6)
+_aba = box(0.62,0.62,0.095,z0=0.45) | bevel(vertical,0.05) | cut(cyl(0.9,1,segs=24),at=[(0.0,1.17,0.5),(0,-1.17,0.5),(1.17,0,0.5),(-1.17,0,0.5)])
+# las hojas que quedarían metidas en el muro no se hacen
+_h1s = _h1 + (_h1 | rot(0,0,45) | mirror(x)) + (_h1 | rot(0,0,90) | mirror(x))
+_h2s = (_h2 | rot(0,0,22.5) | mirror(x)) + (_h2 | rot(0,0,67.5) | mirror(x)) + (_h2 | rot(0,0,112.5) | mirror(x))
+_cap = _cap0 if lod else (_cesta + _aba + _h1s + _h2s + (_vo | rot(0,0,45) | radial(4)))
+_cap2 = _cap0 if lod else (_cesta + _aba + _h2s + (_vo | rot(0,0,45) | radial(4)))
+_c1 = revolve(fuste(0.26,5.22), segs=SC)
+_c2 = revolve(fuste(0.24,5.02), segs=(5 if lod else 12))
+def pie(s) = box(s,s,1.73,z0=-1) if lod else (box(s,s,1.75,z0=-1) + (box(s*0.92,s*0.92,0.16,z0=0.69))) | bevel(convex,0.018)
+colA = _c1 | move(0,0,0.85) | smooth(40) | mat("cal", color="#f7f4ec")
+colB = colA | move(4.45,-0.35,0)
+colA = colA | move(-4.45,-0.35,0)
+colC = _c2 | move(-5.12,0.45,0.85) | smooth(40) | mat("cal", color="#f7f4ec")
+colD = _c2 | move(5.12,0.45,0.85) | smooth(40) | mat("cal", color="#f7f4ec")
+_capm = _cap | smooth(32) | mat("cal", color="#f7f4ec")
+capA = _capm | move(-4.45,-0.35,6.07)
+capB = _capm | move(4.45,-0.35,6.07)
+_capn = _cap2 | smooth(32) | mat("cal", color="#f7f4ec")
+capC = _capn | scale(0.93,0.93,1) | move(-5.12,0.45,5.87)
+capD = _capn | scale(0.93,0.93,1) | move(5.12,0.45,5.87)
+pies = pie(0.74) | move(-4.45,-0.35,0) | add(pie(0.74), at=(4.45,-0.35,0)) | add(pie(0.68), at=[(-5.12,0.45,0),(5.12,0.45,0)]) | mat("cal", color="#f7f4ec")
+
+# --- cimacio: tablero volado con la panza en chaflán y un filete encima, donde nace el arco
+_ci = box(1.13,0.94,0.42,z0=6.6) if lod else (box(1.14,0.98,0.27,z0=6.75) | bevel(convex,0.016)) + (box(0.92,0.84,0.4,z0=6.62)) + (loft([(6.62,[(-0.46,-0.4),(0.46,-0.4),(0.46,0.4),(-0.46,0.4)]),(6.75,[(-0.55,-0.47),(0.55,-0.47),(0.55,0.47),(-0.55,0.47)])]))
+imposta = _ci | move(4.455,-0.42,0) | mirror(x) | mat("cal", color="#f7f4ec")
+
+# --- machón volado sobre la segunda columna, con la panza achaflanada (foto 14)
+_ma = box(1.3,1.44,2.42,z0=6.42,at=(0,-0.58,0)) if lod else loft([(6.42,[(-0.55,-1.08),(0.43,-1.08),(0.43,0.1),(-0.55,0.1)]),(6.8,[(-0.65,-1.3),(0.65,-1.3),(0.65,0.14),(-0.65,0.14)])]) + box(1.3,1.44,1.97,z0=6.79,at=(0,-0.58,0)) + box(1.36,1.5,0.09,z0=8.75,at=(0,-0.58,0))
+machon = _ma | scale(1,-1,1) | move(4.87,0,0) | mirror(x) | mat("cal", color="#f7f4ec")
+
+# --- espadaña de tres ojos, hondos como un túnel, con el del centro adelantado
+SE = 4 if lod else 14
+def arcp(r, n) = [(r*cos(pi*i/n), r*sin(pi*i/n)) for i in range(n+1)]
+def ojo(ro, yo, ri, yi) = [(ro,0)] + [(x,yo+y) for (x,y) in arcp(ro,SE)] + [(-ro,0),(-ri,0)] + [(-x,yi+y) for (x,y) in arcp(ri,SE)] + [(ri,0)]
+def filete(ro, yo) = sweep([(-0.075,-0.03),(0.03,-0.03),(0.03,0.07),(-0.05,0.07),(-0.075,0.045)], [(ro,0,0)] + [(x,0,yo+y) for (x,y) in arcp(ro,SE)] + [(-ro,0,0)], up=(0,-1,0))
+_la = extrude2d(ojo(0.49,1.56,0.27,1.4),0,0.98) | rot(90,0,0) | move(0,1.12,0)
+_ce = extrude2d(ojo(0.78,2.12,0.46,2.05),0,1.06) | rot(90,0,0) | move(0,1.12,0)
+_es = _la | move(1.2,0,0) | mirror(x) | add(_ce)
+_fi = (filete(0.49,1.56) | move(1.2,0.17,0) | mirror(x)) + (filete(0.78,2.12) | move(0,0.09,0))
+espadana = (_es if lod else _es + _fi) | move(0,0,12) | smooth(38) | mat("cal", color="#f7f4ec")
+_cr = box(0.16,0.16,1.24,z0=14.86) + box(0.7,0.16,0.17,z0=15.62)
+_cr2 = _cr if lod else (_cr + box(0.3,0.3,0.12,z0=14.86)) | bevel(convex,0.012)
+cruz = _cr2 | move(0,0.52,0) | mat("cal", color="#f7f4ec")
+
+# --- campana de bronce con su yugo de hierro
+_bell = cone(0.31,0.12,0.62,z0=12.98,segs=6) if lod else revolve([(0,13.62),(0.09,13.62),(0.15,13.585),(0.175,13.5),(0.19,13.34),(0.225,13.18),(0.285,13.05),(0.325,12.98),(0.31,12.96),(0.27,13.03),(0.2,13.17),(0.16,13.4),(0,13.5)], segs=16)
+campana = _bell | move(0,0.52,0) | smooth(45) | mat("metal", color="#6d6a45")
+_yu = box(0.92,0.09,0.09,z0=13.66) + box(0.2,0.12,0.24,z0=13.72) + box(0.08,0.07,0.2,z0=13.94)
+_br = tube([(0.16,0,13.84),(0.3,0,13.84),(0.36,0,13.76),(0.36,0,13.4)],r=0.028,segs=6)
+yugo = _yu if lod else _yu + (_br | mirror(x)) + (cyl(0.03,0.34,z0=12.9,segs=6))
+yugo = yugo | move(0,0.52,0) | mat("metal", color="#4a3428")
+
+# --- puerta: arquivolta ancha con bocel, segundo arco retranqueado, impostas y plintos (foto 14)
+YP = 2.1
+SP = 6 if lod else 22
+def camino(r) = [(r,0,-1)] + [(r*cos(pi*i/SP),0,YP+r*sin(pi*i/SP)) for i in range(SP+1)] + [(-r,0,-1)]
+_q1 = [(1.23,0),(1.82,0),(1.82,0.16),(1.23,0.14)] if lod else [(1.23,-0.32),(1.6,-0.32),(1.84,-0.02),(1.84,0.13),(1.82,0.17),(1.79,0.19),(1.75,0.19),(1.72,0.17),(1.71,0.13),(1.68,0.15),(1.34,0.15),(1.27,0.135),(1.23,0.09)]
+_v1 = revolve(_q1 + [_q1[0]], segs=SP*2) | rot(90,0,0) | move(0,0,YP) | cut(box(6,3,4,z0=YP-4))
+_j1 = extrude2d([(x,-y) for (x,y) in _q1],-1,YP)
+_q2 = [(0.83,-0.64),(1.3,-0.64),(1.3,-0.24),(1.26,-0.22),(0.88,-0.22),(0.83,-0.26)]
+_v2 = revolve(_q2 + [_q2[0]], segs=SP*2) | rot(90,0,0) | move(0,0,YP) | cut(box(6,3,4,z0=YP-4))
+_j2 = extrude2d([(x,-y) for (x,y) in _q2],-0.2,YP)
+arquivolta = (_v1 + (_j1 | mirror(x))) | smooth(38) | mat("cal", color="#f7f4ec")
+arco2 = (_v2 + (_j2 | mirror(x))) | smooth(38) | mat("cal", color="#f7f4ec")
+if_det = (box(0.5,0.32,0.07,z0=YP-0.02) + box(0.46,0.28,0.1,z0=YP-0.11)) | bevel(convex,0.012) | move(1.03,0.26,0) | mirror(x) | mat("cal", color="#f7f4ec")
+_pl = box(0.7,0.42,1.86,z0=-1) if lod else (box(0.7,0.42,1.78,z0=-1) + box(0.62,0.36,0.1,z0=0.76)) | bevel(convex,0.02)
+plinto = _pl | move(1.54,-0.17,0) | mirror(x) | mat("cal", color="#f7f4ec")
+plinto2 = box(0.46,0.44,0.82,z0=-0.2) | bevel(convex,0.015) | move(1.03,0.36,0) | mirror(x) | mat("cal", color="#f7f4ec")

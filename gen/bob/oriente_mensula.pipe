@@ -1,0 +1,15 @@
+# Hotel Oriente: cartela de los balcones de hierro, con voluta y hoja (foto 181), y el guardapolvo en punta de la tercera puerta (145, 62)
+lod = 0
+def esp(cx,cz,r0,r1,a0,a1,n) = [(cx+(r0+(r1-r0)*i/n)*cos(radians(a0+(a1-a0)*i/n)), cz+(r0+(r1-r0)*i/n)*sin(radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
+_perf = [(0,0),(0.56,0),(0.56,-0.05),(0.5,-0.11),(0.4,-0.13),(0.3,-0.2),(0.24,-0.31),(0.23,-0.4),(0.16,-0.5),(0.06,-0.55),(0,-0.55)]
+_cuerpo = extrude2d(_perf,-0.1,0.1) | bevel(convex,0.018)
+_v1 = cyl(0.085,0.25,segs=12) | bevel(all,0.02) | move(0.45,-0.085,0)
+_v2 = cyl(0.075,0.25,segs=12) | bevel(all,0.02) | move(0.12,-0.43,0)
+_ojo = cyl(0.03,0.29,segs=8)
+_hoja = extrude2d([(-0.06,-0.02),(-0.075,-0.14),(-0.03,-0.3),(0,-0.36),(0.03,-0.3),(0.075,-0.14),(0.06,-0.02)],0,0.03) | bevel(convex,0.012)
+cartela = _cuerpo + _v1 + _v2 | add(_ojo,at=[(0.45,-0.085,0),(0.12,-0.43,0)]) | rot(90,0,0) | rot(0,0,-90) | smooth(30) | mat("cal",color="#e9e3d5") if not lod else box(0.2,0.4,0.3,at=(0,-0.2,-0.15)) | mat("cal",color="#e9e3d5")
+hoja = _hoja | rot(90,0,0) | rot(-28,0,0) | move(0,-0.29,-0.16) | mat("cal",color="#f4f0e5")
+# guardapolvo: tres galones concéntricos, cada uno más hundido
+def galon(s,t,z0,z1) = extrude2d([(-0.56*s,0),(-0.56*s+t*1.5,0),(0,0.74*s-t*2.2),(0.56*s-t*1.5,0),(0.56*s,0),(0,0.74*s)],z0,z1)
+guarda = (galon(1.08,0.1,0,0.13)|bevel(top_rim,0.015)) + (galon(0.8,0.09,0,0.09)|bevel(top_rim,0.012)) + (galon(0.52,0.08,0,0.055)) if not lod else galon(1.08,0.3,0,0.1)
+guarda = guarda | rot(90,0,0) | mat("cal",color="#5d6264")

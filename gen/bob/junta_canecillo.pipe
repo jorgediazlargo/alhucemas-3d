@@ -1,0 +1,5 @@
+lod = 0
+# Junta: canecillos de madera de perfil recortado. Origen: arriba en el muro, vuelan hacia -y. grande: tejadillo de la torre; chico: aleros de los cuerpos altos.
+def can(L, g) = extrude2d(L, -g / 2, g / 2) | rot(90, 0, 0) | rot(0, 0, -90)
+grande = can([(0, 0), (0, -0.46), (0.07, -0.46), (0.11, -0.36), (0.17, -0.3), (0.26, -0.27), (0.3, -0.2), (0.37, -0.15), (0.47, -0.13), (0.5, -0.05), (0.5, 0)], 0.09) | mat("madera", color="#3d2a1e")
+chico = can([(0, 0), (0, -0.17), (0.24, -0.17), (0.3, -0.15), (0.34, -0.09), (0.42, -0.07), (0.44, 0)], 0.1) | mat("madera", color="#3d2a1e")
