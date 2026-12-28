@@ -2,6 +2,8 @@
 import * as T from 'three'
 import { U } from './material.js'
 import { LUZ } from './luz.glsl.js'
+import { NUBES as VOLUMEN } from './nubes.js'
+import { sin } from './sin.js'
 const V = (r, g, b) => [r, g, b]
 // hora: sol [color], cielo arriba, horizonte, halo del sol, rebote del suelo, niebla, exposición, noche
 const NOCHE = [V(0, 0, 0), V(0.0030, 0.0050, 0.0125), V(0.0095, 0.0130, 0.0240), V(0.006, 0.004, 0.004), V(0.0085, 0.0100, 0.0150), V(0.0085, 0.0115, 0.0210), 2.7, 1] // noche clara de verano: se adivinan las casas blancas
@@ -28,17 +30,23 @@ export function ponHora (h) {
   const alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)); const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) // desde el sur, + al oeste
   const A = Math.max(alt, 0.035); U.uSol.value.set(-Math.sin(az) * Math.cos(A), Math.sin(A), Math.cos(az) * Math.cos(A)).normalize() // x este, z sur
 }
+// Con ?sin=nubes, las pintadas de antes
+const PINTADAS = /* glsl */`  if(d.y>0.01){ vec2 p=d.xz/(d.y+0.12)*0.055+vec2(uT*0.00003,0.0); float n=fb(p*vec2(1.0,1.7)); float q=smoothstep(0.56,0.80,n)*smoothstep(0.01,0.14,d.y)*0.70; vec2 a=normalize(d.xz+1e-5); float n2=fb(a*(0.30+d.y*1.7)+vec2(uT*0.00002+0.13,0.05)); float ba=smoothstep(0.55,0.67,n2)*smoothstep(0.04,0.11,d.y)*(1.0-smoothstep(0.20,0.42,d.y))*0.80; // cirros altos y, bajos, bancos de cúmulos con la panza gris
+    float l=clamp(0.75+(n-fb(p+uSol.xz*0.012))*5.0,0.45,1.2); float l2=clamp(0.62+(n2-fb(a*(0.318+d.y*1.7)+vec2(uT*0.00002+0.13,0.05)))*7.0,0.42,1.12); vec3 nb=uSolCol*0.23+uCieloH*0.55+uCieloS*0.10; c=mix(c,nb*l2,ba); c=mix(c,nb*l,q); }
+`
+// Cirros altos pintados y, por delante, las nubes con volumen (nubes.js), que tapan el sol y las estrellas
+const NUBES = sin('nubes') ? PINTADAS : /* glsl */`  if(d.y>0.01){ vec2 p=d.xz/(d.y+0.12)*0.055+vec2(uT*0.00003,0.0); float n=fb(p*vec2(1.0,1.7)); float q=smoothstep(0.56,0.80,n)*smoothstep(0.01,0.14,d.y)*0.55; float l=clamp(0.75+(n-fb(p+uSol.xz*0.012))*5.0,0.45,1.2); c=mix(c,(solN()*0.26+uCieloH*0.50+uCieloS*0.10)*l,q);
+    vec4 v=veNube(d); if(v.a>0.0){ v.a=min(v.a*1.015,1.0); c=mix(c,colorNube(v,d),v.a); } } // la marcha se para al 99 %: sin ese pico, el disco del sol atravesaría la nube más gorda
+`
 export function creaCielo () {
   const m = new T.RawShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, depthWrite: false, depthTest: true, side: T.BackSide, vertexShader: 'precision highp float; in vec3 position; uniform mat4 modelMatrix,viewMatrix,projectionMatrix; out vec3 vD; void main(){ vD=position; mat4 v=viewMatrix; v[3]=vec4(0,0,0,1); gl_Position=(projectionMatrix*v*vec4(position,1.0)).xyww; }', fragmentShader: LUZ + /* glsl */`
-in vec3 vD; out vec4 sale; uniform sampler2D tRuido;
+in vec3 vD; out vec4 sale; uniform sampler2D tRuido;${VOLUMEN}
 float fb(vec2 p){ return texture(tRuido,p).r*0.5+texture(tRuido,p*2.03+0.31).r*0.27+texture(tRuido,p*4.1+0.7).r*0.15+texture(tRuido,p*8.3+0.1).r*0.08; }
 void main(){ vec3 d=normalize(vD); vec3 c=cielo(d);
   if(uNoche>0.75&&d.y>0.10){ vec2 e=d.xz/(1.0+d.y); float tot=(uNoche-0.75)*4.0*smoothstep(0.10,0.34,d.y); float px=max(fwidth(e.x),fwidth(e.y)); // estrellas de tres tamaños, ninguna pegada al horizonte
     for(int i=0;i<2;i++){ float N=i==0?120.0:34.0; vec2 g=e*N+float(i)*17.3; vec2 id=floor(g); float r=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5453); float r2=fract(r*91.7); vec2 o=fract(g)-0.5-(vec2(fract(r*71.0),fract(r*137.0))-0.5)*0.7; float R=max(i==0?0.055:0.022,px*N*0.62); float br=i==0?0.02+0.10*r2*r2:0.12+0.75*r2*r2*r2; c+=mix(vec3(0.78,0.86,1.0),vec3(1.0,0.88,0.72),step(0.8,fract(r*37.0)))*step(i==0?0.90:0.92,r)*smoothstep(R,R*0.25,length(o))*br*tot; }
     float b=dot(d,normalize(vec3(0.62,0.35,-0.70))); c+=vec3(0.0030,0.0034,0.0046)*exp(-b*b*22.0)*(0.35+1.3*fb(e*1.3))*tot; } // y un rastro de Vía Láctea
-  if(d.y>0.01){ vec2 p=d.xz/(d.y+0.12)*0.055+vec2(uT*0.00003,0.0); float n=fb(p*vec2(1.0,1.7)); float q=smoothstep(0.56,0.80,n)*smoothstep(0.01,0.14,d.y)*0.70; vec2 a=normalize(d.xz+1e-5); float n2=fb(a*(0.30+d.y*1.7)+vec2(uT*0.00002+0.13,0.05)); float ba=smoothstep(0.55,0.67,n2)*smoothstep(0.04,0.11,d.y)*(1.0-smoothstep(0.20,0.42,d.y))*0.80; // cirros altos y, bajos, bancos de cúmulos con la panza gris
-    float l=clamp(0.75+(n-fb(p+uSol.xz*0.012))*5.0,0.45,1.2); float l2=clamp(0.62+(n2-fb(a*(0.318+d.y*1.7)+vec2(uT*0.00002+0.13,0.05)))*7.0,0.42,1.12); vec3 nb=uSolCol*0.23+uCieloH*0.55+uCieloS*0.10; c=mix(c,nb*l2,ba); c=mix(c,nb*l,q); }
-  float s=dot(d,uSol); c+=uSolCol*smoothstep(0.99992,0.99997,s)*30.0*smoothstep(0.12,0.6,uSolCol.r);
+${NUBES}  float s=dot(d,uSol); c+=uSolCol*smoothstep(0.99992,0.99997,s)*30.0*smoothstep(0.12,0.6,uSolCol.r);
   sale=vec4(revela(mix(c,uNiebla,smoothstep(0.03,-0.03,d.y)*0.5)),1.0); }` })
   const g = new T.SphereGeometry(1, 32, 20); const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 5; return o
 }

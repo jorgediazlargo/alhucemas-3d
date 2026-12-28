@@ -15,6 +15,8 @@ import { Guia, cubre, destapa } from './guia.js'
 import { Sonido } from './sonido.js'
 import { Plano } from './mapa.js'
 import { Interfaz } from './interfaz.js'
+import { Nubes } from './nubes.js'
+import { sin } from './sin.js'
 const Q = new URLSearchParams(location.search); const $ = s => document.querySelector(s); const num = (k, d) => Q.has(k) ? +Q.get(k) : d
 const tactil = matchMedia('(pointer:coarse)').matches; const movil = Q.has('movil') ? Q.get('movil') !== '0' : tactil; const FOTO = Q.has('foto')
 const B = window.BASE || { m: 'm/', t: 't/' }; const R = n => (window.HUELLA && window.HUELLA[n]) || n // nombres con huella al publicar
@@ -53,6 +55,9 @@ const S = J.sombras = new Sombras(r, movil); te.cambio = (x, z, l) => S.toca(x, 
 S.antes = (p, M, i) => { const min = i ? 0.9 : 0; co.llena(null, { p, r: M, min }) }
 const red = JSON.parse(new TextDecoder().decode(await pMa)); const andar = J.andar = new Andar(lienzo, suelo, cam); andar.palosi = tactil || movil; andar.puede = () => J.modo === 'libre' && !J.antigua && !cubre.tapado && $('#hoja').hidden; andar.alCoger = si => ui.cogido(si); const plano = J.plano = new Plano(J, red, B.m + R('mapa.webp'))
 const vida = J.vida = new Vida(J, red.calles, movil); const guia = J.guia = ind.paseo ? new Guia(J, ind.paseo, trae(B.m + R('paseo.bin'), false)) : null; const son = J.son = new Sonido(J)
+const nubes = J.nubes = sin('nubes') ? null : new Nubes(r, movil, FOTO)
+// Si el aparato va justo, las nubes se aligeran (0 completas, 1 y 2 más ligeras) antes de bajar la nitidez de todo
+J.nivel = num('nivel', 0); const ponNivel = J.ponNivel = n => { J.nivel = n; if (nubes) nubes.nivel = n }; ponNivel(J.nivel)
 
 // --- hora y color ---
 let hPuesta = 0; J.ponHora = h => { J.hora = h; if (Math.abs(h - hPuesta) < 0.004) return; const antes = hPuesta; hPuesta = h; ponHora(h); S.sol(); if (antes && Math.floor(antes) !== Math.floor(h) && Math.abs(h - antes) < 1) son.campana(Math.floor(h)) }; J.ponHora(J.hora)
@@ -62,7 +67,7 @@ U.uFoto.value.set(FOTO ? num('bn', 0) : 1, num('film', 0))
 
 // --- cambiar de modo ---
 const objetosCerca = () => { if (J.pedidos || !ind.obj) return; J.pedidos = true; baja.pide(B.m + R(ind.obj.f), 'tesela', false, movil ? 40 : 5).then(c => { co.modelos(c, 'cerca'); S.sol() }).catch(() => { J.pedidos = false }) }
-const velo = async f => { await cubre(); f(); const t0 = performance.now(); te.actualiza(cam.position, true); const r = () => { const t = performance.now() - t0; return t < 2500 ? (movil ? 45 : 80) : t < 5000 ? 40 : 14 }; while (te.falta(r()) >= 1 && performance.now() - t0 < 15000) { await new Promise(s => setTimeout(s, 80)); if (performance.now() - t0 > 2500) ui.aviso('Un momento, estamos llegando…', 900) } S.sol(); await destapa() }
+const velo = async f => { await cubre(); f(); const t0 = performance.now(); te.actualiza(cam.position, true); if (nubes) { cam.updateMatrixWorld(); nubes.ponte(cam) } const r = () => { const t = performance.now() - t0; return t < 2500 ? (movil ? 45 : 80) : t < 5000 ? 40 : 14 }; while (te.falta(r()) >= 1 && performance.now() - t0 < 15000) { await new Promise(s => setTimeout(s, 80)); if (performance.now() - t0 > 2500) ui.aviso('Un momento, estamos llegando…', 900) } S.sol(); await destapa() }
 // Al entrar, todo es una foto antigua; se queda así un momento y el color va llegando despacio
 let tEs; const estrena = () => { clearTimeout(tEs); delete ani.foto; J.color = 0; U.uFoto.value.set(1, 0); document.body.classList.add('estreno'); J.estreno = true; return () => { clearTimeout(tEs); tEs = setTimeout(() => { document.body.classList.remove('estreno'); J.estreno = false; if (!J.antigua) J.ponColor(0, 9) }, 2800) } }
 J.empieza = async (modo, q, sigue) => { if (J.modo !== 'portada' || J.entrando) return; J.entrando = true; son.enciende(); son.calla(false); objetosCerca(); ui.cierra(); const suelta = estrena(); ui.sal(); try { if (history.state !== 'dentro') history.pushState('dentro', '') } catch {} try { await J.va(modo, q, sigue) } finally { J.entrando = false; suelta() } }
@@ -92,17 +97,18 @@ andar.alMover = () => { marca.visible = false; ui.movio() }; andar.alAndar = () 
 // --- cada fotograma ---
 const foco = new T.Vector3(); let ta = 0; const med = { t: [], js: 0, malo: 0, bueno: 0 }; J.med = med
 const paso = (dt, solo) => {
+  J.dt = dt
   U.uT.value += dt; for (const k in ani) { const a = ani[k]; a.t += (k === 'foto' ? Math.min(0.5, (performance.now() - (a.ya || performance.now())) / 1000) : dt) / a.s; a.ya = performance.now(); const f = Math.min(1, a.t); const s = f * f * (3 - 2 * f); if (k === 'foto') U.uFoto.value.set(a.de[0] + (a.a[0] - a.de[0]) * s, a.de[1] + (a.a[1] - a.de[1]) * s); if (k === 'hora') J.ponHora(a.de + (a.a - a.de) * s); if (f >= 1) delete ani[k] }
   if (J.modo === 'paseo') guia.mueve(dt); else if (J.modo === 'libre') { andar.mueve(dt); if (marca.visible && !andar.ruta) marca.visible = false } else if (J.modo === 'portada') { const p = ui.portada; const a = Math.sin(U.uT.value * 0.05) * 0.03; cam.position.set(p.x + Math.sin(U.uT.value * 0.07) * 4, p.y, p.z); cam.rotation.set(p.i, p.g + a, 0, 'YXZ') }
   { const c = cam.position; const n = J.modo !== 'libre' || andar.vuela ? (c.y - suelo.tejado(c.x, c.z) > 10 ? 1 : 0.12) : 0.12; if (n !== cam.near) { cam.near = n; cam.updateProjectionMatrix() } }
   cam.updateMatrixWorld(); foco.set(cam.position.x, suelo.alto(cam.position.x, cam.position.z), cam.position.z); te.actualiza(cam.position); if (te.sube() && cubre.tapado) { const t0 = performance.now(); while (performance.now() - t0 < 14 && te.sube()); } vida.mueve(dt, cam); sombrea(); co.llena(cam)
 }
-const dibuja = () => { r.info.reset(); r.render(e, cam) }
+const dibuja = () => { r.info.reset(); if (nubes) nubes.dibuja(cam, J.dt); r.render(e, cam) }
 const cuadro = t => {
-  requestAnimationFrame(cuadro); if (J.parado) return; const dt = Math.min(0.06, (t - ta) / 1000 || 0.016); const real = t - ta; ta = t; const a = performance.now(); paso(dt); if (cubre.tapado) { plano.mueve(t); son.mueve(dt); med.t = []; return } dibuja(); med.js += (performance.now() - a - med.js) * 0.05; plano.mueve(t); son.mueve(dt)
-  if (real < 250 && J.listo && !J.fija) { med.t.push(real); if (med.t.length >= 45) { const o = med.t.sort((a, b) => a - b)[28]; med.ms = o; med.t = []; if (o > 25) { med.malo++; med.bueno = 0 } else { med.malo = 0; if (o < 17.6) med.bueno++ } if (med.malo >= 2) { med.malo = 0; if (pr > prMax * 0.6) { pr = Math.max(prMax * 0.6, pr * 0.84); med.tope = pr; mide() } else if (te.radio > 90) { te.radio *= 0.8; te.actualiza(cam.position, true) } } else if (med.bueno > 30 && pr < prMax && !med.subido) { med.subido = true; med.bueno = 0; pr = Math.min(prMax, pr * 1.18); mide() } } }
+  requestAnimationFrame(cuadro); if (J.parado) return; const dt = Math.min(0.06, (t - ta) / 1000 || 0.016); const real = t - ta; ta = t; const a = performance.now(); paso(dt); if (cubre.tapado) { if (nubes) nubes.dibuja(cam, dt, true); plano.mueve(t); son.mueve(dt); med.t = []; return } dibuja(); med.js += (performance.now() - a - med.js) * 0.05; plano.mueve(t); son.mueve(dt)
+  if (real < 250 && J.listo && !J.fija) { med.t.push(real); if (med.t.length >= 45) { const o = med.t.sort((a, b) => a - b)[28]; med.ms = o; med.t = []; if (o > 25) { med.malo++; med.bueno = 0 } else { med.malo = 0; if (o < 17.6) med.bueno++ } if (med.malo >= 2) { med.malo = 0; if (nubes && J.nivel < 2) ponNivel(2); else if (pr > prMax * 0.6) { pr = Math.max(prMax * 0.6, pr * 0.84); med.tope = pr; mide() } else if (te.radio > 90) { te.radio *= 0.8; te.actualiza(cam.position, true) } } else if (med.bueno > 30 && pr < prMax && !med.subido) { med.subido = true; med.bueno = 0; pr = Math.min(prMax, pr * 1.18); mide() } } }
 }
-J.toma = async (q = 0.86) => { te.actualiza(cam.position, true); const t0 = performance.now(); while (te.falta(1e9) > 0.001 && performance.now() - t0 < 20000) { te.sube(); await new Promise(s => setTimeout(s, 5)) } vida.nuevo = true; vida.tn = 0; vida.mueve(0.02, cam); cam.updateMatrixWorld(); foco.set(cam.position.x, suelo.alto(cam.position.x, cam.position.z), cam.position.z); sombrea(true); co.llena(cam); dibuja(); return lienzo.toDataURL('image/jpeg', q) } // para las pruebas y las miniaturas
+J.toma = async (q = 0.86) => { te.actualiza(cam.position, true); const t0 = performance.now(); while (te.falta(1e9) > 0.001 && performance.now() - t0 < 20000) { te.sube(); await new Promise(s => setTimeout(s, 5)) } vida.nuevo = true; vida.tn = 0; vida.mueve(0.02, cam); cam.updateMatrixWorld(); foco.set(cam.position.x, suelo.alto(cam.position.x, cam.position.z), cam.position.z); sombrea(true); co.llena(cam); if (nubes) nubes.ponte(cam, true); dibuja(); return lienzo.toDataURL('image/jpeg', q) } // para las pruebas y las miniaturas
 J.paso = paso; J.dibuja = dibuja; J.pr = v => { if (v) { pr = v; J.fija = true; mide() } return pr }
 if (FOTO) { document.body.className = 'foto'; J.modo = 'foto'; J.parado = true; const y0 = Q.has('aire') ? 0 : suelo.alto(INI.x, INI.z); cam.position.set(INI.x, y0 + INI.y, INI.z); cam.rotation.set(num('t', 0), num('a', 0), 0, 'YXZ'); cam.updateMatrixWorld(); if (ind.obj && !Q.has('sinobj')) { co.modelos(await baja.pide(B.m + R(ind.obj.f), 'tesela', false), 'cerca') } te.actualiza(cam.position, true) } else requestAnimationFrame(cuadro)
 const t1 = performance.now(); for (;;) { if (FOTO) while (te.sube()); if (te.falta(FOTO ? 1e9 : 120, true) <= (FOTO ? 0.001 : 0.9)) break; if (performance.now() - t1 > 60000) break; await new Promise(s => setTimeout(s, FOTO ? 10 : 60)) }
