@@ -1,0 +1,9 @@
+[{"n":"cala sur, desde la arena","x":618,"z":335,"y":1.7,"mira":[622,440,34],"h":10.5,"fov":45},
+{"n":"cala sur, al pie","x":625,"z":350,"y":1.7,"mira":[650,440,32],"h":10.5,"fov":45},
+{"n":"cala sur, ladera","x":605,"z":280,"y":1.7,"mira":[560,400,30],"h":10.5,"fov":50},
+{"n":"cala norte, morro","x":660,"z":110,"y":1.7,"mira":[740,20,30],"h":10.5,"fov":50},
+{"n":"cala desde el aire","x":790,"z":345,"y":66,"aire":1,"mira":[540,150,30],"h":9.4},
+{"n":"cala sur, tarde","x":618,"z":335,"y":1.7,"mira":[622,440,34],"h":18,"fov":45},
+{"n":"puerto y morro","x":900,"z":-330,"y":14,"aire":1,"mira":[760,-150,25],"h":10.5,"fov":55},
+{"n":"puerto desde lo alto","x":1230,"z":-515,"y":48,"aire":1,"mira":[850,-150,30],"h":18.8,"fov":55},
+{"n":"monte tierra adentro","x":300,"z":900,"y":1.7,"mira":[100,1100,60],"h":10.5,"fov":55}]
