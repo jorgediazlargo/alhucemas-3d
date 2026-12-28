@@ -1,4 +1,5 @@
 // La peña y el monte: sombreado propio, medido en metros del mundo (sin uv, sin estirar). Lo llama material.js para las capas MONTE y ROCA.
+// La cara plana de cada triángulo sólo manda donde al final se ve roca (X): en la tierra dibujaba los triángulos.
 // En MONTE el azul del vértice es la fracción de roca (0-1). tPena: rg = inclinación, b = tono con sus grietas (herramientas/pena.py).
 // Lecturas de textura, sin contar las sombras: 2 comunes; la peña suma 8 a menos de 16 m y 6 más allá; el monte suma 8 hasta 90 m y 5 más allá. En la franja donde se mezclan, todo: 18 de cerca y 13 de lejos.
 // Los topes a las derivadas no sobran: en el canto de una silueta salen infinitas y dejaban un reguero de puntos negros.
@@ -63,6 +64,6 @@ void terreno(vec3 p,vec4 vc,int k,float dist,vec3 v,inout vec3 n,inout vec3 a,in
     float ma=texture(tRuido,w/61.0+0.31).r*0.5+g2*0.3+g1*0.2; float den=smoothstep(0.26,0.52,ma+(0.45-vc.r)*0.7); float ro=(c2.g-1.0)*0.16+(g1-0.47)*0.26; float fl=1.0-smoothstep(900.0,2400.0,dist); // la vegetación de verdad va sembrada; esto es la que no cabe en la cuenta
     vec2 m=vec2(den*0.30); if(fl>0.0&&dist>35.0){ vec2 u=-normalize(v.xz+1e-5); float kv=clamp(0.9/max(dot(v,ns),0.05),1.0,2.4); const mat2 G=mat2(0.8,0.6,-0.6,0.8); vec2 A=mata(p.xz,so2,u,kv,2.9,den*0.92,ro),B=mata(w+7.0,G*so2,G*u,kv,5.3,den*0.80,ro); if(dist>180.0){ vec2 C=mata(w.yx+3.0,(G*so2).yx,(G*u).yx,kv,11.0,den*0.75,ro*1.5+(g2-0.47)*0.2); A=mix(A,C,smoothstep(180.0,420.0,dist)); } m=mix(m,max(A,B)+m*0.4,fl)*smoothstep(35.0,95.0,dist); } else if(dist<=35.0) m=vec2(0.0);
     cs*=1.0-0.50*m.y*(1.0-m.x); cs=mix(cs,mix(vec3(0.022,0.024,0.013),vec3(0.054,0.052,0.030),z.b)*(0.40+0.60*c2.g),min(m.x,1.0)*0.90*(1.0-0.5*X)); cs*=mix(1.0,0.80,den*0.6); }
-  a=mix(cs,cr,X); vec3 g=mix(gs,gr*(1.0-0.75*smoothstep(120.0,420.0,dist)),X); n=normalize(n-(g-dot(g,n)*n)); float som=1.0-smoothstep(-0.05,0.25,dot(ns,uSol)); cav=mix(1.0,clamp(mix(cr1*1.05,cr1*cr1*1.12,som),0.10,1.25),(0.72+0.23*som)*X); // en la umbría no hay sol que marque el relieve: lo marcan las grietas rug=mix(1.0,rug,X);
+  a=mix(cs,cr,X); vec3 g=mix(gs,gr*(1.0-0.75*smoothstep(120.0,420.0,dist)),X); n=normalize(mix(ns,n,smoothstep(0.25,0.85,X))); n=normalize(n-(g-dot(g,n)*n)); float som=1.0-smoothstep(-0.05,0.25,dot(ns,uSol)); cav=mix(1.0,clamp(mix(cr1*1.05,cr1*cr1*1.12,som),0.10,1.25),(0.72+0.23*som)*X); // en la umbría no hay sol que marque el relieve: lo marcan las grietas rug=mix(1.0,rug,X);
   ao=mix(ao,sqrt(max(ao,0.0)),X*0.6); ao=mix(mix(ao,0.72+0.28*ao,smoothstep(20.0,110.0,dist)),ao,X*0.85); }
 `
