@@ -4928,7 +4928,7 @@ void main(){ vec3 d=vW-cameraPosition; float l=length(d); vec3 v=-d/l; vec2 p=vW
 
   vec3 hv=normalize(v+uSol); float nh=max(dot(n,hv),0.0);
 #ifdef OLAS
-  { float a2=0.00006+perd*2.0; float vh=max(dot(hv,v),0.0); float ref=clamp((0.02+0.98*pow(1.0-vh,5.0))/(4.0*max(vh*vh,0.06)),0.003,0.5); float dd=nh*nh*(a2-1.0)+1.0; float k=a2/(3.14*dd*dd)*ref, t=clamp(ref*12.0,0.30,4.0); c+=uSolCol*k/(1.0+k/t)*som; } // con el sol bajo y de frente, el agua es casi un espejo
+  { float a2=0.00006+perd*2.0; float vh=max(dot(hv,v),0.0); float ref=clamp((0.02+0.98*pow(1.0-vh,5.0))/(4.0*max(vh*vh,0.06)),0.003,0.5); float dd=nh*nh*(a2-1.0)+1.0; float k=a2/(3.14*dd*dd)*ref, lj=smoothstep(12.0,110.0,l), t=clamp(ref*12.0,0.30,mix(4.0,0.30,lj)); float g=dot(n.xz,normalize(v.xz+uSol.xz)); c+=uSolCol*k/(1.0+k/t)*som*mix(1.0,0.15+1.25*smoothstep(-0.05,0.10,g),lj); } // con el sol bajo y de frente, el agua es casi un espejo; de lejos s\xF3lo brilla la cara de la ola que mira al sol, para que no sea una l\xE1mina blanca
 #else
   { float ru=mix(0.07,0.20,clamp(l/1500.0,0.0,1.0)); float a2=ru*ru*ru*ru; float dd=nh*nh*(a2-1.0)+1.0; c+=uSolCol*min(a2/(3.14*dd*dd),60.0)*0.05*som; }
 #endif
