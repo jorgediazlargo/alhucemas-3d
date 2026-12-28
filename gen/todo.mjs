@@ -1,5 +1,5 @@
 // Construye el pueblo entero: node gen/todo.mjs [--solo=mapa,paseo,objetos,choque,teselas]. Sólo rehace lo que ha cambiado (gen/salida/cache).
-import { objetos } from './objs.mjs'
+import { objetos, fijos } from './objs.mjs'
 import { Worker } from 'node:worker_threads'
 import fs from 'node:fs'
 import zlib from 'node:zlib'
@@ -31,7 +31,7 @@ const bibU = bib.filter(b => usadas.has(b.id) || VIDA(b) || b.d === 'coches' || 
 const lucesDe = b => (b.op && b.m.lucesDe ? b.m.lucesDe(b.op) : b.m.luces) || []
 const luces = []; for (const c of copias) for (const l of lucesDe(c.b)) { const s = Math.sin(c.g); const k = Math.cos(c.g); luces.push([c.x + (l[0] * k + l[2] * s) * c.e, c.y + l[1] * c.e, c.z + (-l[0] * s + l[2] * k) * c.e, l[3] || 1]) }
 // farolas que se ven encendidas (charco por píxel y resplandor en el visor): las repetidas y las de la plaza y el parque. Las que están juntas alumbran como una
-const focos = []; { const crudos = [...luces]; for (const l of json('datos/lugares.json', [])) if (/^(parque|farola_rif)$/.test(l.id) && !l.pendiente) { const m = await import(`./heroes/${l.id}.mjs`); const y = l.y ?? json('gen/salida/lugares_y.json', {})[l.k || l.id] ?? altura(l.x, l.z) + 0.14; const s = Math.sin(l.g || 0); const k = Math.cos(l.g || 0); for (const q of m.luces || []) crudos.push([l.x + q[0] * k + q[2] * s, y + q[1], l.z - q[0] * s + q[2] * k, q[3]]) }
+const focos = []; { const crudos = [...luces]; for (const f of fijos()) { const m = await import(`./objetos/${f.id}.mjs`); const e = f.e || 1; const s = Math.sin(f.g || 0) * e; const k = Math.cos(f.g || 0) * e; const y = f.y ?? piso(f.x, f.z) + (f.dy || 0); for (const q of (m.lucesDe ? m.lucesDe({ variante: f.v || 0, ...(f.op || {}) }) : m.luces) || []) crudos.push([f.x + q[0] * k + q[2] * s, y + q[1] * e, f.z - q[0] * s + q[2] * k, q[3]]) } for (const l of json('datos/lugares.json', [])) if (/^(parque|farola_rif)$/.test(l.id) && !l.pendiente) { const m = await import(`./heroes/${l.id}.mjs`); const y = l.y ?? json('gen/salida/lugares_y.json', {})[l.k || l.id] ?? altura(l.x, l.z) + 0.14; const s = Math.sin(l.g || 0); const k = Math.cos(l.g || 0); for (const q of m.luces || []) crudos.push([l.x + q[0] * k + q[2] * s, y + q[1], l.z - q[0] * s + q[2] * k, q[3]]) }
   for (const c of crudos) { const i = Math.min(1.6, c[3] ** 1.5); const j = focos.find(f => Math.hypot(f[0] / f[4] - c[0], f[2] / f[4] - c[2]) < 2.6 && Math.abs(f[1] / f[4] - c[1]) < 1); if (j) { j[0] += c[0]; j[1] += c[1]; j[2] += c[2]; j[3] += i; j[4]++ } else focos.push([c[0], c[1], c[2], i, 1]) } }
 const FOCOS = focos.map(f => [f[0] / f[4], f[1] / f[4], f[2] / f[4], Math.min(2.5, f[3])].map(v => +v.toFixed(2)))
 const VIAS = json('datos/calles.json', []).filter(q => q.p.length > 1).map(q => [+(q.c || q.w).toFixed(1), q.t === 'asf' ? 1 : 0, ...q.p.flat().map(v => +v.toFixed(1))])

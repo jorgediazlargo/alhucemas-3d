@@ -2,6 +2,8 @@
 // Origen en el centro de la plaza, a ras de suelo; +z es el sur, −x la iglesia.
 import { HUECO } from '../hojas.mjs'
 import { areaCon } from '../malla.mjs'
+import { construye as banco } from '../objetos/banco.mjs'
+import { construye as farolaGlobo } from '../objetos/farola_globo.mjs'
 
 export const id = 'parque'
 export const huella = [[-39, -40], [39, -40], [39, 40], [-39, 40]]
@@ -212,21 +214,10 @@ const BANCOS = [ // [clase, x, z, hacia dónde mira en grados (0 = sur)]
   ['obra', 13.2, 5.2, 250], ['obra', -13.2, 5.2, 110], ['obra', 14, -3.4, 285], ['obra', -14, -3.4, 75], ['obra', 25, 37.6, 180], ['obra', -21, 37.6, 180], ['obra', 36.7, 14, 270], ['obra', -36.7, 22, 90], ['obra', -36.7, -9, 90], ['obra', -22, -37.6, 0], ['obra', 36.7, -20, 270],
   ['madera', 3.9, 25, 270], ['madera', -3.9, 25, 90], ['madera', 3.9, -26, 270], ['madera', -3.9, -24.5, 90], ['madera', 10, 37.4, 180], ['madera', -10, 37.4, 180], ['madera', 36.4, 27, 270], ['madera', -36.4, -23, 90]
 ]
-function bancos (M) {
-  for (const [t, x, z, g] of BANCOS) M.en(x, 0, z, g * Math.PI / 180, () => {
-    if (t === 'obra') { M.mat('cal', '#f1ece0'); if (M.lod) { M.caja(-0.9, 0, -0.22, 0.9, 0.46, 0.22, 'bt'); return } for (const s of [-0.68, 0.52]) M.caja(s, -0.1, -0.17, s + 0.16, 0.38, 0.17, 'ba'); M.mat('hormigon', '#d5cdbc').caja(-0.95, 0.38, -0.24, 0.95, 0.46, 0.24); return }
-    M.mat('madera', '#5d7355'); if (M.lod) { M.caja(-0.85, 0.36, -0.2, 0.85, 0.42, 0.2); return }
-    for (let i = 0; i < 4; i++) M.caja(-0.9, 0.41, -0.2 + i * 0.115, 0.9, 0.445, -0.11 + i * 0.115); for (const y of [0.56, 0.7]) M.gira('x', -0.18, () => M.caja(-0.9, y, -0.31 + 0.02, 0.9, y + 0.1, -0.29 + 0.025), [0, 0, 0.09])
-    M.mat('metal', '#23282a'); for (const s of [-0.7, 0.7]) { M.tubo([[s, 0, 0.2], [s, 0.4, 0.17], [s, 0.4, -0.2], [s, 0.84, -0.33]], 0.02, 4); M.tubo([[s, 0.4, -0.15], [s, 0, -0.3]], 0.02, 4) }
-  })
+function bancos (M, azar) { // los mismos bancos de la calle, cada uno con su desgaste
+  BANCOS.forEach(([t, x, z, g], i) => M.en(x, 0, z, g * Math.PI / 180, () => banco(M, { azar, op: { variante: t === 'obra' ? 2 : 1, semilla: 11 + i * 7, gasto: 0.35 + (i * 0.37 % 1) * 0.5, color: ['#5d7355', '#66806a', '#586f5c'][i % 3] } })))
 }
-function farola (M, x, z) {
-  M.en(x, 0, z, 0, () => {
-    const n = 7; M.mat('metal', '#2b3633')
-    if (M.lod) { M.caja(-0.05, 0, -0.05, 0.05, 2.75, 0.05, 'ab'); M.mat('liso', '#f6f1e2').caja(-0.18, 2.75, -0.18, 0.18, 3.1, 0.18); return }
-    M.mat('sillar', '#cfc5b2').caja(-0.2, -0.3, -0.2, 0.2, 0.12, 0.2, 'b'); M.mat('metal', '#2b3633').torno([[0.13, 0.12], [0.13, 0.22], [0.08, 0.32], [0.075, 0.7], [0.095, 0.74], [0.05, 0.84], [0.035, 2.6], [0.07, 2.66], [0.1, 2.76]], n); M.mat('liso', '#fbf6e6').esfera(0, 2.95, 0, 0.22, 8)
-  })
-}
+function farola (M, x, z) { M.en(x, 0, z, x * 0.7 + z, () => farolaGlobo(M, {}), 0.92) } // hermana pequeña de las del Paseo de Miramar
 
 // Árboles: [especie, x, z, escala]. Los planta el motor del pueblo.
 export const arboles = [ // el quinto dato es la variante (1: adulta). En 155 ya son árboles hechos
@@ -242,6 +233,6 @@ export function construye (M, { azar, hojas }) {
   const r = azar.entre ? azar : Object.assign(azar, { entre: (a, b) => a + (b - a) * azar(), si: p => azar() < p })
   parterres(M, hojas, r); templete(M, hojas, r)
   pergola(M, 9, -33.2, 6); pergola(M, 19, -33.2, 6); fuente(M, 14, -33, Math.PI)
-  murete(M); bancos(M); for (const [x, z] of FAROLAS) farola(M, x, z)
+  murete(M); bancos(M, r); for (const [x, z] of FAROLAS) farola(M, x, z)
 }
 export { PARTERRES, contorno, dentro, BANCOS, FAROLAS }

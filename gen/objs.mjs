@@ -10,3 +10,7 @@ export function objetos () {
     console.log(`  ${f}: quita ${antes - O.length}, pone ${pon.length}`); O = O.concat(pon)
   } return O
 }
+// Mobiliario que no se repite (señales, buzones, fuentes, bancos, tapas...): datos/fijos/<tema>.json = [{ id, x, z, g, e, v, dy, op }]. Cada pieza sale de gen/objetos/<id>.mjs y se cuece dentro de su tesela
+// (gen/ciudad.mjs): no gasta llamadas de dibujo, cada una puede ser distinta (op) y choca con la malla que se ve.
+const F = 'datos/fijos/'
+export const fijos = () => fs.existsSync(F) ? fs.readdirSync(F).filter(f => f.endsWith('.json')).sort().flatMap(f => JSON.parse(fs.readFileSync(F + f))) : []

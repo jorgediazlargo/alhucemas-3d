@@ -1,5 +1,7 @@
 // Fuente del Barrio Obrero (foto 144): pilón de obra en estrella de ocho puntas, abocinado, con losa blanca volada; en medio, pilar que se estrecha y acaba en punta, con un cuerpo de esquinas redondeadas abajo y un caño en cada cara.
 // El escudo de la foto lleva unas iniciales que no se leen bien: aquí queda sólo su silueta en relieve.
+import { tinta, corta, mancha, mez, pasa, suelo, num, mojado } from './_viejo.mjs'
+import { CAPAS } from '../materiales.mjs'
 export const id = 'fuente_obrero'
 export const instancia = true
 export const huella = [[-1.05, -1.05], [1.05, -1.05], [1.05, 1.05], [-1.05, 1.05]]
@@ -7,7 +9,7 @@ export const vistas = [{ desde: [1.75, 1.6, 2.3], a: [0, 1.02, 0], fov: 46, hora
 const CAL = '#f4f0e6'; const TAU = Math.PI * 2
 // planta: cuatro caras anchas, paralelas a las del pilar, y en cada esquina un ángulo metido hacia dentro. r = distancia de cada cara al centro
 const planta = r => { const p = []; for (let i = 0; i < 4; i++) { const a = -i * TAU / 4; const f = (d, l) => [Math.sin(a) * d + Math.cos(a) * l, Math.cos(a) * d - Math.sin(a) * l]; p.push(f(r, r * 0.6), f(r, -r * 0.6), f(r * 0.69, -r * 0.69)) } return p } // de +x a -x visto de frente
-export function construye (M) {
+function nueva (M) {
   const lej = M.lod; const anillo = (r0, y0, r1, y1, dentro) => { const a = planta(r0); const b = planta(r1); const n = a.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n; const q = [[a[j][0], y0, a[j][1]], [a[i][0], y0, a[i][1]], [b[i][0], y1, b[i][1]], [b[j][0], y1, b[j][1]]]; const l = Math.hypot(a[i][0] - a[j][0], a[i][1] - a[j][1]); const h = Math.hypot(y1 - y0, r1 - r0); const uv = [[0, y0], [l, y0], [l, y0 + h], [0, y0 + h]]; if (dentro) M.cuad(q[1], q[0], q[3], q[2], { uv: [uv[1], uv[0], uv[3], uv[2]] }); else M.cuad(...q, { uv }) } }
   // basa, vaso abocinado y losa del borde
   M.mat('cal_vieja', '#e9e3d5'); if (lej) { anillo(0.8, -0.3, 0.96, 0.7); M.mat('cal', CAL); anillo(1.02, 0.7, 1.02, 0.77); anillo(1.02, 0.77, 0.8, 0.77) } else {
@@ -29,6 +31,15 @@ export function construye (M) {
   })
   // escudo en relieve en la cara de delante
   M.gira('x', -Math.atan(0.092), () => { const s = [[-0.1, 0.12], [-0.1, 0], [-0.07, -0.065], [0, -0.12], [0.07, -0.065], [0.1, 0], [0.1, 0.12]]; const e = k => s.map(([x, y]) => [x * k, y * k]); M.mat('liso', '#4a4946').perfil(e(1), -0.03, 0.012); M.mat('cal', CAL).perfil(e(0.8), -0.03, 0.018); M.mat('liso', '#4a4946'); M.caja(-0.009, -0.07, 0, 0.009, 0.08, 0.023, 't'); M.caja(-0.06, 0.005, 0, 0.06, 0.021, 0.023, 't'); M.caja(-0.07, 0.155, 0, 0.07, 0.17, 0.01, 't') }, [0, 1.72, w(1.72)])
-  // charco y piedras al pie
-  M.mat('losa', '#aaa294'); const c = planta(1.05); const b = planta(0.8); for (let i = 0; i < 12; i++) { const j = (i + 1) % 12; M.cuad([c[j][0], 0.02, c[j][1]], [c[i][0], 0.02, c[i][1]], [b[i][0], 0.035, b[i][1]], [b[j][0], 0.035, b[j][1]]) }
+}
+// La misma fuente con treinta años de uso: cal con desconchones y polvo, verdín donde rebosa, bronce verdoso, borde gastado por los cántaros y el suelo mojado delante del caño
+export function construye (M, { op = {}, azar }) {
+  if (M.lod) return nueva(M); const s = num(op, 'semilla', 7); const g = num(op, 'gasto', 0.5); const f = mancha(s); const f2 = mancha(s + 8); const S = suelo(op); const CALES = [CAPAS.cal.i, CAPAS.cal_vieja.i]
+  const cara = p => Math.min(Math.abs(p[0]), Math.abs(p[2])) // a qué distancia del eje de un caño
+  corta(M, () => tinta(M, () => nueva(M), (p, n, c, k) => {
+    if (k === CAPAS.metal.i) return mez(c, '#5f7a66', 0.6 * pasa(0.35, 0.7, f2(p[0] * 2, p[1] * 2, p[2] * 2, 0.08))); if (k === CAPAS.vidrio.i) return p[1] < 0.64 && Math.hypot(p[0], p[2]) > 0.6 ? mez(c, '#2f4644', 0.7) : c; if (!CALES.includes(k)) return c
+    const r = Math.hypot(p[0], p[2]); const h = p[1] - S(p[0], p[2]); let q = mez(c, '#b3a68c', 0.45 * pasa(0.42, 0.72, f(p[0] * 2.4, p[1] * 0.4, p[2] * 2.4, 0.2)) + 0.45 * pasa(0.32, 0, h)); if (r > 0.7 && p[1] < 0.7) q = mez(q, '#6f7756', 0.5 * pasa(0.2, 0.04, cara(p)) + 0.35 * pasa(0.25, 0.02, h) * pasa(0.4, 0.6, f2(p[0], p[1], p[2], 0.3)))
+    if (r < 0.5 && p[1] < 1.1) q = mez(q, '#6f7756', 0.55 * pasa(0.09, 0.02, cara(p)) + 0.4 * pasa(0.75, 0.6, p[1])); if (n[1] > 0.8 && p[1] > 0.7) q = mez(q, '#a59b86', 0.6 * pasa(0.45, 0.7, f(p[0], 0, p[2], 0.18))); return q
+  }), p => { const h = p[1] - S(p[0], p[2]); return f(p[0], p[1], p[2], 0.17) - 0.95 + g * 0.32 + 0.2 * pasa(0.32, 0.03, h) + 0.14 * pasa(0.025, 0.005, Math.abs(p[1] - 0.72)) * (Math.hypot(p[0], p[2]) > 0.9 ? 1 : 0) }, 'hormigon', p => mez(mez('#b09c80', '#94836c', f2(p[0], p[1], p[2], 0.06)), '#6c7452', 0.35 * pasa(0.25, 0.02, p[1])), { fino: 0.17, tope: 1, solo: a => CALES.includes(a.k) && a.l[1] < 1.9 })
+  for (const [x, z, a, b] of [[0.15, 1.05, 0.7, 0.4], [1.02, -0.2, 0.36, 0.55]]) mojado(M, x, z, a, b, S, azar, { capa: 'tierra', c: '#6b5c48', agua: 0.35 })
 }

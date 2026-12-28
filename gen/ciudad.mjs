@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Malla, azar } from './malla.mjs'
 import * as P from './piezas.mjs'
+import { fijos } from './objs.mjs'
 import { casa, asigna, lados, largo, nor, trocea, retoca, cuarteles, prepara, conHojas, FACHADAS } from './casas.mjs'
 const R = path.dirname(fileURLToPath(import.meta.url)) + '/../'
 const json = (f, d) => fs.existsSync(R + f) ? JSON.parse(fs.readFileSync(R + f)) : d
@@ -15,26 +16,35 @@ export const casas = trocea(retoca(json('datos/casas.json', [])), { piso, azar }
 export const lugares = json('datos/lugares.json', []).filter(l => !l.pendiente && fs.existsSync(`${R}gen/heroes/${l.id}.mjs`)); const YL = json('gen/salida/lugares_y.json', {})
 export const estilos = asigna(casas, { azar, comercios: json('datos/comercios.json', []) }); prepara(casas, { altura: alt, piso, P, azar })
 const MOD = {}; for (const l of lugares) MOD[l.id] ||= await import(`./heroes/${l.id}.mjs`)
+const FIJOS = fijos(); const MF = {}; for (const f of FIJOS) MF[f.id] ||= await import(`./objetos/${f.id}.mjs`)
 export const cotaLugar = l => l.y ?? YL[l.k || l.id] ?? alt(l.x, l.z) + 0.14
 const deVar = (l, m, n) => (l.op && m.variantes && m.variantes[l.op.variante] && m.variantes[l.op.variante][n]) || m[n]
 const giro = (l, x, z) => { const c = Math.cos(l.g || 0) * (l.e || 1); const s = Math.sin(l.g || 0) * (l.e || 1); return [l.x + c * x + s * z, l.z - s * x + c * z] }
 const frente = c => { const i = c.fr[0] ?? 0; const [a, b] = lados(c.p)[i]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }
 const enTesela = new Map(); let ladoIdx = 0
 function indice (lado) { if (ladoIdx === lado) return; enTesela.clear(); ladoIdx = lado; const mete = (x, z, q) => { const k = Math.floor(x / lado) + ',' + Math.floor(z / lado); if (!enTesela.has(k)) enTesela.set(k, []); enTesela.get(k).push(q) }
-  for (const c of casas) mete(...frente(c), { c }); for (const l of lugares) mete(l.x, l.z, { l }); for (const c of cables()) mete(c[0], c[2], { cable: c }) }
+  for (const c of casas) mete(...frente(c), { c }); for (const l of lugares) mete(l.x, l.z, { l }); for (const f of FIJOS) mete(f.x, f.z, { fijo: f }); for (const c of cables()) mete(c[0], c[2], { cable: c }) }
 export function teselas (lado = 96) { indice(lado); return [...enTesela.keys()].map(k => k.split(',').map(Number)) }
 
 export function ciudad (tx, tz, lado = 96) {
   indice(lado); const L = enTesela.get(tx + ',' + tz) || []; const o = { luces: [] }
   for (const lod of [0, 1]) {
     const M = new Malla(lod); const H = new Malla(lod)
-    for (const { c, l, cable } of L) {
+    for (const { c, l, cable, fijo } of L) {
       if (c) { conHojas(H); const q = casa(M, c, alt, { P, azar, piso }); if (!lod) for (const v of q || []) if (v.length === 4 && v.every(Number.isFinite)) o.luces.push(v) }
       if (l) { const m = MOD[l.id]; const y = cotaLugar(l); M.en(l.x, y, l.z, l.g || 0, M => { H.m = M.m; m.construye(M, { P, azar: azar(l.k || l.id), hojas: H, op: l.op || {} }) }, l.e || 1); faldon(M, l, m, y); H.m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; if (!lod) for (const q of deVar(l, m, 'luces') || []) { const w = giro(l, q[0], q[2]); o.luces.push([w[0], y + q[1] * (l.e || 1), w[1], q[3]]) } }
       if (cable && !lod) hilo(M, cable)
+      if (fijo) ponFijo(M, H, fijo, lod ? null : o.luces)
     }
     o[lod ? 'lejos' : 'cerca'] = { M, H }
   } return o
+}
+
+// Mobiliario suelto cocido en la tesela. op.suelo(x, z): cuánto sube o baja la acera, en metros, en ese punto de la pieza (con su giro), para lo que va al ras en una cuesta.
+function ponFijo (M, H, f, luces) {
+  const m = MF[f.id]; const e = f.e || 1; const s = Math.sin(f.g || 0) * e; const k = Math.cos(f.g || 0) * e; const en = (x, z) => [f.x + k * x + s * z, f.z - s * x + k * z]; const y = f.y ?? piso(f.x, f.z) + (f.dy || 0); const op = { variante: f.v || 0, ...(f.op || {}), suelo: (x, z) => (piso(...en(x, z)) + (f.dy || 0) - y) / e }
+  M.en(f.x, y, f.z, f.g || 0, M => { H.m = M.m; m.construye(M, { P, azar: azar(`${f.id}${f.x},${f.z}`), hojas: H, op }) }, e); H.m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
+  if (luces) for (const q of (m.lucesDe ? m.lucesDe(op) : m.luces) || []) { const w = en(q[0], q[2]); luces.push([w[0], y + q[1] * e, w[1], q[3]]) }
 }
 
 // Donde el terreno cae más que el zócalo del edificio, un muro de mampostería lo baja hasta el suelo.
@@ -44,11 +54,12 @@ function faldon (M, l, m, y) {
   p.forEach((a, i) => { const b = p[(i + 1) % p.length]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const n = Math.max(1, Math.round(L / 3)); for (let k = 0; k < n; k++) { const q = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; const [u, v] = [q(k / n), q((k + 1) / n)]; const g = Math.min(alt(...u), alt(...v)); if (g > y - 0.9) continue; const s = y - 0.92; const f = g - 0.8; const e = [(b[1] - a[1]) / L * 0.03, -(b[0] - a[0]) / L * 0.03]; const w = [[v[0] + e[0], f, v[1] + e[1]], [u[0] + e[0], f, u[1] + e[1]], [u[0] + e[0], s, u[1] + e[1]], [v[0] + e[0], s, v[1] + e[1]]]; const d = Math.hypot(v[0] - u[0], v[1] - u[1]); M.cuad(...w, { uv: [[d, f], [0, f], [0, s], [d, s]] }) } })
 }
 
-// Cables entre postes: datos/cables.json = [[x0,z0,x1,z1,altura0,altura1,flecha,grosor]...] (alturas sobre el suelo)
-function cables () { return json('datos/cables.json', []).map(c => [c[0], alt(c[0], c[1]) + c[4], c[1], c[2], alt(c[2], c[3]) + c[5], c[3], c[6], c[7]]) }
-function hilo (M, [x0, y0, z0, x1, y1, z1, f, g]) { // dos cintas cruzadas de 2 cm: se ven finas desde cualquier lado y cuestan poco
-  const n = Math.max(2, Math.min(5, Math.round(Math.hypot(x1 - x0, z1 - z0) / 7))); const l = Math.hypot(x1 - x0, z1 - z0) || 1; const u = [-(z1 - z0) / l * g, (x1 - x0) / l * g]; const p = t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - f * 4 * t * (1 - t), z0 + (z1 - z0) * t]; M.mat('liso', '#77736b')
-  for (let i = 0; i < n; i++) { const a = p(i / n); const b = p((i + 1) / n); const q = [[a[0], a[1] - g, a[2]], [b[0], b[1] - g, b[2]], [b[0], b[1] + g, b[2]], [a[0], a[1] + g, a[2]]]; M.cuad(...q); M.cuad(q[1], q[0], q[3], q[2]); const h = [[a[0] - u[0], a[1], a[2] - u[1]], [b[0] - u[0], b[1], b[2] - u[1]], [b[0] + u[0], b[1], b[2] + u[1]], [a[0] + u[0], a[1], a[2] + u[1]]]; M.cuad(h[3], h[2], h[1], h[0]) }
+// Cables entre postes: datos/cables.json = [[x0,z0,x1,z1,altura0,altura1,flecha,grosor,muro?]...] (alturas sobre el terreno). muro: si el hilo acaba en una casa, hacia dónde mira la pared; ahí lleva su palomilla. Los escribe herramientas/luz.mjs
+function cables () { return json('datos/cables.json', []).map(c => [c[0], alt(c[0], c[1]) + c[4], c[1], c[2], alt(c[2], c[3]) + c[5], c[3], c[6], c[7], c[8]]) }
+function hilo (M, [x0, y0, z0, x1, y1, z1, f, g, muro]) { // prisma de tres caras: se ve fino desde cualquier lado y cuesta menos que dos cintas cruzadas
+  const l = Math.hypot(x1 - x0, z1 - z0) || 1; const n = Math.max(2, Math.min(5, Math.round(l / 6.5))); const u = [-(z1 - z0) / l, (x1 - x0) / l]; const p = t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - f * 4 * t * (1 - t), z0 + (z1 - z0) * t]; const Q = [[0, 1.15], [1, -0.58], [-1, -0.58]]; const e = (o, [a, b]) => [o[0] + u[0] * a * g, o[1] + b * g, o[2] + u[1] * a * g]
+  M.mat('liso', '#77736b'); for (let i = 0; i < n; i++) { const a = p(i / n); const b = p((i + 1) / n); for (let k = 0; k < 3; k++) { const q = Q[k]; const r = Q[(k + 1) % 3]; M.cuad(e(a, q), e(b, q), e(b, r), e(a, r)) } }
+  if (muro !== undefined) M.en(x1, y1, z1, muro, () => { M.mat('metal', '#4b3a2e').caja(-0.012, -0.075, -0.11, 0.012, -0.05, 0.01, 't'); M.mat('liso', '#c9c2b2').cilindro(0, -0.05, 0, 0.036, 0.035, 0.02, 5) }) // z de la palomilla: 10 cm fuera de la pared
 }
 
 const RECT = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]
