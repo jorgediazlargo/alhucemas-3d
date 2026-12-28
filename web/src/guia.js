@@ -1,6 +1,7 @@
 // El paseo guiado: la cámara sigue un camino ya comprobado y un rótulo grande va contando dónde estamos.
 const $ = s => document.querySelector(s); const espera = ms => new Promise(s => setTimeout(s, ms)); const GR = Math.PI / 180; const corto = a => Math.atan2(Math.sin(a), Math.cos(a))
 const CAJON = 'alhucemas-paseo'
+const PESADAS = { miramar: [0.88, 2], puerto: [0.95, 4] } // paradas con el pueblo, el monte y el mar enteros a la vista: ahí la escena se dibuja un poco más pequeña y con menos muestras de bordes (final.js)
 export class Guia {
   constructor (J, d, bin) {
     this.J = J; this.d = d; this.t = 0; this.v = 1; this.k = -1; this.off = [0, 0]; this.c = d.k || 5; this.calmo = matchMedia('(prefers-reduced-motion:reduce)').matches; this.listo = bin.then(b => { this.m = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) })
@@ -15,7 +16,7 @@ export class Guia {
   pendiente () { const a = this.apunte; const q = a && this.d.paradas.find(p => p.id === a.id); return q ? { q, t: Math.min(q.t1, q.t0 + (+a.s || 0)) + 0.01 } : null }
 
   empieza (sigue) { const p = sigue && this.pendiente(); this.t = p ? p.t : 0; this.k = -1; this.ve = 1; this.off = [0, 0]; this.acabo = this.saltando = false; if (!p) this.olvida(); this.pausa(false); this.mueve(0) }
-  para () { if (this.J.modo === 'paseo') this.apunta(); this.J.andar.zoomPropio = false }
+  para () { if (this.J.modo === 'paseo') this.apunta(); if (this.J.final) this.J.final.pesa(); this.J.andar.zoomPropio = false }
   pausa (v = !this.parado) { this.parado = v; $('#rotulo').classList.toggle('parado', v); const b = $('#rotulo [data-g=pausa]'); b.classList.toggle('no', v); b.querySelector('span').textContent = v ? 'Continuar' : 'Parar'; if (!v) { $('#rotulo .doc').hidden = true; $('#rotulo').classList.remove('nota'); $('#rotulo [data-g=doc]').setAttribute('aria-expanded', 'false') } else if (this.J.modo === 'paseo') this.apunta() }
   async salta (k, paso = 0) { // con un fundido, a la parada k; si vuelven a pulsar mientras se llega, se va derecho a la nueva
     const P = this.d.paradas; if (this.saltando) { if (paso) this.otra = Math.max(0, Math.min(P.length - 1, (this.otra ?? this.hacia) + paso)); return } if (k >= P.length) return this.fin(); this.saltando = true; this.otra = null; k = Math.max(0, k); const d = $('#velo'); const { J } = this; const di = q => { $('#velo p').textContent = q.t }
@@ -35,7 +36,7 @@ export class Guia {
     this.frena = J.estreno || (!this.saltando && J.te.falta(38) >= 1 && this.t > 1); if (!this.saltando) this.t += dt * this.ve * this.v; if (this.t >= d.dur - 0.1) { this.t = d.dur - 0.1; if (!this.acabo) this.fin(); return }
     const sig = P.findIndex(q => q.t0 > this.t + 0.02); if (sig > 0 && !this.saltando && !this.parado) { const q = P[sig]; const u = P[sig - 1]; if (q.c ? this.t > q.t0 - 0.5 : this.calmo && this.t > u.t1 && this.t < q.t0 - 1.5) this.salta(sig) }
     if (A.dx || A.dy) { this.off[0] += A.dx; this.off[1] += A.dy; A.dx = A.dy = 0 } const [x, y, z, g, i] = this.pose(this.t); J.cam.position.set(x, y, z); J.cam.rotation.set(Math.max(-1.2, Math.min(1.2, i + this.off[1])), g + this.off[0], 0, 'YXZ')
-    let k = 0; P.forEach((q, j) => { if (this.t >= q.t0 - (q.c ? 0 : 3.2)) k = j }); const q = P[k]; if (k !== this.k) { this.k = k; const r = $('#rotulo'); r.classList.add('va'); clearTimeout(this.tr); this.tr = setTimeout(() => { r.querySelector('h2').textContent = q.t; r.querySelector('p').textContent = q.txt; r.querySelector('.doc').textContent = q.doc; r.querySelector('.doc').hidden = true; r.classList.remove('va') }, r.querySelector('h2').textContent ? 450 : 0); if (q.id === 'parque') setTimeout(() => J.son.campana(3), 5000) }
+    let k = 0; P.forEach((q, j) => { if (this.t >= q.t0 - (q.c ? 0 : 3.2)) k = j }); const q = P[k]; if (k !== this.k) { this.k = k; if (J.final) J.final.pesa(PESADAS[q.id]); const r = $('#rotulo'); r.classList.add('va'); clearTimeout(this.tr); this.tr = setTimeout(() => { r.querySelector('h2').textContent = q.t; r.querySelector('p').textContent = q.txt; r.querySelector('.doc').textContent = q.doc; r.querySelector('.doc').hidden = true; r.classList.remove('va') }, r.querySelector('h2').textContent ? 450 : 0); if (q.id === 'parque') setTimeout(() => J.son.campana(3), 5000) }
     $('.hilo b').style.transform = `scaleX(${(this.t / d.dur).toFixed(4)})`
     const H = d.horas; let h = P[0].h; for (let j = 0; j < H.length; j += 2) { const [a, ha] = H[j]; const [b, hb] = H[j + 1]; if (this.t >= b) h = hb; else if (this.t > a) { const f = (this.t - a) / (b - a); h = ha + (hb - ha) * f * f * (3 - 2 * f); break } } J.ponHora(h)
     J.despeja(9) // ningún coche se echa encima

@@ -22,7 +22,7 @@ vec3 foto(){ vec3 c=texture(tFoto,q).rgb; if(uAfila.z<=0.0) return c; vec3 a=tex
 const LADO = 27 // el nivel más pequeño mide unos 27 puntos: así el resplandor ocupa lo mismo en cualquier pantalla
 export class Final {
   constructor (r, movil) {
-    this.r = r; this.movil = movil; this.nivel = 0; this.escala = 0 /* 0: según los puntos que tenga la pantalla */; this.t = null; this.cuenta = [0, 0]; this.tam = new T.Vector2(); this.v = []; const simple = sin('camara'); U.uPost.value = simple ? 1 : 2
+    this.r = r; this.movil = movil; this.nivel = 0; this.escala = 0 /* 0: según los puntos que tenga la pantalla */; this.pesa(); this.t = null; this.cuenta = [0, 0]; this.tam = new T.Vector2(); this.v = []; const simple = sin('camara'); U.uPost.value = simple ? 1 : 2
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.o = new T.Mesh(g); this.o.frustumCulled = false; this.o.matrixAutoUpdate = false; this.e = new T.Scene(); this.e.matrixWorldAutoUpdate = false; this.e.add(this.o); this.c = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
     const crea = (cuerpo, uniforms, mas) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, depthTest: false, depthWrite: false, uniforms: { ...U, ...uniforms }, vertexShader: 'in vec3 position; out vec2 q; void main(){ q=position.xy*0.5+0.5; gl_Position=vec4(position.xy,0.0,1.0); }', fragmentShader: CAB + cuerpo, ...mas })
     this.u = { tFoto: { value: null }, tRayos: { value: null }, uRayos: { value: 0 }, tLuz: { value: null }, uPaso: { value: 1 }, tA: { value: null }, uAfila: { value: new T.Vector3() } }; const { tFoto, tRayos, uRayos, tLuz, uPaso, tA, uAfila } = this.u
@@ -48,8 +48,9 @@ void main(){ vec3 c=desrevela(foto()); c+=(VE(texture(tLuz,q).rgb)-quema(c))*mix
   }
 
   // La lámina: 8 bits por color (ya revelado, ver glsl/revela.js) y en el cuarto dato, 0 donde sólo hay cielo. con `hondo`, la distancia al ojo (honda(), en luz.glsl.js)
-  get esc () { const { x, y } = this.r.getDrawingBufferSize(this.tam); return ESC ? +ESC : this.escala || (this.movil ? 1 : Math.max(0.6, Math.min(1, Math.sqrt(PUNTOS / (x * y))))) }
-  lamina () { const k = this.esc; const x = Math.round(this.tam.x * k); const y = Math.round(this.tam.y * k); this.u.uAfila.value.set(1 / x, 1 / y, k < 0.99 ? 0.16 : 0); const samples = PIDE ? +PIDE : this.nivel || (!this.movil && this.r.getPixelRatio() * k >= 1.5) ? 2 : 4 /* con los puntos tan juntos, dos o cuatro muestras se ven igual */; if (this.t && this.t.width === x && this.t.height === y && this.t.samples === samples) return this.t; if (this.t) this.t.dispose()
+  pesa ([k, n] = [1, 4]) { this.parada = k; this.tope = n } // en las paradas pesadas del paseo (guia.js): cuánto se encoge además la escena y con cuántas muestras de bordes
+  get esc () { const { x, y } = this.r.getDrawingBufferSize(this.tam); if (ESC) return +ESC; if (this.movil) return this.escala || 1; const k = Math.max(0.6, Math.min(1, Math.sqrt(PUNTOS / (x * y)))); return this.escala > k ? this.escala : Math.min(this.escala || k, Math.max(0.6, k * this.parada)) }
+  lamina () { const k = this.esc; const x = Math.round(this.tam.x * k); const y = Math.round(this.tam.y * k); this.u.uAfila.value.set(1 / x, 1 / y, k < 0.99 ? 0.16 : 0); const samples = PIDE ? +PIDE : this.nivel || (!this.movil && this.r.getPixelRatio() * k >= 1.5) ? 2 : this.movil ? 4 : this.tope /* con los puntos tan juntos, dos o cuatro muestras se ven igual */; if (this.t && this.t.width === x && this.t.height === y && this.t.samples === samples) return this.t; if (this.t) this.t.dispose()
     this.t = new T.WebGLRenderTarget(x, y, { samples, depthBuffer: true, storeMultisampledDepthBuffer: false, resolveDepthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false }); this.u.tFoto.value = this.t.texture; return this.t }
 
   // Al acabar la escena, y antes de juntar las muestras, se dice que la profundidad ya no hace falta: si no, las tarjetas de Apple la sacan entera a la memoria (94 MB por imagen con 4 muestras a 3360x1750)
