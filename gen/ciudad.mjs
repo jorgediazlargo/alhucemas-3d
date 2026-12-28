@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { Malla, azar } from './malla.mjs'
 import * as P from './piezas.mjs'
 import { fijos } from './objs.mjs'
-import { casa, asigna, lados, largo, nor, trocea, retoca, cuarteles, prepara, conHojas, FACHADAS } from './casas.mjs'
+import { casa, asigna, lados, largo, nor, trocea, retoca, cuarteles, prepara, panos, conHojas, FACHADAS } from './casas.mjs'
 const R = path.dirname(fileURLToPath(import.meta.url)) + '/../'
 const json = (f, d) => fs.existsSync(R + f) ? JSON.parse(fs.readFileSync(R + f)) : d
 let alt = () => 0; let pis = null
@@ -23,7 +23,10 @@ const giro = (l, x, z) => { const c = Math.cos(l.g || 0) * (l.e || 1); const s =
 const frente = c => { const i = c.fr[0] ?? 0; const [a, b] = lados(c.p)[i]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }
 const enTesela = new Map(); let ladoIdx = 0
 function indice (lado) { if (ladoIdx === lado) return; enTesela.clear(); ladoIdx = lado; const mete = (x, z, q) => { const k = Math.floor(x / lado) + ',' + Math.floor(z / lado); if (!enTesela.has(k)) enTesela.set(k, []); enTesela.get(k).push(q) }
-  for (const c of casas) mete(...frente(c), { c }); for (const l of lugares) mete(l.x, l.z, { l }); for (const f of FIJOS) mete(f.x, f.z, { fijo: f }); for (const c of cables()) mete(c[0], c[2], { cable: c }) }
+  for (const c of casas) { if (c.t !== 'recinto' && c.t !== 'cuartel') { mete(...frente(c), { c }); continue } const v = new Set(); for (const [x, z] of panos(c)) { const k = Math.floor(x / lado) + ',' + Math.floor(z / lado); if (!v.has(k)) { v.add(k); mete(x, z, { c }) } } } for (const l of lugares) mete(l.x, l.z, { l }); for (const f of FIJOS) mete(f.x, f.z, { fijo: f }); for (const c of cables()) mete(c[0], c[2], { cable: c }) }
+// Un paño de recinto que cae pegado a una fachada no se levanta: ahí la casa ya cierra la manzana y la tapia le taparía puertas y ventanas
+const hayCasa = (() => { const E = casas.filter(c => !/recinto|cuartel|cementerio|patio|solar/.test(c.t)).map(({ p }) => ({ p, x: p.map(q => q[0]), z: p.map(q => q[1]) })).map(q => ({ p: q.p, c: [Math.min(...q.x), Math.max(...q.x), Math.min(...q.z), Math.max(...q.z)] })); const en = (p, x, z) => { let d = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i]; const [c, e] = p[j]; if ((b > z) !== (e > z) && x < (c - a) * (z - b) / (e - b) + a) d = !d } return d }
+  return (x, z, w, l) => { const n = nor(l); const L = largo(l); const u = [(l[1][0] - l[0][0]) / L, (l[1][1] - l[0][1]) / L]; let k = 0; for (let i = 0; i < 6; i++) { const t = ((i + 0.5) / 6 - 0.5) * w; if ([-0.6, 0.3, 0.9].some(d => { const X = x + u[0] * t - n[0] * d; const Z = z + u[1] * t - n[1] * d; return E.some(({ p, c }) => X > c[0] && X < c[1] && Z > c[2] && Z < c[3] && en(p, X, Z)) })) k++ } return k > 3 } })()
 export function teselas (lado = 96) { indice(lado); return [...enTesela.keys()].map(k => k.split(',').map(Number)) }
 
 export function ciudad (tx, tz, lado = 96) {
@@ -31,7 +34,7 @@ export function ciudad (tx, tz, lado = 96) {
   for (const lod of [0, 1]) {
     const M = new Malla(lod); const H = new Malla(lod)
     for (const { c, l, cable, fijo } of L) {
-      if (c) { conHojas(H); const q = casa(M, c, alt, { P, azar, piso }); if (!lod) for (const v of q || []) if (v.length === 4 && v.every(Number.isFinite)) o.luces.push(v) }
+      if (c) { conHojas(H); const q = casa(M, c, alt, { P, azar, piso, solo: (x, z, w, l) => Math.floor(x / lado) === tx && Math.floor(z / lado) === tz && !(c.t === 'recinto' && l && hayCasa(x, z, w, l)) }); if (!lod) for (const v of q || []) if (v.length === 4 && v.every(Number.isFinite)) o.luces.push(v) }
       if (l) { const m = MOD[l.id]; const y = cotaLugar(l); M.en(l.x, y, l.z, l.g || 0, M => { H.m = M.m; m.construye(M, { P, azar: azar(l.k || l.id), hojas: H, op: l.op || {} }) }, l.e || 1); faldon(M, l, m, y); H.m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; if (!lod) for (const q of deVar(l, m, 'luces') || []) { const w = giro(l, q[0], q[2]); o.luces.push([w[0], y + q[1] * (l.e || 1), w[1], q[3]]) } }
       if (cable && !lod) hilo(M, cable)
       if (fijo) ponFijo(M, H, fijo, lod ? null : o.luces)
