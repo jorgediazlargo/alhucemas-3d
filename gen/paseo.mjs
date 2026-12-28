@@ -2,6 +2,7 @@
 // Los encuadres se calculan: datos/paseo.json dice desde dónde gustaría mirar cada edificio (en metros, en los ejes del propio edificio) y aquí se busca cerca de ahí
 // el sitio con la vista más limpia. Así, si un edificio se mueve o se gira, la cámara va detrás.
 // La cámara nunca gira a más de 25° por segundo. Lo que no cabe con esa calma se pasa con un fundido.
+import { objetos } from './objs.mjs'
 import fs from 'node:fs'
 import v8 from 'node:v8'
 import { json } from './fuentes.mjs'
@@ -20,7 +21,7 @@ export function terreno (q) { const { cab, bits, alt, techo } = q; const { x0, z
 const BULTO = [[/^poste/, 0.25, 7.5], [/^farola/, 0.3, 5.5], [/^senal/, 0.3, 2.6], [/^palma/, 1.7, 4.5], [/^(laurel|acacia|eucalipto)/, 2.3, 7], [/^pino/, 2, 6], [/^cipres/, 0.8, 7], [/^(autobus|camion)/, 3, 3], [/^(citroen|peugeot|renault|vw|juva|berlina|land|seat|escarabajo|jeep|taxi|coche)/, 1.9, 1.6], [/^carro/, 1.6, 1.7], [/^(puesto|kiosco|toldo|caseta)/, 1.8, 2.5], [/^(buzon|fuente)/, 0.6, 1.7], [/^(redes|bidones|cajas|mesa)/, 1, 1.5]]
 export async function paseo (D) {
   const S = terreno(v8.deserialize(fs.readFileSync('gen/salida/choque.bin'))); const Lj = json('datos/lugares.json', []); const L = { ...json('datos/puntos.json', {}) }; for (const l of Lj) L[l.k || l.id] = L[l.id] = L[l.id] || l
-  const crudo = json('datos/objetos.json', []); const objs = Array.isArray(crudo) ? crudo : crudo.objetos || []
+  const objs = objetos()
   { const n = objs.filter(o => (o.id || o.t || o.o) === 'noray' && o.x < 1000); if (n.length > 5) { // el cantil del muelle sale de los norays: +z hacia el agua, +x hacia fuera del puerto
       n.sort((a, b) => a.x - b.x); const a = n[0]; const b = n[n.length - 1]; const m = n[Math.round(n.length * 0.58)]; L.muelle = { x: m.x, z: m.z, g: Math.atan2(-(b.z - a.z), b.x - a.x) } } else L.muelle = { x: 901, z: -434, g: 0.52 } }
   const pon = (l, x, z) => { const s = Math.sin(l.g || 0); const c = Math.cos(l.g || 0); return [l.x + x * c + z * s, l.z - x * s + z * c] }

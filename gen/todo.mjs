@@ -1,4 +1,5 @@
 // Construye el pueblo entero: node gen/todo.mjs [--solo=mapa,paseo,objetos,choque,teselas]. Sólo rehace lo que ha cambiado (gen/salida/cache).
+import { objetos } from './objs.mjs'
 import { Worker } from 'node:worker_threads'
 import fs from 'node:fs'
 import zlib from 'node:zlib'
@@ -20,7 +21,7 @@ const t0 = Date.now(); const di = (...a) => console.log(((Date.now() - t0) / 100
 const N = +process.env.OBREROS || 4
 // --- lo que se repite ---
 const bib = await biblioteca(); const porId = new Map(); for (const b of bib) { porId.set(b.id, b); if (b.alias && !porId.has(b.alias)) porId.set(b.alias, b) }
-const crudo = json('datos/objetos.json', []); const objs = (Array.isArray(crudo) ? crudo : crudo.objetos || []); const faltan = {}; const copias = []; const usadas = new Set()
+const objs = objetos(); const faltan = {}; const copias = []; const usadas = new Set()
 const ALIAS = { palma: 'palmera', palmera: 'palma', ...json('datos/alias.json', {}) }
 const COCHES = bib.filter(b => b.d === 'coches' && !/moto|bici|carro/.test(b.id)); const hallar = (id, v = 0) => id === 'coche' && COCHES.length ? COCHES[v % COCHES.length] : [id, ALIAS[id]].flatMap(i => i ? [porId.get(`${i}:${v}`), porId.get(i)] : []).find(Boolean)
 for (const q of objs) { const id = q.id || q.t || q.o; const b = hallar(id, q.v); if (!b) { faltan[id] = (faltan[id] || 0) + 1; continue } usadas.add(b.id); const y = q.y ?? piso(q.x, q.z) + (q.dy || 0); copias.push({ b, x: q.x, y, z: q.z, g: q.g || 0, e: q.e || 1, c: q.c || [1, 1, 1], f: q.f || 0, q }) }
