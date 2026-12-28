@@ -11,6 +11,7 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
 ## Recreado o supuesto
 - La mayoría de las casas: siguen el tipo, la altura y el aire de las de su barrio, pero no son retratos una por una.
 - Los colores: casi todas las fotografías son en blanco y negro.
+- Las grietas, los parches, las gotas de aceite y las rodadas de las calles: son del tipo que se ve en las fotos, pero no están donde estaban.
 - La gente, los coches, los puestos, las barcas y dónde estaba cada uno.
 - Las clases de árboles y dónde estaba cada uno, salvo los que se reconocen en las fotos.
 - Qué tiendas seguían abiertas en 1965 y algunos rótulos. Los nombres de comercios salen de fotos y recuerdos de distintas épocas.
@@ -44,7 +45,7 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
 ## Datos y materiales con licencia
 - Calles y costa actuales: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL 1.0. Los datos derivados de `datos/calles.json` y `datos/manzanas.json` se ofrecen con esa misma licencia.
 - Relieve: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen y otros; SRTM y ASTER GDEM, de NASA, METI y USGS), muy retocado.
-- Fotos de materiales, todas CC0: Lennart Demes (ambientCG); Rob Tuytel (Poly Haven); eye-candy.xyz (Poly Haven); Dimitrios Savva (Poly Haven); Amal Kumar (Poly Haven); Dario Barresi; Charlotte Baglioni (Poly Haven); Charlotte Baglioni (Poly Haven).
+- Fotos de materiales, todas CC0: Lennart Demes (ambientCG); Rob Tuytel (Poly Haven); eye-candy.xyz (Poly Haven); Dimitrios Savva (Poly Haven); Amal Kumar (Poly Haven); Dario Barresi; Charlotte Baglioni (Poly Haven); Charlotte Baglioni (Poly Haven); Jenelle van Heerden, Sergej Majboroda (Poly Haven).
   - [Plaster001](https://ambientcg.com/view?id=Plaster001)
   - [PaintedPlaster015](https://ambientcg.com/view?id=PaintedPlaster015)
   - [yellow_plaster](https://polyhaven.com/a/yellow_plaster)
@@ -63,6 +64,12 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
   - [rusty_metal_02](https://polyhaven.com/a/rusty_metal_02)
   - [withered_grass](https://polyhaven.com/a/withered_grass)
   - [pine_bark](https://polyhaven.com/a/pine_bark)
+  - [Asphalt031](https://ambientcg.com/view?id=Asphalt031)
+  - [Asphalt023L](https://ambientcg.com/view?id=Asphalt023L)
+  - [Asphalt022](https://ambientcg.com/view?id=Asphalt022)
+  - [asphalt_04](https://polyhaven.com/a/asphalt_04)
+  - [concrete_floor_01](https://polyhaven.com/a/concrete_floor_01)
+  - [Ground103](https://ambientcg.com/view?id=Ground103)
 - Letras: Oleo Script, Josefin Sans, Bebas Neue, Lobster, Libre Baskerville, Limelight, Special Elite, Amiri y Noto Kufi Arabic (SIL Open Font License o Apache 2.0).
 - Programas: [three.js](https://threejs.org), [meshoptimizer](https://github.com/zeux/meshoptimizer), [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) y [fflate](https://github.com/101arrowz/fflate), licencia MIT.
 

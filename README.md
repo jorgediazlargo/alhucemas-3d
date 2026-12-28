@@ -17,6 +17,8 @@ Si se mueve un edificio o el terreno, antes: `sh herramientas/relieve.sh` y, sie
 
 Si cambian las cotas, las casas, las calles, `datos/objetos.json`, `gen/pena.mjs` o `gen/suelo.mjs`, después: `node herramientas/monte.mjs` (vuelve a sembrar el monte bajo en `datos/mas/terreno.json`, apoyado en la malla que se ve). `python3 herramientas/pena.py carpeta_de_texturas` rehace la lámina de la peña.
 
+El dibujo de cada suelo está en su archivo de `web/src/suelos/` y las texturas propias, en `datos/pisos/`. Si se cambian: `gen/pisos/asfalto.py` o `gen/pisos/tierra.py` con la carpeta de fotos CC0, `python3 gen/pisos/junta.py` y `node build.mjs`. Si cambian calles, aceras o casas: `python3 gen/pisos/bordes.py` rehace el mapa de distancias a bordillos y paredes (`web/pub/t/bordes.webp`). Para ver y medir: `node pruebas/hoja.mjs sale.jpg --puntos=pruebas/suelos.json` y `node pruebas/coste.mjs web_a web_b`.
+
 Si solo cambia el paseo (`datos/paseo.json`, `datos/miradores.json`): `node gen/paseo.mjs` y `node build.mjs`.
 
 Con `FALSO=gente,coches node gen/todo.mjs` se prueban muñecos y cajones en lugar de personas y coches. No publicar así.
