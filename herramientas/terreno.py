@@ -138,7 +138,7 @@ for n_,q in HU.items():
     Hp=y+np.clip(H-y,-e*(.7 if n_!='hotel_mohamed_v' else .5),e*1.0)
     if n_=='hotel_mohamed_v': # por detrás, terraplén con muro hasta la calle
         c,s_=math.cos(q['g']),math.sin(q['g']);lz=(X-q['x'])*s_+(Z-q['z'])*c;lx=(X-q['x'])*c-(Z-q['z'])*s_;at=(lz<-19)&(lz>-46)&(lx>-34)&(lx<42);Hp=np.where(at,y+5.9+np.clip(H-y-5.9,-.5,np.maximum(0,-lz-34)*.6),Hp)
-    H=np.where(dd<14,Hp*libre+H*(1-libre),H);lug[n_]=round(y+(0 if n_.startswith('puerto') or n_ in('florido','farola_rif','quemado_club','quemado_hotel','hotel_mohamed_v','villa_roca') else .14),2)
+    H=np.where(dd<14,Hp*libre+H*(1-libre),H);lug[n_]=round(y+(0 if n_.startswith('puerto') or n_ in('florido','farola_rif','quemado_club','quemado_hotel','hotel_mohamed_v','villa_roca') else -.11 if n_=='parque' else .14),2) # el albero del parque va 12 cm por debajo de la calzada
 # --- delante del club y del hotel del Quemado la arena baja limpia hasta la orilla
 for n_ in('quemado_club','quemado_hotel'):
     q=HU[n_];c,s_=math.cos(q['g']),math.sin(q['g']);lz=(X-q['x'])*s_+(Z-q['z'])*c;lx=(X-q['x'])*c-(Z-q['z'])*s_;P_=np.array(q['p']);l_=[(a-q['x'])*c-(b-q['z'])*s_ for a,b in P_];w0,w1=min(l_)-6,max(l_)+6;f=np.clip((lx-w0)/6+1,0,1)*np.clip((w1-lx)/6+1,0,1);H=np.where((lz>-3)&(lz<45)&(f>0)&T,np.minimum(H,q['y']+.1-np.clip(lz,0,60)*.03+(1-f)*4),H)

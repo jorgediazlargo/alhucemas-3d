@@ -6,7 +6,7 @@ export class Guia {
     this.J = J; this.d = d; this.t = 0; this.v = 1; this.k = -1; this.off = [0, 0]; this.c = d.k || 5; this.calmo = matchMedia('(prefers-reduced-motion:reduce)').matches; this.listo = bin.then(b => { this.m = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) })
     this.tramos = []; let a = 0; for (const e of [...d.cortes || [], d.n - 1]) { this.tramos.push([a, e]); a = e + 1 } // entre dos tramos hay un fundido
     try { this.apunte = JSON.parse(localStorage.getItem(CAJON)) } catch {}
-    $('#rotulo .mandos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const g = b.dataset.g; if (g === 'pausa') this.pausa(); if (g === 'ant') this.salta(this.t - this.d.paradas[Math.max(0, this.k)].t0 > 5 ? this.k : this.k - 1, -1); if (g === 'sig') this.salta(this.k + 1, 1); if (g === 'libre') { J.quedate(); J.ui.aviso('Para seguir el paseo, pulse <b>Paseo</b>.', 5000) } if (g === 'doc') { const q = $('#rotulo .doc'); q.hidden = !q.hidden; $('#rotulo').classList.toggle('nota', !q.hidden); b.setAttribute('aria-expanded', String(!q.hidden)); if (!q.hidden) { this.pausa(true); q.scrollIntoView({ block: 'nearest' }) } } })
+    $('#rotulo .mandos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const g = b.dataset.g; if (g === 'pausa') this.pausa(); if (g === 'ant') this.salta(this.t - this.d.paradas[Math.max(0, this.k)].t0 > 5 ? this.k : this.k - 1, -1); if (g === 'sig') this.salta(Math.max(0, this.k) + 1, 1); if (g === 'libre') { J.quedate(); J.ui.aviso('Para seguir el paseo, pulse <b>Paseo</b>.', 5000) } if (g === 'doc') { const q = $('#rotulo .doc'); q.hidden = !q.hidden; $('#rotulo').classList.toggle('nota', !q.hidden); b.setAttribute('aria-expanded', String(!q.hidden)); if (!q.hidden) { this.pausa(true); q.scrollIntoView({ block: 'nearest' }) } } })
   }
 
   // --- dónde se quedó: se apunta la parada y los segundos, por si otro día cambia el recorrido ---
@@ -24,9 +24,9 @@ export class Guia {
       if (J.modo !== 'paseo') { this.saltando = false; $('#velo p').textContent = ''; return } if (this.otra !== null) { k = this.otra; this.otra = null } const q = P[k]; this.hacia = k; di(q)
       this.t = q.t0 + 0.01; this.ve = 1; this.off = [0, 0]; this.pausa(false); J.ponHora(q.h); this.mueve(0); J.te.actualiza(J.cam.position, true); J.aparta(26); const t0 = performance.now(); const pasa = () => performance.now() - t0
       while (this.otra === null && J.modo === 'paseo' && J.te.falta(pasa() < 1800 ? 60 : pasa() < 3500 ? 34 : 12) >= 1 && pasa() < 9000) await espera(50) // lo de lejos ya está en volúmenes: con lo de alrededor basta para levantar el velo
-      if (this.otra === null) break
+      if (this.otra !== null) continue; if (J.modo === 'paseo') { J.aparta(26); if (!await destapa(() => this.otra === null)) continue } break // si pulsan justo al ir a levantar el velo, se queda echado y se va al siguiente
     }
-    if (J.modo === 'paseo') { J.aparta(26); await destapa() } this.saltando = false; setTimeout(() => { if (!d.classList.contains('si')) $('#velo p').textContent = '' }, 500) }
+    this.saltando = false; setTimeout(() => { if (!d.classList.contains('si')) $('#velo p').textContent = '' }, 500) }
   fin () { this.pausa(true); this.olvida(); this.acabo = true; this.J.quedate(); this.J.ui.despedida() }
   pose (t) { const { hz, n } = this.d; const m = this.m; const C = this.c; const u = Math.max(0, Math.min(n - 1.001, t * hz)); let i = u | 0; let f = u - i; const [a0, b0] = this.tramos.find(r => i <= r[1]) || [0, n - 1]; if (i >= b0) { i = b0; f = 0 } const o = []; for (let c = 0; c < C; c++) { const p = k => m[Math.max(a0, Math.min(b0, k)) * C + c]; const a = p(i - 1); const b = p(i); const d = p(i + 1); const e = p(i + 2); o.push(b + 0.5 * f * (d - a + f * (2 * a - 5 * b + 4 * d - e + f * (3 * (b - d) + e - a)))) } return C > 5 && innerWidth < innerHeight ? [o[0], o[1], o[2], o[5], o[6]] : o }
   mueve (dt) {
@@ -45,5 +45,5 @@ export class Guia {
   lugar () { const P = this.d.paradas; const q = P[Math.max(0, this.k)]; return q ? q.t.replace(/, «el parque»/, '') : '' }
 }
 export async function cubre () { const v = $('#velo'); v.classList.add('si'); await espera(470); const t = performance.now(); while (+getComputedStyle(v).opacity < 0.99 && performance.now() - t < 1500) await espera(30); cubre.tapado = true } // en un aparato lento el fundido tarda más que el reloj: se espera a que tape de verdad
-export async function destapa () { cubre.tapado = false; const f = () => new Promise(s => { requestAnimationFrame(s); setTimeout(s, 400) }); await f(); await f(); $('#velo').classList.remove('si') } // con el velo echado no se dibuja, todo el aparato es para cargar; antes de levantarlo se pinta el sitio entero
+export async function destapa (sigue = () => true) { cubre.tapado = false; const f = () => new Promise(s => { requestAnimationFrame(s); setTimeout(s, 400) }); await f(); await f(); if (!sigue()) { cubre.tapado = true; return false } $('#velo').classList.remove('si'); return true } // con el velo echado no se dibuja, todo el aparato es para cargar; antes de levantarlo se pinta el sitio entero
 export { corto, GR }
