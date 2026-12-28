@@ -17,9 +17,9 @@ const estorbos = () => { if (EST) return EST; EST = new Map(); const J = JSON.pa
   const di = console.log; console.log = () => {}; try { for (const o of objetos()) if (!VERDE.test(o.id)) mete(o.x, o.z, /casa|bungalow/.test(o.id) ? 9 : 2.5) } finally { console.log = di }
   const linea = (L, r) => { for (let i = 0; i < L.length - 1; i++) { const [a, b] = [L[i], L[i + 1]]; const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)); for (let k = 0; k <= n; k++) mete(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, r) } }
   for (const L of [...J.muros, ...J.bancales]) linea(L, 2.6); linea(J.escalera, 4); linea(J.carretera, 6); return EST }
-const libre = (x, z) => { const E = estorbos(); let m = 1; const i = Math.floor(x / 16); const j = Math.floor(z / 16); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const [p, q, r] of E.get(a + ',' + b) || []) m = Math.min(m, pr(r * 0.6, r * 0.6 + 4, Math.hypot(x - p, z - q))); return m }
+export const libre = (x, z) => { const E = estorbos(); let m = 1; const i = Math.floor(x / 16); const j = Math.floor(z / 16); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const [p, q, r] of E.get(a + ',' + b) || []) m = Math.min(m, pr(r * 0.6, r * 0.6 + 4, Math.hypot(x - p, z - q))); return m }
 const GI = Array.from({ length: 12 }, (_, i) => [Math.cos(i * Math.PI / 6), Math.sin(i * Math.PI / 6)])
-const enMonte = (x, z) => { const c = clase(x, z); return c === null || c === 'monte' }
+export const enMonte = (x, z) => { const c = clase(x, z); return c === null || c === 'monte' }
 export function cuesta (x, z, d = 4) { const a = (altura(x + d, z) - altura(x - d, z)) / (2 * d); const b = (altura(x, z + d) - altura(x, z - d)) / (2 * d); return [a, b, Math.hypot(a, b)] }
 const memoP = new Map()
 export function peso (x, z) { // 0: no se toca · 1: peña viva
@@ -37,16 +37,16 @@ export function mueve (p, w, lej = 0) { // p: punto de la malla de siempre · w:
   if (w <= 0.004) return p
   const [x, y, z] = p; const [gx, gz, s] = cuesta(x, z, 6); const l = s || 1; const ox = -gx / l; const oz = -gz / l; const cot = 1 / Math.max(s, 0.75)
   // estratos: buzan hacia el mar y hacia el este; cada paquete, su grueso
-  const e = y + x * 0.16 - z * 0.10 + (r3(x / 31, y / 60, z / 31) - 0.5) * 9; const cont = (r3(x / 17 + 7, y / 12, z / 17) - 0.5) * 2
+  const e = y + x * 0.16 - z * 0.10 + (r3(x / 45, y / 80, z / 45) - 0.5) * 7; const cont = (r3(x / 17 + 7, y / 12, z / 17) - 0.5) * 2
   const repisa = (P, k) => { const u = e / P + k; const f = u - Math.floor(u); const c = 0.62 + 0.2 * h3(Math.floor(u), k * 9 | 0, 3); return P * ((f < c ? f / c * 0.16 : 0.16 + (f - c) / (1 - c) * 0.84) - f) * cot } // tajo y repisa: abajo casi a plomo, arriba tendida
   const rota = pr(0.36, 0.66, r3(x / 21 + 50, y / 19, z / 21)) // aquí la pared está entera, allí muy partida
   let h = -(Math.max(-3.4, repisa(11, 0.3) * (0.55 + 0.5 * cont)) + Math.max(-1.2, repisa(3.3, 0.7)) * (0.5 - 0.45 * cont) * (0.3 + 0.7 * rota)) - 1.6 // hacia fuera es positivo
   // contrafuertes altos y, entre ellos, canales de arriba abajo
-  h += (r3(x / 26 + 3, y / 60, z / 26) - 0.5) * 3.6 + bloques(x / 7.5, e / 19 + 0.4, z / 7.5, 3, 1.1, 2.0) * 2.6
-  const c1 = 1 - Math.abs(2 * r3(x / 7.4, y / 55, z / 7.4 + 11) - 1); h -= 1.9 * pr(0.70, 1, c1) * (0.4 + r3(x / 23, y / 23, z / 23 + 5))
-  h += bloques(x / 3.4, e / 5.2, z / 3.4, 1, 1.1, 1.7) * (0.75 + 1.0 * rota)
+  h += (r3(x / 26 + 3, y / 60, z / 26) - 0.5) * 2.6 + bloques(x / 6.6, e / 15 + 0.4, z / 6.6, 3, 1.3, 2.1) * 3.5
+  const c1 = 1 - Math.abs(2 * r3(x / 7.4, y / 55, z / 7.4 + 11) - 1); h -= 1.5 * Math.max(0, (c1 - 0.78) / 0.22) * (0.4 + r3(x / 23, y / 23, z / 23 + 5))
+  h += bloques(x / 3.4, e / 5.2, z / 3.4, 1, 1.1, 1.7) * (1.0 + 1.0 * rota)
   let v = 0
-  if (!lej) { const c2 = 1 - Math.abs(2 * r3(x / 2.6 + 40, y / 17, z / 2.6) - 1); h -= 0.55 * pr(0.66, 1, c2) * (1.3 - rota); const q = bloques(x / 1.5, e / 1.9, z / 1.5, 2, 1.3, 1.5); h += q * (0.32 + 0.7 * rota); v = q * 0.12 }
+  if (!lej) { const c2 = 1 - Math.abs(2 * r3(x / 2.6 + 40, y / 17, z / 2.6) - 1); h -= 0.4 * Math.max(0, (c2 - 0.8) / 0.2) * (1.3 - rota); const q = bloques(x / 1.5, e / 1.9, z / 1.5, 2, 1.3, 1.5); h += q * (0.32 + 0.7 * rota); v = q * 0.12 }
   h *= w; const n = Math.hypot(1, 0.55 / Math.max(s, 0.6)); const u = h / n
   return [x + ox * u, y + (u * 0.55 / Math.max(s, 0.6) + v) * w * pr(0.4, 3, y), z + oz * u]
 }
