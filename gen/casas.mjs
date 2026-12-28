@@ -5,8 +5,10 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Malla } from './malla.mjs'
 import * as B from './ligero.mjs'
-import { pano } from './fachadas/_vivienda.mjs'
+import { pano, recerco } from './fachadas/_vivienda.mjs'
 import { HUECO } from './hojas.mjs'
+import { lateral, trasera, desconchon, gestos, sueloAzotea, alberca, gastaTendedero } from './muros.mjs'
+export { lateral, desconchon }
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url))
 export const FACHADAS = {}
@@ -74,30 +76,12 @@ function tapado (c, l, d = 0.5) { // hasta qué cota tapan los vecinos el lado l
 const mundo = (l, x, z) => { const n = nor(l); const w = largo(l) || 1; const u = [(l[0][0] - l[1][0]) / w, (l[0][1] - l[1][1]) / w]; return [l[1][0] + u[0] * x + n[0] * z, l[1][1] + u[1] * x + n[1] * z] } // de coordenadas de fachada a mundo
 const suelos = (l, y0, piso) => (x, z = 0.6) => Math.max(piso(...mundo(l, x, z)), z < 0.9 ? piso(...mundo(l, x, z + 0.35)) : -1e9) - y0 // acera respecto al suelo de la casa
 
-// Lateral a otra calle o a un patio: mismos colores y altura que la fachada, con ventanas normales. S(x): el terreno de fuera, respecto al suelo de la casa.
-// La puerta va donde el terreno la deja, con su umbral a la cota de la acera; las ventanas que quedarían enterradas se acortan o se quitan, y el zócalo baja a escalones con la calle.
-export function lateral (M, w, { alto, pl = 1, pared, zoc, P, r, puerta = true, pre = 0.8, reja = true, car, denso = 1, base = -1, cornisa = true, S = () => -0.1 }) {
-  const h0 = (alto - 0.2 - (pl - 1) * 3.2); const n = w < 2.2 ? 1 : Math.max(1, Math.round(w / (3.1 / denso))); const a = w / n; const vw = Math.min(0.95, w - 0.7); const ip = puerta ? Math.floor(r() * n) : -1; const hz = zoc[2]; const H = []
-  const G = Array.from({ length: n }, (_, i) => { const l = [0.1, 0.35, 0.65, 0.9].map(t => S(a * (i + t))); return [Math.min(...l), Math.max(...l)] }); const cerca = G.map((_, i) => i).sort((p, q) => Math.abs(p - ip) - Math.abs(q - ip)); const dp = i => Math.max(S(a * (i + 0.5) - 0.4), S(a * (i + 0.5) + 0.4))
-  const p = puerta ? cerca.find(i => dp(i) < 0.4 && dp(i) > -0.95) ?? -1 : -1; const ps = puerta && p < 0 ? cerca.find(i => dp(i) < -2.35) ?? -1 : -1; const pw = Math.min(1, w - 0.6)
-  if (w > 1.5) for (let i = 0; i < n; i++) {
-    const x = (i + 0.5) * a; for (let k = 0; k < pl; k++) { const u = r(); if (!k && i === p) { const y = dp(i) + 0.1; const t = lim(y + 2.35, 2.35, Math.max(2.4, h0 - 0.25)); H.push({ x: x - pw / 2, y, w: pw, h: t - y, p: 1 }); continue } if (u > 0.86) continue; let y = k ? h0 + (k - 1) * 3.2 + 0.95 : Math.max(1.02, hz + 0.05); const t = y + (k ? 1.5 : 1.45); if (y < G[i][1] + 0.4) y = G[i][1] + 0.4; if (t - y > 0.6) H.push({ x: x - vw / 2, y, w: vw, h: t - y }) }
-    if (i === ps) H.push({ x: x - pw / 2, y: dp(i) + 0.1, w: pw, h: 2.1, p: 1 }); else if (G[i][1] < -1.7) H.push({ x: x - 0.32, y: -0.95, w: 0.64, h: 0.55, s: 1 }) // semisótano
-  }
-  const tipo = r() < 0.5 ? 'persiana' : r() < 0.5 ? 'postigo' : 'vidriera'; const g0 = Math.min(...G.map(g => g[0])); const g1 = Math.max(...G.map(g => g[1])); const Z = G.map(g => g1 - g0 < 0.45 ? hz + Math.max(0, g1) : hz + Math.round(g[1] / 0.3) * 0.3)
-  for (let i = 0; i < n;) { let j = i + 1; while (j < n && Z[j] === Z[i]) j++; const zt = lim(Z[i], base + 0.1, alto); pano(M, i * a, j * a, [[base, zt, zoc[0], zoc[1]], [zt, alto + pre, ...pared]], H.filter(h => h.x > i * a - 0.01 && h.x < j * a), { prof: 0.16, corte: false }); i = j }
-  for (const h of H) if (h.p) B.puerta(M, h, { color: car, paneles: 2, prof: 0.15, montante: h.h > 2.75 ? h.h - 2.3 : 0, suelo: Math.min(S(h.x), S(h.x + h.w)) }); else B.ventana(M, h, h.s ? { tipo: 'vidriera', color: car, reja: true, prof: 0.12, alfeizar: false } : { tipo, postigo: car, color: '#e4dfd0', reja: reja && h.y < G[Math.min(n - 1, Math.floor(h.x / a))][1] + 2.2, bajada: 0.3 + r() * 0.6, prof: 0.13 })
-  if (cornisa) P.cornisa(M, [[0, 0], [w, 0]], alto - 0.18, { sale: 0.12, alto: 0.18, color: pared[1] })
-}
-
 function cotas (c, altura, piso = altura) { // edificios exentos. y0: suelo de la casa, a ras de la acera de su frente; yb: hasta dónde bajan los muros
   const L = lados(c.p); const l = L[c.fr[0] ?? 0]; const w = largo(l); const F = [0.05, 0.3, 0.5, 0.7, 0.95].map(t => Math.max(piso(...mundo(l, w * t, 0.5)), piso(...mundo(l, w * t, 1)))); const T = [...c.p, cen(c.p), ...L.map(centroL)].map(q => altura(...q))
   return [Math.max((Math.max(...F) + F[2]) / 2 + 0.1, Math.max(...T) - 1), Math.min(...F, ...T) - 0.7]
 }
-// Desconchón: parche irregular que enseña el barro o el ladrillo de debajo de la cal
-export function desconchon (M, x, y, a, b, r, k = 0) { const n = 7; const p = Array.from({ length: n }, (_, i) => { const t = i / n * 6.2832; const q = 0.65 + r() * 0.5; return [x + Math.cos(t) * a * q, y + Math.sin(t) * b * q, 0.02] }); if (M.lod) return; M.mat(...[['revoco', '#c9b698'], ['ladrillo', '#b9a08c'], ['cal_vieja', '#d9cdb8']][k % 3]); for (let i = 1; i < n - 1; i++) M.tri(p[0], p[i], p[i + 1]) }
 export function tendedero (M, x, y, w, r) { // cuerda entre dos palomillas y ropa
-  if (M.lod) return; const z = 0.5; M.mat('metal', '#6a5a4a'); for (const X of [x, x + w]) M.caja(X - 0.012, y, 0, X + 0.012, y + 0.025, z, 't'); M.mat('liso', '#d9d4c6').caja(x, y + 0.005, z - 0.03, x + w, y + 0.018, z - 0.018, 'id')
+  if (M.lod) return gastaTendedero(x, w, r); const z = 0.5; M.mat('metal', '#6a5a4a'); for (const X of [x, x + w]) M.caja(X - 0.012, y, 0, X + 0.012, y + 0.025, z, 't'); M.mat('liso', '#d9d4c6').caja(x, y + 0.005, z - 0.03, x + w, y + 0.018, z - 0.018, 'id')
   let u = x + 0.12; while (u < x + w - 0.4) { const a = Math.min(0.35 + r() * 0.6, x + w - 0.05 - u); const b = 0.45 + r() * 0.7; const s = 0.03 + r() * 0.06; M.mat('tela', ['#f7f5ef', '#f7f5ef', '#eef1f4', '#b9cbd8', '#d8b9a8', '#e4d9a8', '#c98f86'][Math.floor(r() * 7)]); dos(M, [u, y - b, z + s], [u + a, y - b, z + s * 1.4], [u + a, y + 0.01, z - 0.024], [u, y + 0.01, z - 0.024]); u += a + 0.05 + r() * 0.25 }
 }
 export function casa (M, c, altura, { P, azar, piso = altura }) {
@@ -122,7 +106,7 @@ const alza = (S, v) => (S(v.x + 0.1) + 2 * S(v.x + v.w / 2) + S(v.x + v.w - 0.1)
 export const plomo = (c) => { const { y0 } = plan(c); return y0 }
 // Pega la fachada al terreno: los muros bajan hasta yb y lo que le falta a cada puerta (ya acomodada) son peldaños.
 function asienta (T, S, yb) {
-  const p = T.pos; for (let j = 0; j < T.nv; j++) { const y = p[j * 3 + 1]; const z = p[j * 3 + 2]; let d = 0; if (Math.abs(y + 1) < 0.02) d = yb - y; else if (z > 0.06 && z < 1.3 && y < -0.12) d = Math.min(0, S(p[j * 3], z) - 0.14 - y); if (d) { p[j * 3 + 1] += d; if (Math.abs(T.nor[j * 3 + 1]) < 0.5) T.uv[j * 2 + 1] += d } }
+  const p = T.pos; for (let j = 0; j < T.nv; j++) { const y = p[j * 3 + 1]; const z = p[j * 3 + 2]; let d = 0; if (Math.abs(y + 1) < 0.02) d = yb - y; else if (z > 0.06 && z < 1.3 && y < -0.12 && !T.vanos.some(v => v.s != null && y > (v.pie ?? v.y) - 0.07 && p[j * 3] > v.x - 0.4 && p[j * 3] < v.x + v.w + 0.4)) d = Math.min(0, S(p[j * 3], z) - 0.14 - y); if (d) { p[j * 3 + 1] += d; if (Math.abs(T.nor[j * 3 + 1]) < 0.5) T.uv[j * 2 + 1] += d } }
   if (!T.lod) for (const v of T.vanos) if (v.s != null) { const pie = v.pie ?? v.y; if (pie - v.s > 0.2) B.peldanos(T, v.x, v.x + v.w, pie, Math.min(v.s, S(v.x, 0.9), S(v.x + v.w, 0.9)), { z0: v.sale || 0.3 }) }
 }
 export const mide = { pintada, plan, esPuerta, alza, suelos, tapado, lateral } // para las pruebas (herramientas/puertas.mjs)
@@ -137,52 +121,41 @@ function vivienda (M, c, altura, { P, azar, r, piso }) {
   }
   pon(F, c.fr[0]); const calle = new Set(c.fr); const plr = Math.max(1, Math.round((alto - 0.9) / 3.25))
   const vale = (G, i) => { if (!G || Math.abs(G.R.alto - alto) > 0.06) return false; const s = S(i); return G.T.vanos.every(v => { if (Math.abs(v.z) > 0.4 || v.y > 2.2) return true; const d = v.y - alza(s, v); return esPuerta(v) ? d > -0.3 && d < 0.95 : d > 0.1 }) } // una segunda fachada sólo si sus huecos no quedan enterrados ni colgados
+  const N = L.length; const dobla = (i, j, s) => { const a = nor(L[i]); const b = nor(L[j]); const k = (a[0] * b[1] - a[1] * b[0]) * s; return !calle.has(j) || k < 0.02 ? 0 : a[0] * b[0] + a[1] * b[1] < 0 ? 1 : k }; let D = null
   for (const i of c.fr.slice(1)) {
     const w = largo(L[i]); let G = null
     if (i !== c.ch && !est.reserva && c.t !== 'comercio' && w >= est.ancho[0] && w <= est.ancho[1]) { G = pintada(c, est, i, M.lod, S(i)); if (!vale(pintada(c, est, i, 0), i)) G = null }
     if (G) { pon(G, i); continue }
     if (est.reserva && w > 3.4 && r() < 0.6 && vale(pintada(c, est, i, 0), i)) { pon(pintada(c, est, i, M.lod, S(i)), i); continue }
-    enLado(M, L[i], y0, () => { lateral(M, w, { alto, pl: plr, pared: K.pared, zoc: K.zoc, P, r, car, puerta: i === c.ch || r() < 0.5, pre, base, S: S(i), cornisa: !moro, denso: moro ? 0.7 : 1 }); M.mat(...K.pared).caja(0, alto, -0.2, w, alto + pre, 0, 'fb') })
+    if (!D) { const Q = pintada(c, est, c.fr[0], 0); D = gestos(Q.T, Q.w, Math.max(1, Math.ceil(Q.w / est.ancho[1] - 0.02))) } const pl1 = D.cima > alto ? Math.min(1.5, Math.max(0.3, D.cima - alto)) : pre; const [sig, ant] = [(i + 1) % N, (i + N - 1) % N] // el lateral sigue la pintura, las molduras y el pretil de la fachada
+    enLado(M, L[i], y0, () => { lateral(M, w, { alto, pl: plr, pared: K.pared, zoc: K.zoc, P, r, car, puerta: i === c.ch || r() < 0.5, pre: pl1, base, S: S(i), denso: moro ? 0.7 : 1, D, pobre: moro, guia: [sig === c.fr[0], ant === c.fr[0]], vuelta: [dobla(i, sig, 1), dobla(i, ant, -1)] }); M.mat(...(D.tramos ? D.tramos[D.tramos.length - 1].slice(2) : K.pared)).caja(0, alto, -0.2, w, alto + pl1, 0, 'fb') })
   }
   // medianeras y trasera
-  const m0 = r(); const mv = m0 < 0.17 ? ['ladrillo', '#b3a08e'] : m0 < 0.36 ? ['revoco', ['#cbbda6', '#d3c8b6', '#c4b39a'][Math.floor(m0 * 97) % 3]] : m0 < 0.55 ? ['cal_vieja', '#f1ebde'] : K.pared; const hp = c.cu ? sueloPatio(c, y0, altura) - y0 : 0
+  const m0 = r(); const hp = c.cu ? sueloPatio(c, y0, altura) - y0 : 0
   L.forEach((l, i) => {
     if (calle.has(i)) return; const w = largo(l); if (w < 0.05) return; const n = nor(l); const m = centroL(l); const patio = c.cu && dentro(c.cu, m[0] + n[0] * 0.6, m[1] + n[1] * 0.6)
     enLado(M, l, y0, () => {
-      if (patio && w > 1.6) { lateral(M, w, { alto, pl: plr, pared: K.pared, zoc: ['cal', '#d9d3c4', 0.5], P, r, car, pre, reja: false, denso: 0.8, cornisa: false, base, S: () => hp }); if (w > 3 && r() < 0.4) tendedero(M, w * 0.12, plr > 1 ? alto - 1.15 : 2.35, Math.min(3.2, w * 0.7), r) } else trasera(M, w, base, alto + pre, patio ? -1e9 : tapado(c, l) - y0, i => suelos(l, y0, altura)(i), mv, K, plr, r)
+      if (patio && w > 1.6) { lateral(M, w, { alto, pl: plr, pared: K.pared, zoc: ['cal', '#d9d3c4', 0.5], P, r, car, pre, reja: false, denso: 0.8, cornisa: false, base, S: () => hp }); if (w > 3 && r() < 0.4) tendedero(M, w * 0.12, plr > 1 ? alto - 1.15 : 2.35, Math.min(3.2, w * 0.7), r) } else trasera(M, w, base, alto + pre, patio ? -1e9 : tapado(c, l) - y0, suelos(l, y0, altura), m0 < 0.55, m0 < 0.17, K, plr, r, tendedero)
       M.mat(...K.pared).caja(0, alto, -0.18, w, alto + pre, 0, 'fb' + (M.lod ? 'id' : ''))
     })
   })
-  const az = r(); M.mat(...(az < 0.36 ? ['azotea', ['#c2aa98', '#b8a596', '#cbb6a4'][Math.floor(r() * 3)]] : az < 0.8 ? ['hormigon', '#c4beb2'] : ['cal_vieja', '#e6e0d2'])).poligono(c.p, y0 + alto)
-  azotea(M, c, y0 + alto, L[c.fr[0]], pre, { P, r, K, car })
+  const az = r(); if (az < 0.36) r(); const qz = azar(c.s + 9001); M.mat(...sueloAzotea(qz)).poligono(c.p, y0 + alto)
+  azotea(M, c, y0 + alto, L[c.fr[0]], pre, { P, r, K, car, q: qz })
   if (c.cu) patio(M, c, y0, yb, altura, { P, r, K, car })
   return luces
 }
 
-// Medianera o muro trasero. tapa: hasta dónde lo cubre el vecino. Lo que queda al aire lleva ventanucos, la marca de la casa que hubo, desconchones, chorretones y una bajante.
-function trasera (M, w, yb, top, tapa, S, mv, K, pl, r) {
-  const g = Math.max(S(0.2), S(w / 2), S(w - 0.2)); const y0 = Math.max(tapa, Math.min(g, S(w / 2))); const libre = top - y0; M.mat(...mv); if (M.lod || w < 0.9 || libre < 0.7) { plano(M, 0, yb, w, top); return }
-  const v0 = M.nv; const H = []; const suelo = tapa > -1e8 ? tapa : g; if (w > 2.4) for (let k = 0; k < pl; k++) { const y = 1.75 + k * 3.2; if (y < suelo + 0.6 || y > top - 1.7) continue; const n = Math.max(1, Math.round(w / 5)); for (let i = 0; i < n; i++) if (r() < 0.45) H.push({ x: w * (i + 0.25 + r() * 0.4) / n, y: y + r() * 0.2, w: 0.5, h: 0.6 + (r() < 0.3 ? 0.35 : 0) }) }
-  const marca = w > 3 && libre > 2.4 && mv !== K.pared && r() < 0.6; const ym = marca ? y0 + 0.5 + r() * Math.min(2, libre - 1.6) : 0; pano(M, 0, w, marca ? [[yb, ym, ...mv], [ym, top, ...K.pared]] : [[yb, top, ...mv]], H, { prof: 0.2, corte: false }); correUV(M, v0, r() * 2.4, r() * 2.4)
-  for (const h of H) { M.mat('liso', '#2b2f31'); plano(M, h.x, h.y, h.x + h.w, h.y + h.h, -0.18); if (r() < 0.5) { M.mat('madera', '#8a7a62'); plano(M, h.x, h.y, h.x + h.w * 0.5, h.y + h.h, -0.13) } else B.reja(M, h.x, h.y, h.w, h.h, -0.05, { cada: 0.17 }) }
-  if (libre < 1.6 || w < 2) return
-  for (let k = Math.min(3, Math.round(w * libre / 26 * (0.5 + r()))); k > 0; k--) { const a = 0.3 + r() * 0.6; const x = a * 1.2 + r() * (w - a * 2.4); const y = y0 + 0.4 + r() * (libre - 1.2); if (x > 0 && !H.some(h => Math.abs(h.x + 0.25 - x) < a + 0.4 && Math.abs(h.y + 0.3 - y) < a + 0.5)) desconchon(M, x, y, a, a * (0.5 + r() * 0.5), r, mv[0] === 'ladrillo' ? 2 : Math.floor(r() * 3)) }
-  M.mat('cal_vieja', '#d3c9b6'); for (let k = Math.round(w / 4 * r()); k > 0; k--) { const x = 0.3 + r() * (w - 0.7); const a = 0.08 + r() * 0.14; const b = 0.5 + r() * 0.9; M.tri([x, top - 0.12, 0.02], [x + a * 0.5, top - b, 0.02], [x + a, top - 0.12, 0.02]) } // chorretones bajo el pretil
-  if (r() < 0.5) { const x = r() < 0.5 ? 0.25 : w - 0.25; M.mat('chapa', '#a9a599').tubo([[x, Math.max(yb, y0 - 0.2), 0.06], [x, top - 0.75, 0.06]], 0.045, 4) }
-  if (tapa < -1e8 && w > 4 && r() < 0.3) tendedero(M, w * 0.2, Math.max(2.3, g + 2.3), 2.6, r)
-}
-
-function azotea (M, c, y, l, pre, { P, r, K, car }) {
+function azotea (M, c, y, l, pre, { P, r, K, car, q: qz }) {
   const w = largo(l); const n = nor(l); const g = Math.atan2(n[0], n[1]); const p = mete(c.p, 0.35); const C = Math.cos(g); const S = Math.sin(g); const W = (x, z) => [l[1][0] + C * x + S * z, l[1][1] - S * x + C * z]; const ocup = []; const moro = c.t === 'moro'
   const cabe = (a, b, x, z) => [[x, z], [x + a, z], [x + a, z - b], [x, z - b], [x + a / 2, z - b / 2]].every(q => dentro(p, ...W(...q))) && !ocup.some(o => x < o[0] + o[2] && x + a > o[0] && z > o[1] - o[3] && z - b < o[1])
   const sitio = (a, b) => { for (let k = 0; k < 9; k++) { const x = 0.35 + r() * Math.max(0, w - a - 0.7); const z = -2.2 - r() * 7; if (cabe(a, b, x, z)) { ocup.push([x - 0.4, z + 0.4, a + 0.8, b + 0.8]); return [x, z] } } return null }
   M.en(l[1][0], y, l[1][1], g, () => {
-    let q
+    let q; let cas = null
     if (moro && c.pl < 2 && r() < 0.4 && (q = sitio(3 + r() * 0.8, 3.2))) { // cuarto alto: un cubo encalado encima del otro
       const a = ocup[ocup.length - 1][2] - 0.8; const [x, z] = q; const h = 2.35 + r() * 0.35; const kp = r() < 0.5 ? K.pared : ['cal', '#faf7ef']; const v = { x: a * 0.62, y: 1.05, w: 0.55, h: 0.65 }; const u = { x: a * 0.18, y: 0.04, w: 0.8, h: 1.85 }
       if (M.lod) M.mat(...kp).caja(x, 0, z - 3.2, x + a, h + 0.3, z, 'b'); else { M.en(x, 0, z, 0, () => { pano(M, 0, a, [[0, h + 0.3, ...kp]], [u, v], { prof: 0.2, corte: false }); B.puerta(M, u, { color: car, hojas: 1, paneles: 1, prof: 0.14, suelo: 0.02 }); M.mat('liso', '#2b2f31'); plano(M, v.x, v.y, v.x + v.w, v.y + v.h, -0.18) }); M.mat(...kp).caja(x, 0, z - 3.2, x + a, h + 0.3, z, 'bfa'); M.caja(x, h, z - 3.2, x + a, h + 0.3, z - 3.02, 'btid'); M.mat('hormigon', '#cfc8ba').cuad([x, h, z], [x + a, h, z], [x + a, h, z - 3.2], [x, h, z - 3.2]); M.mat(...kp); for (const [s, t] of [[x, x + 0.18], [x + a - 0.18, x + a]]) M.caja(s, h, z - 3.02, t, h + 0.3, z - 0.18, 'bft'); M.caja(x, h, z - 0.18, x + a, h + 0.3, z, 'bf') }
     } else if (r() < (c.pl > 1 ? 0.62 : 0.4) && (q = sitio(2.1, 2.7))) {
-      const [x, z] = q; const h = 2.25; M.mat(...K.pared); if (M.lod) M.caja(x, 0, z - 2.7, x + 2.1, h, z, 'b'); else {
+      const [x, z] = q; cas = q; const h = 2.25; M.mat(...K.pared); if (M.lod) M.caja(x, 0, z - 2.7, x + 2.1, h, z, 'b'); else {
         const u = { x: 0.6, y: 0.04, w: 0.8, h: 1.9 }; M.en(x, 0, z, 0, () => { M.muro(0, 0, 2.1, h, [u], { prof: 0.12 }); B.puerta(M, u, { color: car, hojas: 1, prof: 0.1, paneles: 1, suelo: 0.02 }) }); M.mat(...K.pared).caja(x, 0, z - 2.7, x + 2.1, h, z, 'bfa')
         M.mat('cal', '#efeae0').caja(x - 0.1, h, z - 2.8, x + 2.2, h + 0.12, z + 0.1)
       }
@@ -200,6 +173,7 @@ function azotea (M, c, y, l, pre, { P, r, K, car }) {
     if (r() < 0.5 && (q = sitio(0.5, 0.5))) { const [x, z] = q; M.mat(...K.pared).caja(x, 0, z - 0.5, x + 0.5, 1.15, z, 'b'); M.mat('teja', '#b0705a').caja(x - 0.05, 1.28, z - 0.55, x + 0.55, 1.36, z + 0.05); M.mat('liso', '#3a332c').caja(x + 0.08, 1.15, z - 0.42, x + 0.42, 1.28, z - 0.08, 'ab') }
     if (r() < 0.16 && (q = sitio(1.6, 0.5))) { const [x, z] = q; for (let k = 0; k < 3; k++) { M.mat('teja', '#b5694c').cilindro(x + 0.25 + k * 0.5, 0, z - 0.25, 0.11, 0.24, 0.15, 6); M.mat('liso', '#5f7d4a').esfera(x + 0.25 + k * 0.5, 0.42, z - 0.25, 0.2, 5) } }
     if (r() < 0.07 && (q = sitio(1.6, 1.3))) { const [x, z] = q; M.mat('madera', '#a08a68').caja(x, 0, z - 1.2, x + 1.5, 1.3, z, 'b'); M.mat('chapa', '#97958c').caja(x - 0.1, 1.3, z - 1.3, x + 1.6, 1.36, z + 0.1) } // palomar
+    alberca(M, { q: qz, w, cabe, pon: (a, b, x, z) => ocup.push([x - 0.3, z + 0.3, a + 0.6, b + 0.6]), pared: K.pared, area: area(c.p), caseton: cas })
   })
 }
 
@@ -230,9 +204,10 @@ function patio (M, c, y0, yb, altura, { P, r, K, car }) {
 }
 
 // --- edificios exentos ---
+import * as BA from './fachadas/_barrio.mjs'
 function nave (M, c, altura, { P, azar, piso }) {
   const L = lados(c.p); const i = c.fr[0] ?? 0; const l = L[i]; const w = largo(l); const f = largo(L[(i + 1) % 4]); const jefa = gemela.get(c) || c; const r = azar(jefa.s); const q = azar(c.s + 3); const mil = c.z === 'militar' // las pegadas comparten sorteo: misma altura, tejado y zócalo
-  const dosP = jefa.pl > 1; const h = dosP ? 6.4 : 3.5 + r() * 0.7; const car = CARP[Math.floor(r() * CARP.length)]; const pared = r() < 0.8 ? ['cal', '#f6f2e8'] : ['cal_vieja', '#eee6d6']; const zoc = ['cal', mil ? '#97938b' : ['#97938b', '#8f8d88', '#a19b90', '#97938b', '#a9b6c0'][Math.floor(r() * 5)]]; const pico = f * (0.2 + r() * 0.06); const tj = r() < 0.35 ? ['teja', ['#a57a66', '#9c7360', '#ab8672'][Math.floor(r() * 3)]] : ['chapa', ['#a3a096', '#98958a', '#b0aa9c'][Math.floor(r() * 3)]]; const alm = mil && r() < 0.34; const tipo = r() < 0.5 ? 'postigo' : 'vidriera'; const paso = w > 40 ? 3.6 : 3.8; const pw = r() < 0.5 ? 1.2 : 2.6
+  const dosP = jefa.pl > 1; const h = dosP ? 6.4 : 3.5 + r() * 0.7; const car = CARP[Math.floor(r() * CARP.length)]; const pared = r() < 0.8 ? ['cal', '#f6f2e8'] : ['cal', '#efe7d6']; const zoc = ['cal', mil ? '#97938b' : ['#97938b', '#8f8d88', '#a19b90', '#97938b', '#a9b6c0'][Math.floor(r() * 5)]]; const pico = f * (0.2 + r() * 0.06); const tj = r() < 0.35 ? ['teja', ['#a57a66', '#9c7360', '#ab8672'][Math.floor(r() * 3)]] : ['chapa', ['#a3a096', '#98958a', '#b0aa9c'][Math.floor(r() * 3)]]; const alm = mil && r() < 0.34; const tipo = r() < 0.5 ? 'postigo' : 'vidriera'; const paso = 3.6; const pw = r() < 0.5 ? 1.25 : mil ? 1.7 : 2.2; const vh = dosP ? 1.35 : Math.min(1.5, h - 2.15); const cel = r() < 0.4; const fase = r() * 40; const torce = x => Math.sin(x * 0.9 + fase) * 0.045
   // tramos de 10-14 m, cada uno a la cota de su terreno; los que casi coinciden se funden en un cuerpo
   const N = Math.max(1, Math.round(w / 12)); const T = Array.from({ length: N }, (_, k) => { const X = [0.04, 0.35, 0.65, 0.96].map(t => w * (k + t) / N); const a = Math.max(...X.map(x => piso(...mundo(l, x, 0.6)))); const b = Math.max(...X.map(x => piso(...mundo(l, x, -f - 0.6)))); return { x0: w * k / N, x1: w * (k + 1) / N, y: Math.max(a + 0.12, b - 0.5) } })
   const C = []; for (const t of T) { const u = C[C.length - 1]; if (u && Math.max(u.y1, t.y) - Math.min(u.y0, t.y) < 0.35) { u.x1 = t.x1; u.y0 = Math.min(u.y0, t.y); u.y1 = Math.max(u.y1, t.y); u.n++ } else C.push({ x0: t.x0, x1: t.x1, y0: t.y, y1: t.y, n: 1 }) }
@@ -244,21 +219,22 @@ function nave (M, c, altura, { P, azar, piso }) {
       const S = (x, d = 0.6) => { const [a, b] = m(x, d); return piso(...mundo(l, a, b)) - y }; const nt = Math.max(1, tr)
       for (let t = 0; t < nt; t++) {
         const X0 = W * t / nt; const X1 = W * (t + 1) / nt; const g = [0.02, 0.25, 0.5, 0.75, 0.98].map(q => S(X0 + (X1 - X0) * q)); const gm = Math.max(...g); const gn = Math.min(...g); const H = []; const nb = ciego || f < 3 ? 0 : Math.max(1, Math.round((X1 - X0) / p2)); const ip = puerta && t === nt >> 1 ? nb >> 1 : -1
-        for (let j = 0; j < nb; j++) { const x = X0 + (X1 - X0) * (j + 0.5) / nb; if (j === ip) { const s = Math.max(S(x - puerta / 2), S(x + puerta / 2)) + 0.08; H.push({ x: x - puerta / 2, y: s, w: puerta, h: Math.min(yo - 0.5, s + (puerta > 1.6 ? 2.9 : 2.3)) - s, p: 1 }) } else if (gm + 0.95 < 1.95) H.push({ x: x - 0.42, y: Math.max(1.35, gm + 0.95), w: 0.84, h: 2.6 - Math.max(1.35, gm + 0.95), b: 1 }); if (alta) H.push({ x: x - 0.42, y: alta, w: 0.84, h: 1.25 }); if (gn < -2.6 && j !== ip) H.push({ x: x - 0.42, y: gm < -2.2 ? -1.75 : -1.3, w: 0.84, h: gm < -2.2 ? 1.15 : 0.7, b: 1 }) }
-        const zb = gn - 0.6; const z0 = gm - gn > 0.5 ? gm : zb; const z1 = lim(gm + 0.9, zb + 0.2, yo - 0.4); pano(M, X0, X1, [...(z0 > zb ? [[zb, z0, 'piedra', '#b7a894']] : []), [z0, z1, ...zoc], [z1, yo, ...pared]], H, { prof: 0.16, corte: false, ys: [yo - 0.62] })
-        for (const q of H) if (q.p) B.puerta(M, q, { color: car, prof: 0.14, paneles: 2, suelo: Math.min(S(q.x), S(q.x + q.w)) }); else B.ventana(M, q, { tipo, postigo: car, color: '#e4dfd0', prof: 0.13, reja: mil && !!q.b && q.y > 0 })
+        for (let j = 0; j < nb; j++) { const x = X0 + (X1 - X0) * (j + 0.5) / nb; if (j === ip) { const s = Math.max(S(x - puerta / 2), S(x + puerta / 2)) + 0.08; H.push({ x: x - puerta / 2, y: s, w: puerta, h: Math.min(yo - 0.5, s + (puerta > 1.6 ? 2.55 : 2.3)) - s, p: 1 }) } else { const t = 1.1 + vh; const s = Math.max(1.1, gm + 1); if (t - s > 0.55) H.push({ x: x - 0.44, y: s, w: 0.88, h: t - s, b: 1 }) }; if (alta) H.push({ x: x - 0.42, y: alta, w: 0.84, h: 1.25 }); if (gn < -2.6 && j !== ip) H.push({ x: x - 0.42, y: gm < -2.2 ? -1.75 : -1.3, w: 0.84, h: gm < -2.2 ? 1.15 : 0.7, b: 1 }) }
+        const zb = gn - 0.6; const v0 = M.nv; const z0 = gm - gn > 0.5 ? gm : zb; const z1 = lim(gm + 0.9, zb + 0.2, yo - 0.4); pano(M, X0, X1, [...(z0 > zb ? [[zb, z0, 'piedra', '#b7a894']] : []), [z0, z1, ...zoc], [z1, yo, ...pared]], H, { prof: 0.16, corte: false, ys: [yo - 0.62] }); BA.gasta(M, v0, { hz: z1, s: fase + X0, suelo: z1 - 0.3, hondo: -99, k: 0.6, recta: [X0, X1, torce(X0), torce(X1)] })
+        for (const q of H) if (q.p) { BA.hoja(M, q, { color: car, tablas: true }, Math.min(S(q.x), S(q.x + q.w))); recerco(M, q, { color: '#fbf8f0', g: 0.14 }) } else { B.ventana(M, q, { tipo, postigo: car, color: '#e4dfd0', prof: 0.13, alfeizar: false }); if (!M.lod) { M.mat('cal', '#e6dfd0'); plano(M, q.x - 0.06, q.y - 0.06, q.x + q.w + 0.06, q.y, 0.05); M.cuad([q.x - 0.06, q.y, 0.05], [q.x + q.w + 0.06, q.y, 0.05], [q.x + q.w + 0.06, q.y, 0], [q.x - 0.06, q.y, 0]); if (mil && q.b && q.y > 0) B.reja(M, q.x, q.y, q.w, q.h, 0.035, { cada: 0.25 }) } }
         if (M.lod || ciego) continue
-        if (W > 14) { const x = X1 - 0.24; if (t < nt - 1 || !der) { const a = lim(gm, -9, 0) - 0.6; const t1 = yo * 0.62; M.mat(...pared); M.cuad([x, a, 0.42], [x + 0.46, a, 0.42], [x + 0.46, t1, 0.34], [x, t1, 0.34]); M.cuad([x, t1, 0.34], [x + 0.46, t1, 0.34], [x + 0.46, t1 + 0.45, 0], [x, t1 + 0.45, 0]); for (const [e, s] of [[x, -1], [x + 0.46, 1]]) { const v = [[e, a, 0], [e, a, 0.42], [e, t1, 0.34], [e, t1 + 0.45, 0]]; if (s > 0) v.reverse(); M.cuad(...v) } } } // contrafuerte
-        for (let k = q() < 0.7 ? 1 + Math.floor(q() * 2) : 0; k > 0; k--) { const a = 0.35 + q() * 0.6; const x = X0 + 1 + q() * (X1 - X0 - 2); const y = q() < 0.5 ? z1 + 0.15 + a * 0.5 : yo - 0.5 - q() * 0.4; if (!H.some(h => x > h.x - a * 1.2 && x < h.x + h.w + a * 1.2 && y > h.y - a && y < h.y + h.h + a)) desconchon(M, x, y, a, a * 0.55, q, Math.floor(q() * 3)) }
+        if (W > 14 && cel) { const x = X1 - 0.24; if (t < nt - 1 || !der) { const a = lim(gm, -9, 0) - 0.6; const t1 = yo * 0.62; M.mat(...pared); M.cuad([x, a, 0.42], [x + 0.46, a, 0.42], [x + 0.46, t1, 0.34], [x, t1, 0.34]); M.cuad([x, t1, 0.34], [x + 0.46, t1, 0.34], [x + 0.46, t1 + 0.45, 0], [x, t1 + 0.45, 0]); for (const [e, s] of [[x, -1], [x + 0.46, 1]]) { const v = [[e, a, 0], [e, a, 0.42], [e, t1, 0.34], [e, t1 + 0.45, 0]]; if (s > 0) v.reverse(); M.cuad(...v) } } } // contrafuerte
+        if (q() < 0.55) BA.salta(M, q, X0, X1, z1, BA.conCerco(H), 1, zoc[1], { g: Math.max(gm, z0), k: 0.6, suelo: z1 - 0.3 }); if (q() < 0.2) { const a = 0.2 + q() * 0.35; const x = X0 + 1 + q() * (X1 - X0 - 2); const y = z1 + 0.3 + q() * 0.5; if (!H.some(h => x > h.x - a * 1.3 && x < h.x + h.w + a * 1.3)) BA.desconche(M, q, x, y, a, a * 0.55, ['revoco', '#d9ceb9']) }
       }
     }
     const O = { alta: dosP ? 4.5 : 0 }
     enLado(M, l, y, () => {
       M.en(u.x0, 0, 0, 0, () => cara(W, u.n, (x, d) => [u.x0 + x, d], { ...O, puerta: del ? 0 : k % 2 && w > 40 ? 1.2 : pw, ciego: del }))
       M.en(u.x1, 0, -f, Math.PI, () => cara(W, u.n, (x, d) => [u.x1 - x, -f - d], { ...O, ciego: det, puerta: k === C.length >> 1 && !det ? 1.2 : 0 }))
+      if (!M.lod) { const co = [[0, h - 0.5], [0.09, h - 0.42], [0.09, h - 0.32], [0, h - 0.29]]; M.mat('cal', '#fbf8f0'); if (!del) M.moldura(co, [[u.x0, 0], [u.x1, 0]]); if (!det) M.moldura(co, [[u.x1, -f], [u.x0, -f]]) }
       const hastial = (m, ciego, resalta) => { // muro y triángulo de una pieza; el abanico desde el centro evita que la sombra del alero lo ponga gris
-        cara(f, 1, m, { ...O, ciego: ciego || f < 5, p2: 4 }); M.mat(...pared); const c0 = [f / 2, h + pico * 0.38, 0]; const v = M.lod ? [[0, h, 0], [f, h, 0], [f / 2, h + pico, 0]] : [[0, h, 0], [f * 0.25, h, 0], [f * 0.75, h, 0], [f, h, 0], [f * 0.75, h + pico * 0.5, 0], [f / 2, h + pico, 0], [f * 0.25, h + pico * 0.5, 0]]; if (M.lod) M.tri(...v); else v.forEach((p, j) => M.tri(p, v[(j + 1) % v.length], c0))
-        if (!ciego && !M.lod && f > 5) { M.mat('liso', '#2b2f31'); const R = 0.28; const o = Array.from({ length: 8 }, (_, j) => [f / 2 + Math.cos(j * 0.7854) * R, h + pico * 0.42 + Math.sin(j * 0.7854) * R, 0.02]); for (let j = 1; j < 7; j++) M.tri(o[0], o[j], o[j + 1]) } // óculo de ventilación
+        cara(f, 1, m, { ...O, ciego: ciego || f < 5, p2: 3 }); M.mat(...pared); const c0 = [f / 2, h + pico * 0.38, 0]; const v = M.lod ? [[0, h, 0], [f, h, 0], [f / 2, h + pico, 0]] : [[0, h, 0], [f * 0.25, h, 0], [f * 0.75, h, 0], [f, h, 0], [f * 0.75, h + pico * 0.5, 0], [f / 2, h + pico, 0], [f * 0.25, h + pico * 0.5, 0]]; if (M.lod) M.tri(...v); else v.forEach((p, j) => M.tri(p, v[(j + 1) % v.length], c0))
+        if (!ciego && !M.lod && f > 3) hueca(M, f, h, pico, cel, resalta && alm)
         if (resalta && alm) { const e = 4; const p = [[-0.12, h - 0.3], [f + 0.12, h - 0.3]]; const s = (f + 0.24) / 2 / (e + 0.5); for (let j = 0; j <= e; j++) { const y = h + pico * (j + 1) / (e + 1) + 0.35; p.push([f + 0.12 - s * j, y], [f + 0.12 - s * (j + 1), y]) } const R2 = p.slice(2).filter(q => q[0] > f / 2 + 0.01); M.mat(...pared).perfil([p[0], p[1], ...R2, [f / 2 + s / 2, h + pico + 0.35], [f / 2 - s / 2, h + pico + 0.35], ...R2.map(q => [f - q[0], q[1]]).reverse()], 0.0, 0.26) } } // hastial escalonado
       const alto = v => !v || v.y1 < y - 0.02
       if (alto(der)) M.en(u.x1, 0, 0, Math.PI / 2, () => hastial((x, d) => [u.x1 + d, -x], !!der, !der)); if (alto(izq)) M.en(u.x0, 0, -f, -Math.PI / 2, () => hastial((x, d) => [u.x0 - d, -f + x], !!izq, !izq))
@@ -268,32 +244,60 @@ function nave (M, c, altura, { P, azar, piso }) {
     })
   })
 }
+// Hastial de pabellón (fotos 128, 83 y 99): faja que sigue el tejado, imposta a la altura del alero y óculo con cerco o celosía de obra.
+function hueca (M, f, h, pico, cel, escalonado) {
+  M.mat('cal', '#fbf8f0'); M.caja(0, h - 0.5, 0, f, h - 0.36, 0.07, 't'); const u = [f / 2, pico]; const l = Math.hypot(...u); const g = 0.24; const d = [-u[1] / l * g, u[0] / l * g]
+  if (!escalonado) for (const s of [1, -1]) { const X = x => s > 0 ? x : f - x; const a = [0, h - 0.06]; const b = [f / 2, h + pico - 0.06]; const Q = [[X(a[0] - d[0]), a[1] - d[1]], [X(b[0]), b[1] - g * l / u[0]], [X(b[0]), b[1]], [X(a[0]), a[1]]]; const z = 0.06; const q = Q.map(p => [...p, z]); const t = Q.map(p => [...p, 0]); if (s > 0) { M.cuad(...q); M.cuad(t[0], t[1], q[1], q[0]) } else { M.cuad(q[1], q[0], q[3], q[2]); M.cuad(t[1], t[0], q[0], q[1]) } }
+  if (f < 5) return; const x = f / 2; const y = h + pico * 0.38
+  if (cel) { const a = 0.42; const b = 0.3; M.mat('liso', '#2b2f31'); plano(M, x - a, y - b, x + a, y + b, 0.015); M.mat('cal', '#fbf8f0'); for (let i = 0; i <= 4; i++) plano(M, x - a + 2 * a * i / 4 - 0.05, y - b, x - a + 2 * a * i / 4 + 0.05, y + b, 0.035); for (const e of [-b - 0.08, -0.04, b]) plano(M, x - a - 0.05, y + e, x + a + 0.05, y + e + 0.08, 0.05); return }
+  const p = (r, i, z) => [x + Math.cos(i * 0.7854 + 0.3927) * r, y + Math.sin(i * 0.7854 + 0.3927) * r, z]; M.mat('liso', '#2b2f31'); for (let i = 1; i < 7; i++) M.tri(p(0.3, 0, 0.02), p(0.3, i, 0.02), p(0.3, i + 1, 0.02)); M.mat('cal', '#fbf8f0'); for (let i = 0; i < 8; i++) M.cuad(p(0.28, i, 0.04), p(0.42, i, 0.04), p(0.42, i + 1, 0.04), p(0.28, i + 1, 0.04)); plano(M, x - 0.03, y - 0.3, x + 0.03, y + 0.3, 0.035); plano(M, x - 0.3, y - 0.03, x + 0.3, y + 0.03, 0.03)
+}
 function tejado (M, x0, z0, x1, z1, y, h, [m, k]) { // cuatro aguas con alero; x0<x1, z1<z0 (delante z0)
   const w = x1 - x0; const f = z0 - z1; const d = Math.min(w, f) / 2; const A = [x0, y, z0]; const B = [x1, y, z0]; const C = [x1, y, z1]; const D = [x0, y, z1]; const E = w > f ? [x0 + d, y + h, z0 - d] : [x0 + d, y + h, z0 - d]; const F = w > f ? [x1 - d, y + h, z0 - d] : [x0 + d, y + h, z1 + d]; const s = Math.hypot(d, h); M.mat(m, k)
   if (w > f) { M.cuad(A, B, F, E, { uv: [[0, 0], [w, 0], [w - d, s], [d, s]] }); M.cuad(C, D, E, F, { uv: [[0, 0], [w, 0], [w - d, s], [d, s]] }); M.tri(B, C, F, { uv: [[0, 0], [f, 0], [f / 2, s]] }); M.tri(D, A, E, { uv: [[0, 0], [f, 0], [f / 2, s]] }) } else { M.cuad(B, C, F, E, { uv: [[0, 0], [f, 0], [f - d, s], [d, s]] }); M.cuad(D, A, E, F, { uv: [[0, 0], [f, 0], [f - d, s], [d, s]] }); M.tri(A, B, E, { uv: [[0, 0], [w, 0], [w / 2, s]] }); M.tri(C, D, F, { uv: [[0, 0], [w, 0], [w / 2, s]] }) }
   M.mat('cal', '#f2ede2').cuad(D, C, B, A)
 }
-function villa (M, c, altura, { P, azar, r, piso }) { // casa suelta con jardín (viviendas de oficiales y empleados)
-  const L = lados(c.p); const i = c.fr[0] ?? 0; const w = largo(L[i]); const f = largo(L[(i + 1) % 4]); const [y0, yb] = cotas(c, altura, piso); const pl = c.pl; const car = CARP[Math.floor(r() * CARP.length)]; const S = k => suelos(L[k], y0, piso)
-  const pared = r() < 0.75 ? ['cal', '#f9f6ee'] : ['revoco', ['#efe2c6', '#e6e2d0', '#ecd9c9'][Math.floor(r() * 3)]]; const zoc = r() < 0.4 ? ['piedra', '#b7a894', 0.75] : ['cal', '#97938b', 0.8]; const alto = pl * 3.15 + 0.35; const teja = r() < 0.55; const pre = teja ? 0 : 0.6; const luces = []
-  const O = { alto, pl, pared, zoc, P, r, car, pre, base: yb - y0, cornisa: true, denso: 0.95 }
-  L.forEach((l, k) => enLado(M, l, y0, () => { lateral(M, largo(l), { ...O, S: S(k), puerta: k === i || k === (i + 2) % 4 }); if (!teja) M.mat(...pared).caja(0, alto, -0.18, largo(l), alto + pre, 0, 'fb') }))
+function villa (M, c, altura, { P, azar, r, piso }) { // casa suelta con jardín (viviendas de oficiales y empleados; fotos 46 y 36): muros con recerco y contraventanas, porche de arcos o pilares, teja a cuatro aguas o terraza
+  const L = lados(c.p); const i = c.fr[0] ?? 0; const w = largo(L[i]); const f = largo(L[(i + 1) % 4]); const [y0, yb] = cotas(c, altura, piso); const pl = c.pl; const car = CARP[Math.floor(r() * CARP.length)]; const S = k => suelos(L[k], y0, piso); const al = azar(c.s + 9001)
+  const pared = r() < 0.75 ? ['cal', '#f9f6ee'] : ['cal', ['#f1e2c0', '#e9e4cf', '#eed7c5'][Math.floor(r() * 3)]]; const zoc = r() < 0.4 ? ['piedra', '#b7a894', 0.75] : ['cal', al() < 0.3 ? '#a9b6c0' : '#97938b', 0.8]; const alto = pl * 3.15 + 0.35; const teja = r() < 0.55; const pre = teja ? 0 : 0.6; const luces = []; const base = yb - y0
+  const nada = new Malla(M.lod); L.forEach((l, k) => lateral(nada, largo(l), { alto, pl, pared, zoc, P, r, car, pre, base, cornisa: true, denso: 0.95, S: S(k), puerta: k === i || k === (i + 2) % 4 })) // gasta los mismos sorteos que cuando los muros eran laterales: así no se mueve la chimenea
+  const TJ = ['teja', teja ? ['#a87862', '#a0705a', '#ae846e'][Math.floor(r() * 3)] : '#a87862']; const hay = r() < 0.6; const izq = hay ? r() < 0.5 : al() < 0.5; const a = lim(w * 0.42, 2.6, 4.4); const px = w < 8 ? w / 2 : izq ? 0.4 + a / 2 : w - 0.4 - a / 2; const arcos = al() < 0.45; const marco = pared[1] === '#f9f6ee' ? (al() < 0.4 ? '#c9d3d6' : '#e9e3d4') : '#fbf9f2'; const esquina = al() < 0.45 ? ['cal', marco] : null; const contra = al() < 0.75; const fase = al() * 40
+  L.forEach((l, k) => enLado(M, l, y0, () => {
+    const W = largo(l); BA.muro(M, W, { alto, pl, pared, zoc, S: S(k), base, car, al, s: fase + k * 9, puerta: k === i || k === (i + 2) % 4, px: k === i ? px : null, contra: contra && k === i, marco: k === (i + 2) % 4 ? null : marco, esquina, tipo: 'vidriera', fino: k === i })
+    if (teja) { if (!M.lod) M.mat('cal', '#fbf9f2').moldura([[0, alto - 0.3], [0.1, alto - 0.2], [0.2, alto - 0.04], [0.2, alto]], [[0, 0], [W, 0]]) } else { P.cornisa(M, [[0, 0], [W, 0]], alto - 0.18, { sale: 0.16, alto: 0.18, color: '#fbf9f2' }); M.mat(...pared).caja(0, alto, -0.18, W, alto + pre, 0, 'b'); if (!M.lod) { const n = Math.max(1, Math.round(W / 3)); for (let q = 0; q < n; q++) M.caja(W * q / n - 0.02, alto, -0.24, W * q / n + 0.36, alto + pre + 0.2, 0.05, 'b') } } // pretil con pilaretes
+  }))
   enLado(M, L[i], y0, () => {
-    if (teja) tejado(M, -0.45, 0.45, w + 0.45, -f - 0.45, alto, Math.min(w, f) * 0.23, ['teja', ['#a87862', '#a0705a', '#ae846e'][Math.floor(r() * 3)]])
-    if (r() < 0.6) { const a = w * 0.3; const x = r() < 0.5 ? 0.3 : w - a - 0.3; const h = 2.75; const s = Math.min(0.02, Math.max(...[0, 0.5, 1].map(t => S(i)(x + a * t))) + 0.13) // porche, a la cota de su puerta
-      M.mat(...pared).caja(x, h, 0, x + a, h + 0.35, 1.9, 't'); for (const X of [x, x + a - 0.28]) M.caja(X, yb - y0, 1.6, X + 0.28, h, 1.88, 'ab'); M.mat('losa', '#c8bba6').caja(x - 0.1, yb - y0, 0, x + a + 0.1, s, 2, 'tb'); luces.push([l0(L[i], [x + a / 2, 2.4, 1], y0)].flat()) }
-    if (!M.lod && r() < 0.7) M.mat(...pared).caja(w * 0.7, alto, -f * 0.6, w * 0.7 + 0.55, alto + (teja ? 2.3 : 1.4), -f * 0.6 + 0.55, 'b')
+    if (teja) tejado(M, -0.45, 0.45, w + 0.45, -f - 0.45, alto, Math.min(w, f) * 0.23, TJ)
+    const s = lim(Math.max(...[-0.4, 0, 0.4].map(t => S(i)(px + t))) + 0.09, base + 0.1, 0.7)
+    if (hay) { BA.porche(M, px - a / 2, px + a / 2, 2, { pared, zoc: zoc[0] === 'cal' ? zoc[1] : '#97938b', base, y0: s, teja: teja && pl < 2 ? TJ : null, arcos, car, S: S(i) }); luces.push([l0(L[i], [px, 2.4, 1], y0)].flat()) } else if (!M.lod) { // tejadillo sobre la puerta
+      const y = s + 2.75; M.mat(...TJ).cuad([px - 0.95, y, 0.75], [px + 0.95, y, 0.75], [px + 0.95, y + 0.36, 0], [px - 0.95, y + 0.36, 0]); M.mat('madera', '#8a7760'); M.cuad([px + 0.95, y - 0.05, 0.75], [px - 0.95, y - 0.05, 0.75], [px - 0.95, y + 0.3, 0], [px + 0.95, y + 0.3, 0]); M.cuad([px - 0.95, y - 0.05, 0.75], [px + 0.95, y - 0.05, 0.75], [px + 0.95, y + 0.01, 0.75], [px - 0.95, y + 0.01, 0.75]); for (const x of [px - 0.85, px + 0.85]) for (const k of [0, 1]) M.tri(...(k ? [[x, y - 0.55, 0], [x, y - 0.05, 0.65], [x, y + 0.2, 0]] : [[x, y - 0.05, 0.65], [x, y - 0.55, 0], [x, y + 0.2, 0]])) }
+    if (!M.lod && r() < 0.7) { const y = alto + (teja ? 2.3 : 1.4); M.mat(...pared).caja(w * 0.7, alto, -f * 0.6, w * 0.7 + 0.55, y, -f * 0.6 + 0.55, 'b'); M.mat('teja', '#b0705a').caja(w * 0.7 - 0.06, y + 0.14, -f * 0.6 - 0.06, w * 0.7 + 0.61, y + 0.2, -f * 0.6 + 0.61); M.mat('liso', '#3a332c').caja(w * 0.7 + 0.07, y, -f * 0.6 + 0.07, w * 0.7 + 0.48, y + 0.14, -f * 0.6 + 0.48, 'ab') }
   })
   if (!teja) M.mat('azotea', '#c2ab99').poligono(c.p, y0 + alto)
-  // cerca del jardín: murete, pilares y verja
-  const Q = c.lote; lados(Q).forEach((l, k) => { const n = nor(l); const g = nor(L[i]); const fr = n[0] * g[0] + n[1] * g[1] > 0.9; const W = largo(l); const N = Math.max(1, Math.round(W / 3.4)); const y = q => altura(l[1][0] + (l[0][0] - l[1][0]) * q, l[1][1] + (l[0][1] - l[1][1]) * q)
+  // cerca del jardín: murete, pilares con caperuza y empalizada o verja
+  const Q = c.lote; const blanca = al() < 0.45; const cal = ['cal', '#f7f4ec']; lados(Q).forEach((l, k) => { const n = nor(l); const g = nor(L[i]); const fr = n[0] * g[0] + n[1] * g[1] > 0.9; const W = largo(l); const N = Math.max(1, Math.round(W / 3.4)); const y = q => altura(l[1][0] + (l[0][0] - l[1][0]) * q, l[1][1] + (l[0][1] - l[1][1]) * q)
     if (M.lod) { const a = y(0.5); enLado(M, l, a, () => { M.mat(...pared).caja(0, -0.8, -0.2, W, fr ? 0.9 : 1.6, 0, 'b') }); return }
-    for (let s = 0; s < N; s++) { const a = Math.max(y(s / N), y((s + 1) / N)); const x0 = W * s / N; const x1 = W * (s + 1) / N; const pu = fr && s === (N >> 1); enLado(M, l, a, () => { const h = fr ? 0.75 : 1.75; if (!pu) M.mat(...pared).caja(x0 + 0.3, -1, -0.19, x1, h, -0.02, 'bid'); M.mat(...pared).caja(x0, -1, -0.27, x0 + 0.32, fr ? 1.5 : 1.85, 0.05, 'b'); if (fr) { if (!pu) B.reja(M, x0 + 0.32, h, x1 - x0 - 0.34, 0.6, -0.12, { cada: 0.2, doble: true }); else B.reja(M, x0 + 0.4, 0.05, x1 - x0 - 0.5, 1.35, -0.12, { cada: 0.18, color: car, doble: true }) } }) }
+    for (let s = 0; s < N; s++) { const a = Math.max(y(s / N), y((s + 1) / N)); const v0 = M.nv; enLado(M, l, a, () => { BA.cerca(M, W * s / N, W * (s + 1) / N, { frente: fr, puerta: fr && s === (N >> 1), pared: cal, zoc: '#a39f96', car, blanca, fin: s === N - 1 }); void v0 }) }
   })
   return luces
 }
 const l0 = (l, q, y0) => { const n = nor(l); const g = Math.atan2(n[0], n[1]); return [l[1][0] + Math.cos(g) * q[0] + Math.sin(g) * q[2], y0 + q[1], l[1][1] - Math.sin(g) * q[0] + Math.cos(g) * q[2], 0.5] }
-function cubo (M, c, altura, { P, r, piso }) { const L = lados(c.p); const [y0, yb] = cotas(c, altura, piso); const alto = 3.3 + r() * 0.5; const pared = ['cal', '#f5f0e4']; const car = CARP[Math.floor(r() * CARP.length)]; L.forEach((l, k) => enLado(M, l, y0, () => { lateral(M, largo(l), { alto, pl: 1, pared, zoc: ['cal', '#9a968d', 0.8], P, r, car, puerta: k === (c.fr[0] ?? 0), pre: 0.4, base: yb - y0, cornisa: false, S: suelos(l, y0, piso) }); M.mat(...pared).caja(0, alto, -0.18, largo(l), alto + 0.4, 0, 'fb') })); M.mat('hormigon', '#c4beb2').poligono(c.p, y0 + alto) }
+function cubo (M, c, altura, { P, azar, r, piso }) { // casilla suelta de una planta: cal, zócalo, puerta con poyete y, a veces, emparrado
+  const L = lados(c.p); const [y0, yb] = cotas(c, altura, piso); const alto = 3.3 + r() * 0.5; const al = azar(c.s + 9001); const pared = ['cal', ['#f5f0e4', '#f8f5ec', '#f3ead6'][Math.floor(al() * 3)]]; const car = CARP[Math.floor(r() * CARP.length)]; const top = alto + 0.42; const zoc = ['cal', al() < 0.3 ? '#a8c4d8' : '#a19d93', 0.75]; const fr = c.fr[0] ?? 0; const fase = al() * 40
+  L.forEach((l, k) => enLado(M, l, y0, () => {
+    const w = largo(l); const S = suelos(l, y0, piso); const H = BA.muro(M, w, { alto, top: alto, pl: 1, pared, zoc, S, base: yb - y0, car, al, s: fase + k * 9, puerta: k === fr, paso: 3.4, contra: false, marco: k === fr ? '#fdfbf5' : null, vw: 0.85, vh: 1.15, tipo: 'persiana' })
+    M.mat(...pared); if (M.lod) M.caja(0, alto, -0.2, w, top, 0, 'b'); else { const n = Math.max(2, Math.round(w / 1.8)); const p = [[0, alto - 0.02], [w, alto - 0.02], [w, top + 0.05]]; for (let q = n - 1; q > 0; q--) p.push([w * q / n, top + (al() - 0.5) * 0.07]); p.push([0, top + 0.05]); M.perfil(p, -0.24, 0) }
+    const h = H.find(h => h.p); if (!h || M.lod) return; const s = [-1.6, 0, 1.6].map(d => S(h.x + 0.55 + d, 1)); if (Math.max(...s) - Math.min(...s) > 0.35) return; const lado = h.x + 0.55 < w / 2 ? 1 : -1; M.en(h.x + 0.55 + lado * 1.6, s[1], 0.22, 0, () => BA.poyete(M, 1.5))
+    if (al() < 0.55 && w > 4) M.en(h.x + 0.55, s[1], 0, al() * 0, () => parra(M, Math.min(3.6, w - 0.6), 2.3, al)) // emparrado delante de la puerta
+  })); M.mat('hormigon', '#c4beb2').poligono(c.p, y0 + alto)
+}
+// Emparrado: cuatro palos, travesaños y hojas de parra por encima
+function parra (M, a, v, al) {
+  M.mat('corteza', '#8d7a64'); const y = 2.45; for (const x of [-a / 2, a / 2]) M.caja(x - 0.05, -0.3, v - 0.05, x + 0.05, y, v + 0.05, 'ab'); for (const x of [-a / 2, 0, a / 2]) M.caja(x - 0.035, y, 0, x + 0.035, y + 0.07, v + 0.25, 't'); for (const z of [0.6, 1.4, v]) M.caja(-a / 2 - 0.2, y + 0.07, z - 0.03, a / 2 + 0.2, y + 0.13, z + 0.03, 'id'); M.tubo([[-a / 2 + 0.15, -0.2, v - 0.1], [-a / 2 + 0.05, 1.2, v - 0.16], [-a / 2 + 0.2, y + 0.1, v - 0.1]], 0.045, 4)
+  const H = HOJAS; if (!H) return; const u = H.m; H.m = M.m; const [p, q, r, s] = HUECO.parra; for (let i = 0; i < 20; i++) { H.mat('liso', ['#7f9a5c', '#8aa066', '#6f8a55'][i % 3]); const x = (al() - 0.5) * (a + 0.3); const z = 0.3 + al() * (v - 0.1); const g = al() * 6.28; const e = 0.4 + al() * 0.2; const t = (al() - 0.5) * 0.25; const X = [Math.cos(g) * e, t, Math.sin(g) * e]; const Z = [-Math.sin(g) * e, t, Math.cos(g) * e]; const w = y + 0.14 + al() * 0.12; H.cuad(...[[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([k, l]) => [x + X[0] * k + Z[0] * l, w + X[1] * k + Z[1] * l, z + X[2] * k + Z[2] * l]), { uv: [[p, q], [r, q], [r, s], [p, s]], n: [0, 1, 0.15] }) }
+  H.m = u
+}
+const tirada = v => { let s = Math.abs(Math.round(v * 97)) % 2147483646 + 1; return () => { s = s * 16807 % 2147483647; return s / 2147483647 } }
 // Tapia que va escalonando con el terreno. zoc: color del zócalo; roto(s): cuánto le falta arriba a cada paño; porton: hojas de madera en el paño `puerta`.
 function sigue (M, l, altura, h, color, { paso = 5, puerta = -1, pilar = 0, zoc = null, roto = () => 0, porton = null } = {}) {
   const W = largo(l); if (W < 0.4) return; const N = Math.max(1, Math.round(W / paso)); const y = q => altura(l[1][0] + (l[0][0] - l[1][0]) * q, l[1][1] + (l[0][1] - l[1][1]) * q)
@@ -301,14 +305,14 @@ function sigue (M, l, altura, h, color, { paso = 5, puerta = -1, pilar = 0, zoc 
     const a = Math.max(y(s / N), y((s + 0.5) / N), y((s + 1) / N)); const b = Math.min(y(s / N), y((s + 0.5) / N), y((s + 1) / N)); const x0 = W * s / N; const x1 = W * (s + 1) / N; const zb = b - a - 0.7
     enLado(M, l, a, () => {
       if (s === puerta) { if (!porton || M.lod) return; const g = Math.min(x1 - x0, 2.6); const m = (x0 + x1) / 2; M.mat(...color); for (const [p, q] of [[x0, m - g / 2 + 0.12], [m + g / 2 - 0.12, x1]]) if (q - p > 0.1) M.caja(p, zb, -0.26, q, h + 0.12, 0.04, 'b'); M.mat('madera', porton); const [p, q] = [m - g / 2 + 0.12, m + g / 2 - 0.12]; M.caja(p, y((p + q) / 2 / W) - a + 0.06, -0.14, q, h - 0.12, -0.08, 'idb'); M.mat('liso', '#3a332c').caja(m - 0.015, 0.1, -0.08, m + 0.015, h - 0.14, -0.07, 'tab'); for (const t of [0.35, h - 0.45]) M.mat('madera', porton).caja(p, t, -0.08, q, t + 0.12, -0.045, 'tid'); return }
-      const t = h - roto(s); if (zoc) { const z = lim(0.75, zb + 0.1, t - 0.2); M.mat('cal', zoc); plano(M, x0, zb, x1, z); M.mat(...color); plano(M, x0, z, x1, t); M.caja(x0, zb, -0.22, x1, t, 0, 'bf') } else M.mat(...color).caja(x0, zb, -0.22, x1, t, 0, 'b')
+      const t = h - roto(s); if (zoc) { const z = lim(0.75, zb + 0.1, t - 0.2); const v0 = M.nv; const f = x0 * 1.3 + l[0][0]; M.mat('cal', zoc); plano(M, x0, zb, x1, z); M.mat(...color); plano(M, x0, z, x1, t); BA.gasta(M, v0, { hz: z, s: f, suelo: z - 0.2, hondo: -99, k: 0.5, recta: [x0, x1, Math.sin(f) * 0.04, Math.sin(f + 2) * 0.04] }); if (!M.lod) { const q = tirada(f); if (q() < 0.5) BA.salta(M, q, x0, x1, z, [], 1, zoc, { k: 0.5, suelo: z - 0.2 }) } M.mat(...color).caja(x0, zb, -0.22, x1, t, 0, 'bf') } else M.mat(...color).caja(x0, zb, -0.22, x1, t, 0, 'b')
       if (!M.lod && t === h) { M.mat(...color); M.cuad([x0, h, 0.04], [x1, h, 0.04], [x1, h + 0.09, -0.11], [x0, h + 0.09, -0.11]); M.cuad([x1, h, -0.26], [x0, h, -0.26], [x0, h + 0.09, -0.11], [x1, h + 0.09, -0.11]); M.tri([x1, h, 0.04], [x1, h, -0.26], [x1, h + 0.09, -0.11]); M.tri([x0, h, -0.26], [x0, h, 0.04], [x0, h + 0.09, -0.11]) } // albardilla a dos aguas
       if (pilar && !M.lod) M.caja(x0 - 0.2, zb, -0.32, x0 + 0.2, h + 0.25, 0.1, 'b')
     })
   }
 }
 function solar (M, c, altura, { r }) {
-  if (r() < 0.2) return; const L = lados(c.p); const h = 1.7 + r() * 0.7; const col = r() < 0.6 ? ['cal_vieja', '#e9e1d0'] : r() < 0.5 ? ['piedra', '#b9a88f'] : ['ladrillo', '#b09c8a']; const zoc = col[0] === 'cal_vieja' && r() < 0.7 ? '#97938b' : null; const car = CARP[Math.floor(r() * CARP.length)]; const k = r() * 100
+  if (r() < 0.2) return; const L = lados(c.p); const h = 1.7 + r() * 0.7; const col = r() < 0.6 ? ['cal', '#efe8d9'] : r() < 0.5 ? ['piedra', '#b9a88f'] : ['ladrillo', '#b09c8a']; const zoc = col[0] === 'cal' && r() < 0.7 ? '#97938b' : null; const car = CARP[Math.floor(r() * CARP.length)]; const k = r() * 100
   for (const i of c.fr) { const w = largo(L[i]); sigue(M, L[i], altura, h, col, { paso: 3.6, zoc, porton: car, roto: s => (s * 7 + Math.floor(k)) % 4 === 0 ? 0.25 + (k % 1) * 0.5 : 0, puerta: i === c.fr[0] && w > 6 ? Math.floor(r() * Math.round(w / 3.6)) : -1 }) }
 }
 function recinto (M, c, altura) { const L = lados(c.p); L.forEach((l, i) => sigue(M, l, altura, 2.3, ['cal', '#f4f0e5'], { paso: 6, pilar: 1, zoc: '#97938b', puerta: i === 0 ? Math.floor(largo(l) / 9) : -1 })) }
