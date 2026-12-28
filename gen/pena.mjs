@@ -79,11 +79,14 @@ export const asomo = (x, z) => pr(0.50, 0.64, r3(x / 4.6, 21, z / 4.6) * 0.55 + 
 const ANDA = [...PASEOS, [[590, 480], [640, 470], [700, 462]], [[560, 450], [520, 420]], [[572, 338], [580, 268]]] // por donde se anda o se pasea la cámara cerca del monte
 export const dAnda = (x, z) => { let d = 1e9; for (const L of ANDA) for (let i = 0; i < L.length - 1; i++) d = Math.min(d, dSeg(x, z, L[i], L[i + 1])); return d }
 export const largoT = (x, z) => { const d = dAnda(x, z); return d < 12 ? 0.85 : Math.min(5, 0.85 + (d - 12) * 0.028) }
+let CASAS; export const junto = (x, z, d) => { // a menos de d metros de la caja de una casa
+  if (!CASAS) { CASAS = new Map(); const lee = f => fs.existsSync(f) ? Object.values(JSON.parse(fs.readFileSync(f))) : []; for (const h of [...lee(SALIDA + '/huellas.json'), ...lee('datos/casas.json')]) { const X = h.p.map(q => q[0]); const Z = h.p.map(q => q[1]); const c = [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)]; for (let i = Math.floor((c[0] - 4) / 24); i <= Math.floor((c[2] + 4) / 24); i++) for (let j = Math.floor((c[1] - 4) / 24); j <= Math.floor((c[3] + 4) / 24); j++) { const k = i * 4096 + j; if (!CASAS.has(k)) CASAS.set(k, []); CASAS.get(k).push(c) } } }
+  let m = 99; for (const [a, b, c, e] of CASAS.get(Math.floor(x / 24) * 4096 + Math.floor(z / 24)) || []) m = Math.min(m, Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - z, 0, z - e))); return m < d ? m / d : 1 }
 const memoT = new Map()
 export function pesoT (x, z) { // cuánto se mueve la tierra: nada en lo llano del todo, junto a otra clase, junto a una casa ni donde ya es peña
   const k = Math.round(x * 100) * 1e7 + Math.round(z * 100); let t = memoT.get(k); if (t !== undefined) return t
   const s = cuesta(x, z, 3)[2]; t = pr(0.05, 0.2, s) * (1 - pr(0.02, 0.3, peso(x, z))) * (1 - pr(170, 215, dAnda(x, z))) * pr(1.2, 3, altura(x, z))
-  if (t > 0) { if (!enMonte(x, z)) t = 0; else { let d = 4; for (const r of [0.5, 1.2, 2, 3]) if (d > 3.9 && GI.some(([a, b]) => !enMonte(x + a * r, z + b * r))) d = r; t *= d < 0.6 ? 0 : pr(0.4, 4, d) } } if (t > 0) t *= libre(x, z); if (memoT.size > 4e5) memoT.clear(); memoT.set(k, t); return t }
+  if (t > 0) { if (!enMonte(x, z)) t = 0; else { let d = 4; for (const r of [0.5, 1.2, 2, 3]) if (d > 3.9 && GI.some(([a, b]) => !enMonte(x + a * r, z + b * r))) d = r; t *= d < 0.6 ? 0 : pr(0.4, 4, d) } } if (t > 0) t *= libre(x, z) * junto(x, z, 3.5); if (memoT.size > 4e5) memoT.clear(); memoT.set(k, t); return t }
 export function relieve (x, z, t = pesoT(x, z)) { // metros que sube o baja
   if (t < 0.01) return 0; const s = cuesta(x, z, 4)[2]; const g = reguero(x, z); const a = asomo(x, z) * pr(0.3, 0.7, s)
   return t * (-(0.25 + 0.75 * pr(0.1, 0.5, s)) * g * 1.0 + (r3(x / 6, 11, z / 6) - 0.5) * 0.55 + (r3(x / 2.3, 14, z / 2.3) - 0.5) * 0.26 + a * (0.05 + 0.75 * Math.max(-0.1, bloques(x / 2.4, 0.5, z / 2.4, 5, 1.2, 1.4) + 0.15))) }
