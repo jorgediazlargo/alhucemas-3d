@@ -11,9 +11,9 @@
    3420
   ],
   "a": [
-   3660,
-   24,
-   3480
+   3720,
+   16,
+   3530
   ],
   "mira": [
    3905,
@@ -36,24 +36,24 @@
   "corte": 1,
   "aire": 1,
   "de": [
-   1800,
-   56,
-   985
+   1350,
+   70,
+   400
   ],
   "a": [
-   1450,
-   60,
-   540
+   900,
+   95,
+   230
   ],
   "mira": [
-   430,
+   500,
    80,
-   180
+   95
   ],
   "mira2": [
-   430,
+   225,
    80,
-   180
+   50
   ],
   "txt": "Sobre los cantiles, la ciudad blanca. Se llamó Villa Sanjurjo, y muchos decían sencillamente «Villa». Desde 1956 es Al Hoceima; en español, Alhucemas.",
   "doc": "Los nombres y la fecha están documentados. La costa sale de datos de elevación actuales y de un plano de 1943."
@@ -81,14 +81,13 @@
    0
   ],
   "mira2": [
-   "hotel_mohamed_v",
-   0,
+   620,
    6,
-   0
+   150
   ],
   "radio": 5,
   "txt": "La playa del verano. Aquí se levantó el primer campamento, en 1925, y en los cincuenta se elegía a las mises. De los sesenta son el club de playa y los bungalows blancos de la ladera.",
-  "doc": "El club, los bungalows y el hotel están copiados de fotografías de los años sesenta. No hemos podido confirmar el año exacto de los bungalows: puede que en el verano de 1965 aún no estuvieran todos. Sombrillas y barcas son una recreación."
+  "doc": "El club, los bungalows y el hotel están copiados de fotografías de los años sesenta. No hemos podido confirmar el año exacto de los bungalows: puede que en el verano de 1965 aún no estuvieran todos. Sombrillas y barcas son una recreación. Las elecciones de mises las cuenta también A. Linage Conde."
  },
  {
   "id": "hotel",
@@ -104,9 +103,9 @@
   ],
   "a": [
    "hotel_mohamed_v",
+   -28,
    12,
-   11,
-   56
+   52
   ],
   "mira": [
    "hotel_mohamed_v",
@@ -131,27 +130,27 @@
   "corte": 1,
   "de": [
    "mercado",
-   14,
+   13,
    24.5
   ],
   "a": [
    "mercado",
-   9,
-   19.5
+   9.5,
+   20
   ],
   "mira": [
    "mercado",
-   0,
+   9.5,
    3.5,
    0
   ],
   "cima": [
    "mercado",
-   0,
+   9.5,
    7,
    0
   ],
-  "radio": 2,
+  "radio": 1,
   "ancho": 7,
   "txt": "Media mañana, la hora de la compra. El mercado de carnes y verduras, con su gran arco. Fuera, los puestos, los burros cargados y las mujeres de las cabilas con sus sombreros de paja.",
   "doc": "La portada sigue fotografías antiguas, y los sombreros se ven en una de ellas. El solar exacto no lo hemos encontrado en ningún plano. Los puestos y la gente son una recreación."
@@ -165,13 +164,13 @@
   "acera": 1,
   "de": [
    "junta",
-   -28,
-   15
+   -62,
+   13
   ],
   "a": [
    "junta",
-   9,
-   17
+   -26,
+   14
   ],
   "mira": [
    227,
@@ -190,26 +189,27 @@
    9,
    0
   ],
-  "radio": 7,
+  "radio": 1,
   "ancho": 12,
-  "txt": "La calle del Soldado Español, la más ancha; hoy, avenida de Abdelkrim El Khattabi. Tiendas, toldos y, más adelante, la Junta Municipal con sus soportales.",
-  "doc": "El trazado y el nombre español salen de un plano de 1950. Las calles cambiaron de nombre después de 1956; no sabemos qué nombre llevaba exactamente en 1965. Algunas tiendas son de fotos o recuerdos escritos; cuáles seguían abiertas en 1965 no se sabe."
+  "txt": "La calle del Soldado Español, una de las más anchas; hoy, avenida de Abdelkrim El Khattabi. Tiendas, toldos y la Junta Municipal con sus soportales.",
+  "doc": "El trazado y el nombre español salen de un plano de 1950. Las calles cambiaron de nombre después de 1956; no sabemos qué nombre llevaba exactamente en 1965. Algunas tiendas son de fotos o recuerdos escritos; cuáles seguían abiertas en 1965 no se sabe.",
+  "radioDe": 1
  },
  {
   "id": "correos",
   "t": "Correos y Telégrafos",
   "h": 11.4,
   "dur": 18,
-  "radioDe": 3,
+  "radioDe": 1,
   "de": [
    "correos",
-   13,
-   17
+   15,
+   11.5
   ],
   "a": [
    "correos",
-   7,
-   16
+   11,
+   11.5
   ],
   "mira": [
    "correos",
@@ -229,7 +229,7 @@
    13.5,
    -4
   ],
-  "radio": 6,
+  "radio": 1,
   "ancho": 9,
   "txt": "La torre, los aleros de teja y las ventanas en arco. De aquí salían las cartas y los telegramas para la Península.",
   "doc": "Copiado de dos fotografías con la fecha impresa: una de 1948 y otra de 1952."
@@ -327,17 +327,17 @@
   "t": "El Instituto Español",
   "h": 13.5,
   "dur": 24,
-  "radioDe": 5,
+  "radioDe": 1,
   "acera": 1,
   "de": [
    "instituto",
-   -3,
-   36
+   0,
+   32
   ],
   "a": [
    "instituto",
-   16,
-   34
+   3,
+   31
   ],
   "mira": [
    "instituto",
@@ -351,7 +351,7 @@
    5,
    0
   ],
-  "radio": 9,
+  "radio": 1,
   "ancho": 11,
   "txt": "El Melchor de Jovellanos, con sus arcos y su jardín. Antes de la independencia era un edificio militar. Al lado, las torres con tejado de teja de Intervenciones, la antigua «Territorial».",
   "doc": "Las fachadas siguen fotografías antiguas. Sobre el uso anterior del edificio las fuentes no coinciden: unas dicen residencia del general, otras comandancia."
@@ -402,12 +402,14 @@
   "dur": 24,
   "radioDe": 2,
   "de": [
-   552.5,
-   454.5
+   556,
+   88.5,
+   450
   ],
   "a": [
-   556,
-   451.5
+   562,
+   88,
+   445
   ],
   "mira": [
    640,
@@ -422,7 +424,8 @@
   "radio": 1,
   "ancho": 60,
   "txt": "El balcón de Alhucemas. Aquí se venía a pasear por la tarde, a tomar el fresco y a ver entrar los barcos.",
-  "doc": "El mirador y el café del Miramar aparecen en los recuerdos publicados por antiguos vecinos. Su forma exacta es una recreación."
+  "doc": "El mirador y el café del Miramar aparecen en los recuerdos publicados por antiguos vecinos. Su forma exacta es una recreación.",
+  "aire": 1
  },
  {
   "id": "puerto",
@@ -455,7 +458,7 @@
   "radio": 4,
   "ancho": 10,
   "txt": "Las traíñas salen al anochecer a por la sardina, con sus luces a bordo. Cada 16 de julio, por la Virgen del Carmen, las barcas engalanadas daban la vuelta al Peñón.",
-  "doc": "El dique, los islotes y los depósitos siguen fotos de los años cincuenta, después de la reconstrucción de 1954. Las barcas y su sitio en el muelle son una recreación."
+  "doc": "El dique, los islotes y los depósitos siguen fotos de los años cincuenta, después de la reconstrucción de 1954. Las barcas y su sitio en el muelle son una recreación. La fiesta del Carmen la cuenta A. Linage Conde."
  },
  {
   "id": "noche",
@@ -470,9 +473,9 @@
    622
   ],
   "a": [
-   556,
-   124,
-   706
+   524,
+   115,
+   664
   ],
   "mira": [
    "florido",
@@ -481,9 +484,10 @@
    0
   ],
   "mira2": [
-   360,
-   80,
-   420
+   "florido",
+   0,
+   3,
+   0
   ],
   "txt": "Se encienden las farolas y la ciudad se queda con el rumor del mar. El paseo termina aquí, pero puede quedarse todo lo que quiera.",
   "doc": "La noche es una recreación. Las farolas están colocadas donde se ven en las fotos o donde es probable que estuvieran."

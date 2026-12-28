@@ -20,7 +20,7 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
 ## Parada a parada
 - **El Peñón de Alhucemas.** La forma del Peñón sale de datos de elevación y de fotografías. El barco correo consta para los años veinte y treinta; no sabemos si seguía viniendo en 1965.
 - **La ciudad desde la bahía.** Los nombres y la fecha están documentados. La costa sale de datos de elevación actuales y de un plano de 1943.
-- **La cala del Quemado.** El club, los bungalows y el hotel están copiados de fotografías de los años sesenta. No hemos podido confirmar el año exacto de los bungalows: puede que en el verano de 1965 aún no estuvieran todos. Sombrillas y barcas son una recreación.
+- **La cala del Quemado.** El club, los bungalows y el hotel están copiados de fotografías de los años sesenta. No hemos podido confirmar el año exacto de los bungalows: puede que en el verano de 1965 aún no estuvieran todos. Sombrillas y barcas son una recreación. Las elecciones de mises las cuenta también A. Linage Conde.
 - **El Hotel Mohamed V.** Las fechas de la obra constan en un estudio sobre la arquitectura de la época. Volumen, terrazas y torre de ladrillo, según fotos.
 - **La plaza de abastos.** La portada sigue fotografías antiguas, y los sombreros se ven en una de ellas. El solar exacto no lo hemos encontrado en ningún plano. Los puestos y la gente son una recreación.
 - **La calle principal.** El trazado y el nombre español salen de un plano de 1950. Las calles cambiaron de nombre después de 1956; no sabemos qué nombre llevaba exactamente en 1965. Algunas tiendas son de fotos o recuerdos escritos; cuáles seguían abiertas en 1965 no se sabe.
@@ -30,7 +30,7 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
 - **El Instituto Español.** Las fachadas siguen fotografías antiguas. Sobre el uso anterior del edificio las fuentes no coinciden: unas dicen residencia del general, otras comandancia.
 - **La plaza del Rif.** Es el sitio mejor documentado: seguimos sobre todo una foto fechada en 1963. Los clientes del café y los coches son una recreación.
 - **El Miramar.** El mirador y el café del Miramar aparecen en los recuerdos publicados por antiguos vecinos. Su forma exacta es una recreación.
-- **El puerto.** El dique, los islotes y los depósitos siguen fotos de los años cincuenta, después de la reconstrucción de 1954. Las barcas y su sitio en el muelle son una recreación.
+- **El puerto.** El dique, los islotes y los depósitos siguen fotos de los años cincuenta, después de la reconstrucción de 1954. Las barcas y su sitio en el muelle son una recreación. La fiesta del Carmen la cuenta A. Linage Conde.
 - **Buenas noches, Alhucemas.** La noche es una recreación. Las farolas están colocadas donde se ven en las fotos o donde es probable que estuvieran.
 
 ## Fuentes consultadas

@@ -347,7 +347,7 @@ TIE=[c for c in CA if c['t']=='tie' and len(c['p'])>1]
 for id,NN,d in(('gato',34,.5),('perro',20,.9),('cabra',10,1.1)):
     n=0
     for _ in range(NN*30):
-        c=r.choice(TIE);l=LineString(c['p']);p=l.interpolate(u(0,l.length));f=c['w']/2-u(.5,1.3);a=rg();x,z=p.x+math.cos(a)*f,p.y+math.sin(a)*f;q=mete(id,x,z,d,rg(),calz=False);n+=q
+        c=r.choice(TIE);l=LineString(c['p']);p=l.interpolate(u(0,l.length));f=c['w']/2-(u(.1,.35) if id=='gato' else u(.5,1.3));a=rg();x,z=p.x+math.cos(a)*f,p.y+math.sin(a)*f;q=mete(id,x,z,d,rg(),calz=False);n+=q
         if id=='cabra' and q:
             for k in range(3):mete(id,x+u(-3,3),z+u(-3,3),1.1,rg(),calz=False)
         if n>=NN:break
@@ -386,6 +386,9 @@ MZ=next(l for l in j(D+'lugares.json') if l['id']=='mezquita')
 def delante(o,l=MZ): # nada de árboles entre la calle y la fachada de la mezquita
     a,b=o['x']-l['x'],o['z']-l['z'];c,s=math.cos(l['g']),math.sin(l['g']);return abs(a*c-b*s)<26 and -2<a*s+b*c<34
 O=[o for o in O if not(o['id'] in('pino','eucalipto','acacia','laurel','cipres') and delante(o))]
+CL=[(LineString(c['p']),c['w']/2) for c in CA if len(c['p'])>1 and not c.get('camino')]
+O=[o for o in O if not(o['id']=='pino' and any(l.distance(Point(o['x'],o['z']))<w+3 for l,w in CL))] # el pino tiene la copa baja: pegado a una calle la tapa
+O=[o for o in O if not(o['id']=='carro' and 432<o['x']<456 and 486<o['z']<504)] # deja ver el arco del mercado
 from collections import Counter
 mal=Counter(o['id'] for o in O if o['id'] not in HAY and o['id'] not in NUEVOS);esp=Counter(o['id'] for o in O if o['id'] not in HAY and o['id'] in NUEVOS)
 if mal:sys.exit(f'!! sin modelo en gen/: {dict(mal)}. No se ha escrito nada.')
