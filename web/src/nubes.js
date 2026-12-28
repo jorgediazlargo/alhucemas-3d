@@ -42,20 +42,20 @@ void main(){ sale=vec4(0.0); vec2 x=vec2(gl_FragCoord.x,gl_FragCoord.y+uLam.y); 
   float t=(BASE-uOjo.y)/d.y,fin=min((BASE+ALTO-uOjo.y)/d.y,${LEJOS}.0); if(t>=fin) return; float llano=max(length(d.xz),0.05);
   ivec2 k=ivec2(x)&1; t+=max(uPaso,t*0.005)*(float((k.x^k.y)*2+k.y)*0.25+0.125); // trama de 2x2 que al pasar la tira a la lámina se promedia justa: vale por cuatro veces más pasos
   float pasa=1.0,hondo=0.0,alto=0.0,cerca=0.0,cada=0.0; vec2 L=vec2(0.0),l=vec2(0.0);
-  for(int i=0;i<${movil ? 72 : 110}&&t<fin;i++){ vec3 p=uOjo+d*t; float s=max(uPaso,t*0.005);
-    if(cerca<0.5){ float h=(texture(tHueco,sitioN(p.xz)).r*${VACIO}.0-60.0)/llano; if(h>s*3.0){ t+=h; continue; } if(densidadN(p,false)<=0.0){ t+=s*3.0; continue; } t-=s*2.0; cerca=5.0; continue; }
-    float q=densidadN(p,true); if(q>0.0){ cerca=5.0; if(cada<0.5){ l=luceN(p,d,q,hondo); cada=uLam.z<0.5?99.0:pasa>0.6?1.0:pasa>0.2?2.0:4.0; } cada-=1.0;
-      float f=pasa*(1.0-exp(-q*s*0.022)); L+=f*l; alto+=f*p.y; pasa-=f; hondo+=q*s; if(pasa<0.02) break; } else cerca-=1.0; t+=s; }
+  for(int i=0;i<${movil ? 72 : 120}&&t<fin;i++){ vec3 p=uOjo+d*t; float s=max(uPaso,t*0.005);
+    if(cerca<0.5){ float h=(texture(tHueco,sitioN(p.xz+VUELCO*(p.y-BASE))).r*${VACIO}.0-60.0)/llano; if(h>s*3.0){ t+=h; continue; } if(densidadN(p,false)<=0.0){ t+=s*3.0; continue; } t-=s*2.0; cerca=5.0; continue; }
+    float q=densidadN(p,true); if(q>0.0){ cerca=5.0; if(cada<0.5){ l=luceN(p,d,hondo); cada=uLam.z<0.5?99.0:pasa>0.6?1.0:pasa>0.2?2.0:4.0; } cada-=1.0;
+      float f=pasa*(1.0-exp(-q*s*0.026)); L+=f*l; alto+=f*p.y; pasa-=f; hondo+=q*s; if(pasa<0.02) break; } else if(eN<=0.0) cerca-=1.0; t+=s; }
   float A=1.0-pasa; if(A<0.002) return; float h=(alto/A-BASE)/ALTO; float B=min(A/0.98,1.0)*(1.0-smoothstep(0.7,1.0,(alto/A-uOjo.y)/d.y/${LEJOS}.0)); sale=vec4(sqrt(min(L/A*B*0.5,1.0)),h*B,B); }`, this.u)
     this.mL = crea(`uniform sampler2D tTira; void main(){ sale=texture(tTira,(gl_FragCoord.xy+0.5)/vec2(textureSize(tTira,0))); }`, { tTira: { value: this.tira.texture } }) // de la tira a la lámina, promediando de cuatro en cuatro
     this.mH = crea('uniform sampler2D tHoja; uniform float uL; void main(){ vec2 q=vec2(0.0056,0.02); for(int i=0;i<256;i++){ vec2 o=(vec2(i&15,i>>4)-7.5)/7.5; q+=textureLod(tHoja,clamp((gl_FragCoord.xy+o*2.0)/64.0,0.0,1.0)*uL,0.0).ba*(1.0-abs(o.x))*(1.0-abs(o.y))/64.0; } sale=vec4(q.x/q.y,0.0,0.0,1.0); }', { tHoja: { value: null }, uL: { value: 1 } }) // la altura suavizada
     // El mapa y el ruido se pintan en la tarjeta: no hay nada que descargar
-    const z = { value: 0 }; const N = 64; const eje = { value: new T.Vector2(1, 0) }; const tDe = { value: null }; const media = r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float')
+    const z = { value: 0 }; const N = 96; const eje = { value: new T.Vector2(1, 0) }; const tDe = { value: null }; const media = r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float')
     const mMapa = crea(MAPA + 'void main(){ sale=vec4(mapaNube(gl_FragCoord.xy/512.0),0.0,0.0,1.0); }')
     const mRuido = crea(`uniform float z;${RUIDO}void main(){ sale=vec4(ruidoNube(vec3(gl_FragCoord.xy,z)/${N}.0),0.0,1.0); }`, { z })
     // Metros hasta la nube más próxima, primero por filas y luego por columnas. Cuenta como nube lo que pasa del umbral más bajo de todo el contorno
     const mHueco = crea(`uniform sampler2D tDe; uniform vec2 eje; flat in float vMin; void main(){ vec2 u=gl_FragCoord.xy/256.0; float m=1.0; for(float i=-32.0;i<=32.0;i+=1.0){ float q=texture(tDe,u+eje*i/256.0).r; q=eje.x>0.5?(q>vMin?0.0:1.0):q; m=min(m,length(vec2(q,i/32.0))); } sale=vec4(m,0.0,0.0,1.0); }`, { tDe, eje, uT: { value: 0 }, uSol: { value: new T.Vector3(0, 1, 0) } },
-      `precision highp float; in vec3 position; uniform float uT; uniform vec3 uSol; flat out float vMin; ${SITIO} void main(){ vMin=9.0; for(int i=0;i<1024;i++) vMin=min(vMin,umbralN((vec2(i&31,i>>5)-15.5)*400.0)); gl_Position=vec4(position.xy,0.0,1.0); }`)
+      `precision highp float; in vec3 position; uniform float uT; uniform vec3 uSol; flat out float vMin; ${SITIO} void main(){ vMin=9.0; for(int i=0;i<1024;i++) vMin=min(vMin,umbralN((vec2(i&31,i>>5)-15.5)*900.0)); gl_Position=vec4(position.xy,0.0,1.0); }`)
     const mapa = lam(512, 512, { ...rep, type: media ? T.HalfFloatType : T.UnsignedByteType }); const h1 = lam(256, 256, rep); const h2 = lam(256, 256, rep); const ruido = new T.WebGL3DRenderTarget(N, N, N, { depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, ...rep }); ruido.texture.wrapR = T.RepeatWrapping
     const todos = [this.m, this.mL, this.mH, mMapa, mRuido, mHueco]; let ya = false
     // Todo esto, un poco en cada fotograma: ni la portada espera ni hay tirón
@@ -87,7 +87,7 @@ void main(){ sale=vec4(0.0); vec2 x=vec2(gl_FragCoord.x,gl_FragCoord.y+uLam.y); 
     const { u, p } = this; const { M } = this; const r = this.v / 150 + this.giro / 0.087; const vieja = Math.max(this.vieja(this.b), this.vieja(this.a) / 2) // si la que se va ya no vale (otra hora, o el cielo vacío del arranque), que se vaya pronto
     this.L = L || (vieja < 0.7 && r * this.cuadros(M) < 30 ? M : vieja < 1.4 && r * this.cuadros(M >> 1) < 30 ? M >> 1 : M >> 2)
     const t = this.c3 = this.t.find(t => t !== this.a && t !== this.b); t.o.set(p.x, p.y, p.z, this.L); t.sol.copy(this.sol); this.fila = this.hecha = this.resto = 0; this.de = U.uNub.value
-    u.uOjo.value.copy(cam.position); u.uSol.value.copy(this.sol); u.uT.value = U.uT.value; u.uLam.value.set(this.L, 0, U.uNoche.value > 0.9 ? 0 : 1); u.uPaso.value = this.movil ? 22 : 16
+    u.uOjo.value.copy(cam.position); u.uSol.value.copy(this.sol); u.uT.value = U.uT.value; u.uLam.value.set(this.L, 0, U.uNoche.value > 0.9 ? 0 : 1); u.uPaso.value = this.movil ? 22 : 13
   }
 
   // De golpe: a un cuarto de los puntos tras un salto lejos, y entera en las fotos (siempre sale la misma)
