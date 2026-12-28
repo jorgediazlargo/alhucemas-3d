@@ -47,7 +47,7 @@ void terreno(vec3 p,vec4 vc,int k,float dist,vec3 v,inout vec3 n,inout vec3 a,in
     float lj=smoothstep(110.0,420.0,dist); cr*=mix(mix(0.50,0.86,lj),1.0,smoothstep(0.26,0.50,st))*mix(mix(0.70,0.9,lj),1.06,smoothstep(0.30,0.46,ba)); // chorreones del agua y lechos oscuros
     float fi=abs(st+(nr-0.47)*0.10-0.50); float fw=clamp(fwidth(fi),0.004,1.0); cr*=1.0-0.62*(1.0-smoothstep(0.004,0.004+fw*1.6,fi))*min(1.0,0.010/fw)*(1.0-llano)*smoothstep(0.42,0.58,z.b); // fisuras de arriba abajo (foto 187)
     cr=mix(cr,vec3(dot(cr,vec3(0.33)))*vec3(0.46,0.425,0.365),llano*0.9*(1.0-smoothstep(150.0,400.0,dist))); // lo tendido, gris de intemperie
-    float lv=dot(vc.rg,vec2(0.5)); cr*=mon?mix(1.0,lv/0.47,0.45):lv/0.52; cr1=to; cr*=0.10+0.90*to;
+    float lv=dot(vc.rg,vec2(0.5)); cr*=mon?mix(1.0,lv/0.47,0.45):lv/0.52; cr1=to; float gz_=smoothstep(0.40,0.60,z.g*0.6+nr*0.4); cr*=mix(0.36,0.10,gz_)+mix(0.60,0.88,gz_)*min(to,1.12); cr*=vec3(0.80,0.785,0.76); // unas grietas hondas y otras apenas marcadas; ocre gris, nunca más clara que la cal
     float mo=smoothstep(0.1,1.7,p.y+(nr-0.5)*1.3); cr*=mix(vec3(0.17,0.165,0.15),vec3(1.0),mo); rug=mix(0.45,0.95,mo); }
   if(mon){ float h=x+(X-1.0)*mix(0.38,0.95,llano*(1.0-smoothstep(0.90,1.0,r)))+(z.g-0.47)*0.3; float an=0.10+min(fwidth(h)*0.7,0.3); X=smoothstep(0.5-an,0.5+an,h); } else X=1.0;
   if(X<0.995){ // --- monte: tierra pedregosa parda, hierba seca grisácea y mata baja (fotos 50, 51, 115 y 146: la ladera es mucho más oscura que la arena)
