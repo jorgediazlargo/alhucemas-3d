@@ -67,10 +67,10 @@ void main(){ sale=vec4(0.0); vec2 x=vec2(gl_FragCoord.x,gl_FragCoord.y+uLam.y); 
 
   pinta (m, t, capa = 0) { const { r } = this; const a = r.autoClear; r.autoClear = false; this.o.material = m; r.setRenderTarget(t, capa); r.render(this.e, this.c); r.setRenderTarget(null); r.autoClear = a }
 
-  // Filas de la lámina: se marcha en la tira y de ahí, promediando, a su sitio. Va una fila por detrás porque hace falta la siguiente
+  // Filas de la lámina: se marcha en la tira y de ahí, promediando, a su sitio. Va una fila por detrás porque hace falta la siguiente, y se pasa de media tira en media tira: cambiar de lámina en cada fotograma costaba más que marchar
   filas (n) {
     const { c3, tira, L } = this; n = Math.min(n, L + 1 - this.fila)
-    while (n > 0) { const y = this.fila % TIRA; const k = Math.min(n, TIRA - y, TIRA - 2); this.u.uLam.value.y = this.fila - y; tira.scissor.set(0, y, Math.min(L + 1, this.lado), k); this.pinta(this.m, tira); this.fila += k; n -= k; const h = this.fila - 1 - this.hecha; if (h > 0) { c3.scissor.set(0, this.hecha, L, h); this.pinta(this.mL, c3); this.hecha += h } }
+    while (n > 0) { const y = this.fila % TIRA; const k = Math.min(n, TIRA - y, TIRA - 1 - this.fila + this.hecha); this.u.uLam.value.y = this.fila - y; tira.scissor.set(0, y, Math.min(L + 1, this.lado), k); this.pinta(this.m, tira); this.fila += k; n -= k; const h = this.fila - 1 - this.hecha; if (h >= TIRA / 2 || this.fila > L && h > 0) { c3.scissor.set(0, this.hecha, L, h); this.pinta(this.mL, c3); this.hecha += h } }
     if (this.fila <= L) return false; const { tHoja, uL } = this.mH.uniforms; tHoja.value = c3.texture; uL.value = L / this.lado; this.pinta(this.mH, c3.h); return true
   }
 
@@ -98,7 +98,7 @@ void main(){ sale=vec4(0.0); vec2 x=vec2(gl_FragCoord.x,gl_FragCoord.y+uLam.y); 
     this.mira(cam, dt); this.corre(); let k = Math.min(1, dt * 60)
     if (tapado) k *= 4; else { const m = cam.matrixWorld.elements; const P = cam.projectionMatrix.elements; if (Math.atan((1 + P[9]) / P[5]) - Math.asin(m[9]) < 0.02) { if (this.vieja(this.b) < 0.5) return; k /= 4 } else if (this.v < 6 && this.L > this.M >> 2 || U.uNoche.value > 0.9) k /= 2 } // sin cielo a la vista sólo se mantiene al día; quieto o de noche, a medio paso
     if (this.L > this.M >> 2 && this.vieja(this.c3) > 1) this.empieza(cam) // ha cambiado la hora de golpe: la que se estaba haciendo ya no vale
-    this.resto += this.L / this.cuadros(this.L) * k; const n = Math.floor(this.resto); this.resto -= n; const fin = this.filas(n); U.uNub.value = this.de + (1 - this.de) * this.hecha / this.L
+    this.resto += this.L / this.cuadros(this.L) * k; const n = Math.floor(this.resto); this.resto -= n; const fin = this.filas(n); U.uNub.value = this.de + (1 - this.de) * Math.min(1, Math.max(0, this.fila - 1) / this.L)
     if (fin) { this.ensena(tapado ? this.c3 : this.b, this.c3); this.corre(); this.empieza(cam) }
   }
 }

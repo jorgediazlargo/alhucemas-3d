@@ -47,11 +47,14 @@ function rejilla () {
 }
 export function creaMar (fondo, caja) { // caja: [x0,z0,x1,z1] que cubre la textura
   const olas = !sin('mar'); if (olas && fondo.image) { const w = 383; const h = 358; const l = document.createElement('canvas'); l.width = w; l.height = h; const x = l.getContext('2d', { willReadFrequently: true }); x.drawImage(fondo.image, 0, 0, w, h); aguas = { d: x.getImageData(0, 0, w, h).data, w, h, c: caja } }
-  const m = new T.RawShaderMaterial({ glslVersion: T.GLSL3, defines: olas ? { OLAS: 1 } : {}, uniforms: { ...U, tFondo: { value: fondo }, uCaja: { value: new T.Vector4(...caja) }, tReflejo: { value: null }, uReflejo: { value: 0 }, uMR: { value: new T.Matrix4() }, uTamR: { value: new T.Vector2(1, 1) } }, vertexShader: olas ? VERT : 'precision highp float; in vec3 position; uniform mat4 viewMatrix,projectionMatrix; uniform vec3 cameraPosition; out vec3 vW; void main(){ vec3 p=position; p.xz+=floor(cameraPosition.xz/50.0)*50.0; vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.0); }', fragmentShader: LUZ + /* glsl */`
+  const m = new T.RawShaderMaterial({ glslVersion: T.GLSL3, defines: olas ? { OLAS: 1, ...(HAY('desrevela') && { REFLEJO: 1 }) } : {}, uniforms: { ...U, tFondo: { value: fondo }, uCaja: { value: new T.Vector4(...caja) }, tReflejo: { value: null }, uReflejo: { value: 0 }, uMR: { value: new T.Matrix4() }, uTamR: { value: new T.Vector2(1, 1) } }, vertexShader: olas ? VERT : 'precision highp float; in vec3 position; uniform mat4 viewMatrix,projectionMatrix; uniform vec3 cameraPosition; out vec3 vW; void main(){ vec3 p=position; p.xz+=floor(cameraPosition.xz/50.0)*50.0; vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.0); }', fragmentShader: LUZ + /* glsl */`
 in vec3 vW; out vec4 sale; uniform sampler2D tRuido,tFondo; uniform vec4 uCaja;
 ${RESACA}
+#ifdef REFLEJO
+uniform sampler2D tReflejo; uniform float uReflejo; uniform vec2 uTamR; uniform mat4 uMR;
+#endif
 #ifdef OLAS
-in vec2 vP; uniform sampler2D tReflejo; uniform float uReflejo; uniform vec2 uTamR; uniform mat4 uMR;
+in vec2 vP;
 #else
 #define vP vW.xz
 #endif
@@ -95,7 +98,7 @@ void main(){ vec3 d=vW-cameraPosition; float l=length(d); vec3 v=-d/l; vec2 p=vW
   vec3 r=reflect(-v,n); r.y=abs(r.y)+0.02; float fr=0.02+0.98*pow(1.0-max(dot(n,v),0.0),5.0); fr*=mix(1.0,0.72,clamp(l/3000.0,0.0,1.0))*mix(1.0,mix(1.55,0.80,ra),smoothstep(20.0,120.0,l)*(1.0-b.b)); // las calles lisas espejean más; lo rizado se ve más hondo
   if(o<4.0&&quieta<1.0){ float k=smoothstep(0.1,2.6,o+(texture(tRuido,p/5.1).r-0.47)*2.4); fr*=mix(mix(0.40,1.0,k),1.0,quieta); } // junto a la arena la lámina es tan fina que espejea como lo mojado: así no se ve la línea recta en que se cortan las dos mallas
   vec3 re=cielo(normalize(r));
-#ifdef OLAS
+#ifdef REFLEJO
   if(uReflejo>0.0){ // el pueblo del revés: se busca adónde iría a parar el rayo reflejado, y la aspereza lo estira hacia arriba y hacia abajo
     float D=mix(14.0,6.0,b.b)+l*0.45; float es=sqrt(perd+0.0002+(1.0-b.b)*mix(0.003,0.013,smoothstep(5.0,200.0,l))); float ry=r.y-0.02; ry=sqrt(ry*ry+es*es*(1.0-b.b)); vec3 a=vec3(vW.x,-vW.y,vW.z)+vec3(r.x,-ry,r.z)*D; vec4 q0=uMR*vec4(a+vec3(0.0,es*D*1.1,0.0),1.0); vec4 q1=uMR*vec4(a-vec3(0.0,es*D*2.6,0.0),1.0);
     vec2 u0=q0.xy/q0.w*0.5+0.5; vec2 u1=q1.xy/q1.w*0.5+0.5; float lod=clamp(log2(length((u1-u0)*uTamR)*0.25+0.001),0.0,4.0); vec4 R=vec4(0.0); for(int i=0;i<4;i++) R+=textureLod(tReflejo,mix(u0,u1,(float(i)+0.5)*0.25),lod)*0.25;
