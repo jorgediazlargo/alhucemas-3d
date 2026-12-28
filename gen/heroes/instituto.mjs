@@ -120,7 +120,7 @@ function balconada (M, P, c, abre, { rico = true, base = PISO } = {}) { // puert
   if (rico) { azulejos(M, c - 0.74, yt + 0.13, 1.48, 0.25, 0.072, { paso: 0.22 }); for (const s of [-1, 1]) azulejos(M, c + s * 0.93 - 0.14, yt + 0.13, 0.28, 0.25, 0.072, { paso: 0.28, orla: false }) }
   if (rico) { const yc = yt + 0.76; cresteria(M, c, yc, 0.14); jarron(M, c - 0.95, yc, 0.14); jarron(M, c + 0.95, yc, 0.14) }
 }
-function peineta (M) { // remate central escalonado: loza blanca con roleos azules; sin el escudo que se ve en las fotos 73 y 18
+function peineta (M) { // remate central escalonado: loza blanca con roleos azules y el escudo en medio
   const p = [[3.2, 0], [3.2, 1.3], [1.9, 1.3], [1.9, 1.44], [1.62, 1.44], [1.62, 1.57], [1.34, 1.57], [1.34, 1.7], [0.96, 1.7], [0.96, 2.3], [0.4, 2.3], [0.4, 2.42]]
   const pts = [...p, ...p.map(([x, y]) => [-x, y]).reverse()].map(([x, y]) => [x, y + ALERO + 0.02]); const zb = -0.5; const zf = -0.08
   M.mat('cal', CREMA).perfil(pts, zb, zf)
@@ -138,10 +138,27 @@ function peineta (M) { // remate central escalonado: loza blanca con roleos azul
     cinta(M, [[s * 3.05, y0 + 0.05], [s * 3.05, y0 + 1.12], [s * 1.75, y0 + 1.12]], 0.03, Z)
   }
   cinta(M, [[-3.05, y0 + 0.05], [3.05, y0 + 0.05]], 0.03, Z)
-  // centro: jarrón con ramos, donde estuvo el escudo
-  cinta(M, Array.from({ length: 25 }, (_, i) => [Math.cos(i / 24 * TAU) * 0.62, y0 + 1.05 + Math.sin(i / 24 * TAU) * 0.93]), 0.05, Z)
-  for (const s of [-1, 1]) { cinta(M, roleo(s * 0.24, y0 + 1.32, 0.2, s > 0 ? Math.PI * 1.2 : -0.6, 1.3, 14, -s), 0.05, Z); cinta(M, roleo(s * 0.17, y0 + 1.68, 0.14, s > 0 ? Math.PI * 1.2 : -0.6, 1.2, 12, -s), 0.04, Z); cinta(M, [[s * 0.03, y0 + 0.36], [s * 0.2, y0 + 0.5], [s * 0.24, y0 + 0.72], [s * 0.1, y0 + 0.92], [s * 0.14, y0 + 1.02]], 0.05, Z) }
-  cinta(M, [[0, y0 + 0.95], [0, y0 + 1.84]], 0.035, Z); disco(M, 0, y0 + 0.66, 0.1, Z); cinta(M, [[-0.2, y0 + 0.34], [0.2, y0 + 0.34]], 0.06, Z)
+  aguila(M, y0, Z)
+}
+function aguila (M, y0, z) { // escudo de loza con el águila: está en la foto 73 (años 50) y seguía en 1997 (foto 18). Sin letras en la cinta
+  const plano = (pts, d, capa, col, s = 1) => { M.mat(capa, col); const p = pts.map(([x, y]) => [x * s, y0 + y, z + d]); if (p.reduce((a, q, i) => { const k = p[(i + 1) % p.length]; return a + q[0] * k[1] - k[0] * q[1] }, 0) < 0) p.reverse(); const c = p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length, q[2]], [0, 0, 0]); p.forEach((q, i) => M.tri(c, q, p[(i + 1) % p.length], { n: [0, 0, 1] })) }
+  const AG = '#1c2440'; const ORO = '#c4a550'; const BL = '#eef0f2'
+  plano([[-0.92, 0.32], [0.92, 0.32], [0.92, 1.28], [0.84, 1.4], [0.84, 2.12], [-0.84, 2.12], [-0.84, 1.4], [-0.92, 1.28]], 0.004, 'azulejo', '#e9e7dc')
+  M.mat('azulejo', ORO); disco(M, 0.02, y0 + 1.84, 0.25, z + 0.008, 14)
+  for (const s of [-1, 1]) {
+    plano([[0.1, 1.36], [0.3, 1.52], [0.44, 1.78], [0.6, 1.86], [0.68, 1.7], [0.56, 1.4], [0.4, 1.3]], 0.012, 'azulejo', AG, s) // ala: hombro y plumas largas
+    for (const [a, b, y] of [[0.62, 0.7, 0.62], [0.7, 0.79, 0.52], [0.79, 0.88, 0.66]]) plano([[a - 0.17, 1.56], [b - 0.18, 1.72], [b - 0.014, 1.1], [b - 0.014, y + 0.06], [(a + b) / 2, y], [a, y + 0.06]], 0.011, 'azulejo', AG, s)
+    M.mat('azulejo', BL).caja(s * 0.47 - 0.05, y0 + 0.62, z + 0.012, s * 0.47 + 0.05, y0 + 1.22, z + 0.03, 't'); M.mat('azulejo', ORO); for (const y of [0.58, 1.2]) M.caja(s * 0.47 - 0.075, y0 + y, z + 0.012, s * 0.47 + 0.075, y0 + y + 0.05, z + 0.036, 't')
+    M.mat('azulejo', '#cfd6e6'); cinta(M, [[s * 0.28, y0 + 1.9], [s * 0.48, y0 + 2.0], [s * 0.78, y0 + 1.95]], 0.09, z + 0.013)
+  }
+  plano([[-0.12, 1.34], [0.13, 1.34], [0.1, 1.6], [0.1, 1.86], [0.02, 1.98], [-0.08, 1.95], [-0.2, 1.83], [-0.09, 1.82], [-0.07, 1.66]], 0.014, 'azulejo', AG)
+  plano([[-0.08, 0.5], [-0.2, 0.2], [-0.1, 0.24], [0, 0.14], [0.1, 0.24], [0.2, 0.2], [0.08, 0.5]], 0.012, 'azulejo', AG)
+  plano([[-0.66, 0.62], [-0.6, 0.44], [-0.48, 0.3], [-0.3, 0.2], [-0.26, 0.26], [-0.34, 0.36], [-0.3, 0.42], [-0.44, 0.44], [-0.56, 0.56]], 0.012, 'azulejo', AG); // yugo
+  M.mat('azulejo', AG); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI; const u = Math.cos(a) * 0.17; const v = Math.sin(a) * 0.17; cinta(M, [[0.46 - u, y0 + 0.34 - v], [0.46 + u, y0 + 0.34 + v]], 0.02, z + 0.012) }
+  // escudo cuartelado y corona
+  plano([[-0.37, 0.62], [-0.2, 0.5], [0.2, 0.5], [0.37, 0.62], [0.37, 1.24], [-0.37, 1.24]], 0.02, 'azulejo', ORO); const Q = ['clao', 'lcoa', 'aocl', 'oalc'] // c castillo, l león, a barras, o cadenas
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x = -0.34 + 0.17 * i; const y = y0 + 1.05 - 0.165 * j; const t = Q[j][i]; const R = (a, b, c, d, col) => M.mat('azulejo', col).cuad([x + a, y + b, z + 0.026], [x + c, y + b, z + 0.026], [x + c, y + d, z + 0.026], [x + a, y + d, z + 0.026]); if (t === 'l') { R(0.005, 0, 0.165, 0.16, BL); M.mat('azulejo', '#23243a'); cinta(M, [[x + 0.04, y + 0.03], [x + 0.08, y + 0.1], [x + 0.13, y + 0.13]], 0.045, z + 0.03) } else if (t === 'c') R(0.045, 0.03, 0.125, 0.12, '#7b5a2a'); else if (t === 'o') R(0.012, 0.008, 0.158, 0.152, BL), M.mat('azulejo', '#23243a'), [0.05, 0.12].forEach(a => [0.03, 0.08, 0.13].forEach(b => disco(M, x + a, y + b, 0.022, z + 0.03, 6))); else for (const k of [0.03, 0.085, 0.14]) R(k - 0.012, 0, k + 0.012, 0.16, '#8a6a2c') }
+  plano([[-0.36, 1.25], [0.36, 1.25], [0.45, 1.46], [0.33, 1.38], [0.26, 1.5], [0.15, 1.39], [0, 1.52], [-0.15, 1.39], [-0.26, 1.5], [-0.33, 1.38], [-0.45, 1.46]], 0.022, 'azulejo', '#ad8d3a')
 }
 
 export function construye (M, { P, azar, hojas: H, op }) {
