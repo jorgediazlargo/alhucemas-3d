@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { LUZ } from './luz.glsl.js'
 import { LISTA, CAPAS } from '../../gen/materiales.mjs'
+import { TERRENO, UT } from './terreno.glsl.js' // terreno
 
 export const N = LISTA.length
 const v4 = LISTA.map(n => { const c = CAPAS[n]; return new T.Vector4(1 / c.m, c.rug, c.esp, c.tipo) })
@@ -10,6 +11,7 @@ export const U = { // compartidos por todos los programas
   uNoche: { value: 0 }, uLuz: { value: 0 }, tFoco: { value: null }, uCajaF: { value: new T.Vector4(0, 0, 1, 0) }, tVia: { value: null }, uCajaV: { value: new T.Vector4(0, 0, 0, 0) }, uExp: { value: 1 }, uT: { value: 0 }, uDensidad: { value: 0.00012 }, tS0: { value: null }, tS1: { value: null }, mS0: { value: new T.Matrix4() }, mS1: { value: new T.Matrix4() }, uTexS: { value: new T.Vector2(1 / 2048, 1 / 2048) },
   tColor: { value: null }, tNormal: { value: null }, tRotulo: { value: null }, tRuido: { value: null }, tHoja: { value: null }, tModelo: { value: null }, uCapa: { value: v4 }, uFar: { value: 1 }, uFoto: { value: new T.Vector2(0, 0) } // x: blanco y negro, y: película en color de los sesenta
 }
+Object.assign(U, UT) // terreno
 const VERT = /* glsl */`
 precision highp float; precision highp int;
 in vec4 position; in vec4 normal; in vec4 color; in vec2 uv;
@@ -44,7 +46,7 @@ void main(){
   if(vK==0&&distance(color.rgb,vec3(0.467,0.451,0.420))<0.006) gl_Position=vec4(2.0,2.0,2.0,1.0);
   #endif
 }`
-const FRAG = ['monte', 'roca', 'asfalto', 'tierra', 'losa', 'adoquin', 'hormigon', 'arena'].map(n => `#define ${n.toUpperCase()} ${LISTA.indexOf(n)}\n`).join('') + LUZ + /* glsl */`
+const FRAG = ['monte', 'roca', 'asfalto', 'tierra', 'losa', 'adoquin', 'hormigon', 'arena', 'grava'].map(n => `#define ${n.toUpperCase()} ${LISTA.indexOf(n)}\n`).join('') + LUZ + /* glsl */`
 in vec3 vW, vN; in vec4 vC; in vec2 vUv; flat in int vK; in float vL; out vec4 sale;
 #ifdef INST
 flat in vec3 vTinte;
@@ -55,6 +57,7 @@ vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }
 float foco(vec3 w,vec3 n,float envuelve){ // la farola más cercana, por píxel: charcos redondos aunque el suelo tenga triángulos de 5 m
   if(uCajaF.w<0.5) return 0.0; vec2 q=(w.xz-uCajaF.xy)/uCajaF.z; ivec2 c=ivec2(floor(q)); ivec2 t=textureSize(tFoco,0); if(c.x<0||c.y<0||c.x>=t.x||c.y>=t.y) return 0.0; vec4 f=texelFetch(tFoco,c,0); if(f.a<=0.0) return 0.0;
   vec2 m=uCajaF.xy+(vec2(c)+0.5)*uCajaF.z; vec3 d=vec3(m.x+f.x-w.x,f.y-w.y,m.y+f.z-w.z); float D=dot(d,d); float k=1.0-D/196.0; if(k<=0.0) return 0.0; float g=dot(n,d)/sqrt(D+0.01); return f.a*max(mix(g,1.0,envuelve),0.0)/(1.0+D*0.16)*k*k; }
+${TERRENO}
 const vec3 BOMBILLA=vec3(1.0,0.70,0.40);
 const mat2 VT=mat2(0.040,-0.092,0.066,0.030); // las vetas de la peña van casi de pie
 const vec3 RN=vec3(0.235,0.170,0.125), RS=vec3(0.184,0.171,0.150), RP=vec3(0.352,0.291,0.212), RO=vec3(0.115,0.089,0.063); // rocas: del norte, del sur, pálida y parda
@@ -65,6 +68,7 @@ void main(){
   #else
     bool tinte=false; if(vK>=32){ vec4 c=texture(tModelo,vec3(vUv/128.0,float(vK-32))); a*=c.rgb; float q=c.a; tinte=q>0.13&&q<0.6; if(q>0.85){ tipo=1.0; esp=0.9; rug=0.08; } else if(q>0.38){ tipo=3.0; esp=0.7; rug=0.25; } } else {
     vec4 k=uCapa[vK]; rug=k.y; esp=k.z; tipo=k.w; vec2 t=vUv*k.x; float dist=length(cameraPosition-vW);
+    if(vK==MONTE||vK==ROCA) terreno(vW,vC,vK,dist,v,n,a,ao,rug,cav); else // terreno
     if(tipo<0.5){ bool nat=vK>=ASFALTO&&vK<=MONTE&&vK!=LOSA&&vK!=ADOQUIN; bool mon=vK==MONTE; float roca=0.0;
       if(mon){ roca=vC.b; vec3 q=vC.rgb; q.b=q.g*(0.66+0.35*(q.r/max(q.g,0.05)-1.0)); a=lin(q); } // en el monte el azul del vértice es la fracción de roca
       if(vK>=ARENA&&vK<=MONTE) ao=mix(ao,0.72+0.28*ao,smoothstep(20.0,110.0,dist)); // en el campo hay un vértice cada 4-24 m: su sombra de contacto se vería de lejos como manchas de hollín

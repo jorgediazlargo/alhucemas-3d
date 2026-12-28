@@ -4,6 +4,7 @@ import { U } from './material.js'
 import { ponHora, creaCielo } from './cielo.js'
 import { Sombras } from './sombras.js'
 import { cargaTexturas, cargaModelos } from './texturas.js'
+import { cargaPena } from './terreno.glsl.js' // terreno
 import { trae, cuenta } from './trozos.js'
 import { Bajador, Teselas, pon } from './teselas.js'
 import { Copias } from './copias.js'
@@ -43,7 +44,8 @@ te.actualiza(new T.Vector3(INI.x, INI.y, INI.z), true)
 // Por dónde se pisa y a qué altura no hace falta para ver la portada: llega por detrás y sólo se espera al ponerse a andar
 const suelo = J.suelo = new Suelo(INI.y - 9); const pCh = baja.pide(B.m + R(ind.choque.f), 'crudo', FOTO, FOTO ? -10 : 121).then(b => { suelo.llena(b); te.suelo = suelo; if (J.sombras) J.sombras.sucio = true }); if (FOTO) await pCh
 const co = J.co = new Copias(e, ind.tipos || {}, movil); if (pOL) co.modelos(await pOL, 'lejos'); co.coloca(await pCo)
-await tex; if (FOTO) await fotos()
+const pena = () => cargaPena(r, f => trae(B.t + R(f), false), movil) // terreno
+await tex; if (FOTO) await Promise.all([fotos(), pena()])
 const cielo = creaCielo(); e.add(cielo); if (pHo) for (const q of (await pHo).p) { const m = pon(q, q.esc); m.userData.sinSombra = 1; m.renderOrder = 3; e.add(m) }
 { let t; if (pFo) { t = new T.Texture(await pFo); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; J.mar = creaMar(t, ind.fondo.caja); J.mar.userData.sinSombra = 1; e.add(J.mar) } }
 const S = J.sombras = new Sombras(r, movil); te.cambio = (x, z, l) => S.toca(x, z, l); const sombrea = fuerza => { const h = S.actualiza(e, foco, fuerza); if (!S.hechas) { const c = U.uSolCol.value; const x = c.x; c.x = 0.01; S.actualiza(e, foco, true); c.x = x } return h } // si se arranca de noche, los mapas de sombra hay que dibujarlos una vez: sin ellos la tarjeta no pinta nada
@@ -104,7 +106,7 @@ J.paso = paso; J.dibuja = dibuja; J.pr = v => { if (v) { pr = v; J.fija = true; 
 if (FOTO) { document.body.className = 'foto'; J.modo = 'foto'; J.parado = true; const y0 = Q.has('aire') ? 0 : suelo.alto(INI.x, INI.z); cam.position.set(INI.x, y0 + INI.y, INI.z); cam.rotation.set(num('t', 0), num('a', 0), 0, 'YXZ'); cam.updateMatrixWorld(); if (ind.obj && !Q.has('sinobj')) { co.modelos(await baja.pide(B.m + R(ind.obj.f), 'tesela', false), 'cerca') } te.actualiza(cam.position, true) } else requestAnimationFrame(cuadro)
 const t1 = performance.now(); for (;;) { if (FOTO) while (te.sube()); if (te.falta(FOTO ? 1e9 : 120, true) <= (FOTO ? 0.001 : 0.9)) break; if (performance.now() - t1 > 60000) break; await new Promise(s => setTimeout(s, FOTO ? 10 : 60)) }
 if (FOTO) { vida.puebla(cam, 60); vida.mueve(0.01, cam); S.sucio = true; foco.set(INI.x, suelo.alto(INI.x, INI.z), INI.z); sombrea(true); co.llena(cam); dibuja(); J.foto = (x, y, z, a, t, h, fov) => { if (h) J.ponHora(h); cam.position.set(x, y, z); cam.rotation.set(t, a, 0, 'YXZ'); if (fov) { cam.fov = fov; cam.updateProjectionMatrix() } cam.updateMatrixWorld() } }
-clearInterval(lento); J.listo = te.listo = true; ui.carga(1); ui.preparado(); if (!FOTO) fotos()?.catch(() => {})
+clearInterval(lento); J.listo = te.listo = true; ui.carga(1); ui.preparado(); if (!FOTO) pena().catch(() => {}).then(fotos).catch(() => {})
 if (vuelta && !FOTO) J.empieza('libre', { x: vuelta[0], z: vuelta[1], g: vuelta[2], h: vuelta[3] }); else if (Q.has('ir') && !FOTO) { const l = ui.lugar(Q.get('ir')); if (l) J.empieza('libre', l) }
 document.addEventListener('visibilitychange', () => { J.parado = FOTO || document.hidden; son.calla(document.hidden || J.modo === 'portada'); if (document.hidden && J.modo === 'paseo') guia.apunta(); ta = performance.now() })
 window.prueba = { J, estado: () => ({ modo: J.modo, listo: J.listo, llamadas: r.info.render.calls, tri: r.info.render.triangles, geo: r.info.memory.geometries, tex: r.info.memory.textures, prog: r.info.programs.length, js: +med.js.toFixed(2), ms: med.ms, pr, mb: +(te.mb / 1e6).toFixed(1), cerca: te.c.size, lejos: te.L.size, copias: co.vistas, sombras: S.hechas, p: cam.position.toArray().map(v => +v.toFixed(1)), falta: te.falta(120), hora: +J.hora.toFixed(2) }) }
