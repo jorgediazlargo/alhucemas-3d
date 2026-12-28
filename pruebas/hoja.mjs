@@ -1,4 +1,4 @@
-// Hoja de contactos con muchos puntos en una sola carga del visor: node pruebas/hoja.mjs salida.jpg --puntos=lista.json|calles[:semilla[:n]]|paseo|epoca [--tam=800x500] [--cols=2] [--web=gen/salida/web] [--movil] [--solo=n,n]
+// Hoja de contactos con muchos puntos en una sola carga del visor: node pruebas/hoja.mjs salida.jpg --puntos=lista.json|calles[:semilla[:n]]|paseo|epoca [--tam=800x500] [--cols=2] [--web=gen/salida/web] [--movil] [--solo=n,n] [--mas=sin=nubes]
 // Punto: {n, x, z, y (sobre el suelo; absoluta con aire:1), mira:[x,z,y absoluta?] o a,t (radianes), h (hora), fov, foto: nº de foto de época que se pone al lado}
 import fs from 'node:fs'; import os from 'node:os'; import sharp from 'sharp'
 import { sirve } from './servidor.mjs'; import { abreNavegador } from './navegador.mjs'
@@ -10,7 +10,7 @@ function puntos () {
   while (o.length < +n) { let k = z() * T; const t = L.find(t => (k -= t.l) < 0); if (!t) continue; const f = 0.2 + z() * 0.5; const d = z() < 0.5 ? 1 : -1; const p = [t.a[0] + (t.b[0] - t.a[0]) * f, t.a[1] + (t.b[1] - t.a[1]) * f]; const u = [(t.b[0] - t.a[0]) / t.l * d, (t.b[1] - t.a[1]) / t.l * d]; const g = (z() - 0.5) * 0.9; const m = [u[0] * Math.cos(g) - u[1] * Math.sin(g), u[0] * Math.sin(g) + u[1] * Math.cos(g)]; o.push({ n: `${t.c.n || 'calle'} ${p.map(Math.round)}`, x: p[0], z: p[1], y: 1.65, a: Math.atan2(-m[0], -m[1]), t: 0.03, h: [9, 10.5, 12, 17, 18.6][o.length % 5] }) } return o
 }
 const sv = await sirve([op.web || 'gen/salida/web']); const nav = await abreNavegador(); const pg = await nav.newPage({ viewport: { width: w, height: h } }); pg.on('pageerror', e => console.log('[error]', e.message)); pg.on('console', c => { if (/THREE|shader|error/i.test(c.text()) && !/GPU stall|404/.test(c.text())) console.log('[consola]', c.text().slice(0, 600)) })
-await pg.goto(`${sv.url}?foto&x=100&z=250&y=1.7&h=10${op.movil ? '&movil=1' : ''}`); await pg.waitForFunction('window.prueba&&window.prueba.J.listo', null, { timeout: 90000 }); const F = []
+await pg.goto(`${sv.url}?foto&x=100&z=250&y=1.7&h=10${op.movil ? '&movil=1' : ''}${op.mas ? '&' + op.mas : ''}`); await pg.waitForFunction('window.prueba&&window.prueba.J.listo', null, { timeout: 90000 }); const F = []
 // «paseo» saca tres momentos de cada parada del paseo guiado; «vuelos», el trayecto entre paradas
 const guiado = async () => { const P = await pg.evaluate(async () => { const J = prueba.J; await J.guia?.listo; return J.ind.paseo.paradas }); return op.puntos === 'vuelos' ? P.slice(1).flatMap((p, i) => [0.3, 0.7].map(f => ({ n: `${P[i].id} - ${p.id}`, paseo: P[i].t1 + (p.t0 - P[i].t1) * f }))) : P.flatMap(p => [1, (p.t1 - p.t0) * 0.5, p.t1 - p.t0 - 0.5].map(t => ({ n: `${p.id} ${Math.round(p.t0 + t)} s`, paseo: p.t0 + t }))) }
 let L = /^(paseo|vuelos)$/.test(op.puntos) ? await guiado() : puntos(); if (op.solo) L = op.solo.split(',').map(i => L[+i])
