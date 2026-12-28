@@ -76,7 +76,7 @@ const memoR = new Map()
 export function roma (x, z) { // cuánto se rebaja en la malla un pico suelto de la cumbre del morro (la cota no se toca)
   if (x < 590 || x > 870 || z > 90 || z < -260) return 0; const k = Math.round(x * 100) * 1e7 + Math.round(z * 100); let r = memoR.get(k); if (r !== undefined) return r; let m = 0; for (const [a, b] of GI) m += altura(x + a * 5, z + b * 5) + altura(x + a * 9, z + b * 9); r = altura(x, z) - m / 24; r = r > 1 ? 0.75 * (r - 1) * libre(x, z) * (enMonte(x, z) ? 1 : 0) : 0; if (memoR.size > 4e5) memoR.clear(); memoR.set(k, r); return r }
 export const asomo = (x, z) => pr(0.50, 0.64, r3(x / 4.6, 21, z / 4.6) * 0.55 + r3(x / 1.9, 33, z / 1.9) * 0.45) // dónde asoma la roca en lo tendido
-const ANDA = [...PASEOS, [[590, 480], [640, 470], [700, 462]], [[560, 450], [520, 420]]] // por donde se anda o se pasea la cámara cerca del monte
+const ANDA = [...PASEOS, [[590, 480], [640, 470], [700, 462]], [[560, 450], [520, 420]], [[572, 338], [580, 268]]] // por donde se anda o se pasea la cámara cerca del monte
 export const dAnda = (x, z) => { let d = 1e9; for (const L of ANDA) for (let i = 0; i < L.length - 1; i++) d = Math.min(d, dSeg(x, z, L[i], L[i + 1])); return d }
 export const largoT = (x, z) => { const d = dAnda(x, z); return d < 12 ? 0.85 : Math.min(5, 0.85 + (d - 12) * 0.028) }
 const memoT = new Map()
