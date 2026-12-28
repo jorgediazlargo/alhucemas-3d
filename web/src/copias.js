@@ -1,7 +1,7 @@
 // Lo que se repite (árboles, farolas, coches, gente): cada modelo se envía una vez y se dibuja donde toque, de cerca o de lejos.
 import * as T from 'three'
 import { U, mCopias, mCopia, mHoja, mGente, genteDe } from './material.js'
-import { cifra, prenda, variante } from './gente.glsl.js'
+import { cifra, prenda, variante, distinta } from './gente.glsl.js'
 import { geo } from './teselas.js'
 import { suma } from './carga.js'
 import { ponFocos, ponVias, creaHalos } from './luces.js'
@@ -13,7 +13,7 @@ export class Copias {
   coloca (buf) { // copias.bin. Con `inc` en la cabecera trae al final cabeceo y balanceo (centésimas de radián, int8 x 2)
     const d = new DataView(buf); const l = d.getUint32(0, true); const cab = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, l))); const { n, ids } = cab; const f = new Float32Array(buf, 4 + l, n * 5); const u = new Uint8Array(buf, 4 + l + n * 20, n * 4); const k = new Uint16Array(buf.slice(4 + l + n * 24, 4 + l + n * 26)); const inc = cab.inc ? new Int8Array(buf, 4 + l + n * 26, n * 2) : null; const c = ids.map(() => 0); for (const i of k) c[i]++
     ids.forEach((id, i) => { const t = this.t.get(id); t.M = new Float32Array(c[i] * 16); t.C = new Float32Array(c[i] * 4); t.P = new Float32Array(c[i] * 4) }); this.sueltas = []
-    for (let i = 0; i < n; i++) { const t = this.t.get(ids[k[i]]); const j = t.n++; const e = f[i * 5 + 4]; M4.compose(V.set(f[i * 5], f[i * 5 + 1], f[i * 5 + 2]), inc && (inc[i * 2] || inc[i * 2 + 1]) ? Q.setFromEuler(E.set(inc[i * 2] / 100, f[i * 5 + 3], inc[i * 2 + 1] / 100, 'YXZ')) : Q.setFromAxisAngle(Y, f[i * 5 + 3]), S.set(e, e, e)); t.M.set(M4.elements, j * 16); const va = variante(V.x, V.z); t.C.set(t.rig ? [...prenda(t.id, va), cifra(va, 0, 0)] : [u[i * 4] / 255, u[i * 4 + 1] / 255, u[i * 4 + 2] / 255, 0], j * 4); t.P.set([V.x, V.y, V.z, e], j * 4) }
+    for (let i = 0; i < n; i++) { const t = this.t.get(ids[k[i]]); const j = t.n++; const e = f[i * 5 + 4]; M4.compose(V.set(f[i * 5], f[i * 5 + 1], f[i * 5 + 2]), inc && (inc[i * 2] || inc[i * 2 + 1]) ? Q.setFromEuler(E.set(inc[i * 2] / 100, f[i * 5 + 3], inc[i * 2 + 1] / 100, 'YXZ')) : Q.setFromAxisAngle(Y, f[i * 5 + 3]), S.set(e, e, e)); t.M.set(M4.elements, j * 16); const va = t.rig ? distinta(t.id, t.rig, variante(V.x, V.z), (t.va ||= []).filter(q => Math.hypot(q[0] - V.x, q[1] - V.z) < 5).map(q => q[2])) : 0; if (t.rig) t.va.push([V.x, V.z, va]); t.C.set(t.rig ? [...prenda(t.id, va), cifra(va, 0, 0)] : [u[i * 4] / 255, u[i * 4 + 1] / 255, u[i * 4 + 2] / 255, 0], j * 4); t.P.set([V.x, V.y, V.z, e], j * 4) }
     if (cab.focos && cab.focos.length) { ponFocos(cab.focos); this.halos = creaHalos(cab.focos); this.e.add(this.halos) } ponVias(cab.vias)
   }
   din (id, v) { const t = this.t.get(id); if (t) t.din.push(v); return !!t } // v: {x,y,z,g,e,c,f,ve}
