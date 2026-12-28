@@ -26,7 +26,7 @@ export class Particulas {
 
   focos (movil) { // todo lo que echa humo: [x, y, z, clase, tamaño, a partir de qué actividad]
     const o = []; COCINAS.forEach((q, i) => { if (!movil || i < 14) o.push([...q, 0, i < 3 ? 1.25 : 0.8 + 0.35 * suerte(i + 50), i < 4 ? 0.02 : 0.08 + 0.85 * suerte(i + 20)]) }); for (const q of HORNOS) o.push([...q, 3, 0.9, 0.15]); o.push([...GRUA, 2, 1.5, 0.2])
-    let n = 0; for (const t of this.J.co.t.values()) { const q = ESCAPE[t.id.split(':')[0]]; if (!q) continue; for (const v of t.din) { const fila = Math.abs(v.g0 + 2.58) < 0.35 && v.x < 1000; if (fila && (movil || n++ % 5)) continue; const s = Math.sin(v.g0) * v.e; const c = Math.cos(v.g0) * v.e; o.push([v.x + c * q[0] + s * q[2], v.y0 + q[1] * v.e, v.z - s * q[0] + c * q[2], 1, /^vel/.test(t.id) ? 2.1 : 1, fila ? 0.7 : 0.1]) } } // los abarloados al muelle tienen la máquina parada, menos alguno a la hora de salir
+    let n = 0; for (const t of this.J.co.t.values()) { const q = ESCAPE[t.id.split(':')[0]]; if (!q) continue; for (const v of t.din) { const fila = Math.abs(v.g0 + 2.58) < 0.35 && v.x < 1000; if (fila && (movil || n++ % 8)) continue; const s = Math.sin(v.g0) * v.e; const c = Math.cos(v.g0) * v.e; o.push([v.x + c * q[0] + s * q[2], v.y0 + q[1] * v.e, v.z - s * q[0] + c * q[2], 1, /^vel/.test(t.id) ? 2.1 : 1, fila ? 0.7 : 0.1]) } } // los abarloados al muelle tienen la máquina parada, menos alguno a la hora de salir
     return o }
 
   tierra () { // de día y en verano, el asfalto tiene polvo donde desembocan las calles de tierra: rejilla de 4 m con lo que cae cerca de alguna
