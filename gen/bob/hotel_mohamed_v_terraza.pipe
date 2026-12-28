@@ -1,0 +1,11 @@
+# Terraza volada del comedor (fotos 8, 50 y 115): proa de hormigón con cordón blanco redondeado y vientre inclinado.
+# Coordenadas del ala corta: x igual, y = -z, z = altura. El suelo de losa está a 0,5.
+lod = 0
+s = 2 if lod else 5
+P = [(0.7,-1),(11.5,-1),(22.5,-6.3),(31.8,-1.5),(29.7,9)]
+Q = [(0.7,-0.5),(12.6,-0.3),(21.4,-1.9),(28.6,0.2),(28.3,9)]
+f = 0.42
+# canto de fuera redondo, de dentro recto: x hacia fuera, y hacia arriba
+_perfil = [(-0.17,-0.45),(0.10,-0.45)] + [(0.10 + 0.24*cos(radians(a)), f*sin(radians(a))) for a in linspace(-75,75,s+1)] + [(0.10,0.45),(-0.17,0.45)]
+cordon = sweep(_perfil, [(x,y,0.18) for x,y in P], up=(0,0,1)) | mat("cal", color="#f8f6f0")
+vientre = loft([[(x,y,-2.7) for x,y in Q] + [(28.0,9,-2.7),(28.0,0.6,-2.7),(0.7,0.6,-2.7)], [(x,y,-0.2) for x,y in P] + [(28.0,9,-0.2),(28.0,0.6,-0.2),(0.7,0.6,-0.2)]]) | mat("hormigon", color="#a79f90")

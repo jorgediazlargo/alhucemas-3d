@@ -1,0 +1,17 @@
+lod = 0
+# Junta, soportal (foto 94): muro de diez arcos peraltados, abierto por abajo (descansa en los pilares), con sus dos caras y el intrados.
+# Se suman diez tramos en un solo solido, sin juntas. Origen: centro de la fachada a ras de acera.
+s = 8 if lod else 24
+Y0 = 2.95
+Y1 = 5.4
+def tramo(x0, x1, ax, w, top) = extrude2d(rect2d(x1 - x0, Y1 - Y0, at=((x0 + x1) / 2, (Y0 + Y1) / 2)) | cut2d(rect2d(w, top - w / 2 - Y0 + 0.3, at=(ax + w / 2, (top - w / 2 + Y0 - 0.3) / 2)) | union2d(circle2d(w / 2, at=(ax + w / 2, top - w / 2), segs=2 * s))), 0, 0.5) | rot(90, 0, 0) | move(0, 0.5, 0) | mat("cal", color="#f6f2e8")
+muro = tramo(-15, -10.425, -13.100, 2.3, 4.72)
+ | add(tramo(-10.425, -7.85, -10.050, 1.85, 4.26))
+ | add(tramo(-7.85, -5.3, -7.500, 1.85, 4.26))
+ | add(tramo(-5.3, -2.75, -4.950, 1.85, 4.26))
+ | add(tramo(-2.75, 0.025, -2.400, 1.85, 4.26))
+ | add(tramo(0.025, 4.075, 0.600, 2.9, 4.67))
+ | add(tramo(4.075, 6.85, 4.650, 1.85, 4.26))
+ | add(tramo(6.85, 9.4, 7.200, 1.85, 4.26))
+ | add(tramo(9.4, 11.95, 9.750, 1.85, 4.26))
+ | add(tramo(11.95, 15, 12.300, 1.85, 4.26))

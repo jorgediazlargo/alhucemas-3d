@@ -1,0 +1,16 @@
+# Club del Quemado: arco parabólico de hormigón encalado con lamas verticales de canto (fotos 50, 51 y 143). Origen: centro del vano, al pie; y=0 en la cara de fuera.
+lod = 0
+A = 3.35
+H = 3.05
+E = 0.2
+F = 0.95
+S = 8 if lod else 24
+def f(s) = 1 - abs(s)**2.15
+_s = [-1 + 2*i/S for i in range(S + 1)]
+def curva(e) = [((A + e)*s, (H + e)*f(s)) for s in _s]
+def rosca(c, y) = [(p[0], y, p[1]) for p in curva(E - c)] + [(-p[0], y, p[1]) for p in curva(c)]
+_r = loft([rosca(0, 0), rosca(0, F)]) if lod else loft([rosca(0.03, 0), rosca(0, 0.03), rosca(0, F)])
+arco = _r | smooth(angle=30) | mat("cal", color="#f7f4ec")
+_dentro = extrude2d(curva(0.05), -0.62, -0.16) | rot(90, 0, 0)
+_l = box(0.11, 3, 5, at=[(-A + 2*A*i/9, 0, 0) for i in range(1, 9)])
+lamas = _l | intersect(_dentro) | mat("cal", color="#eeeadf")

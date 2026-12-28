@@ -1,0 +1,15 @@
+# Club del Quemado: escalera de la playa. Peldaños de losa entre dos petos encalados en banda, con el hueco abierto debajo, que mueren a ras de arena (fotos 50 y 51).
+# Origen: eje, a nivel de la arena, en el canto de la terraza; baja hacia -y. YT = 2,7 m.
+lod = 0
+YT = 2.7
+L = 4.2
+B = 0.975
+G = 0.16
+N = 4 if lod else 15
+U = 0.8 if lod else 0.42
+_pasos = [(-L, -0.35), (-L + 0.35, -0.35), (0.0, YT - U)] + [p for i in range(N) for p in [(-L*i/N, YT - YT*(i+1)/(N+1)), (-L*(i+1)/N, YT - YT*(i+1)/(N+1))]]
+peldanos = extrude2d(_pasos, -B, B) | rot(90, 0, 90) | mat("losa", color="#c2baac")
+_p = [(-L + 0.2, -0.4), (0, YT - 0.5), (0, YT + 0.95), (-0.5, YT + 0.95), (-L - 0.05, 0.85), (-L - 0.45, 0.85), (-L - 0.45, -0.4)]
+_peto = extrude2d(_p, -G/2, G/2) | rot(90, 0, 90)
+_q = _peto if lod else _peto | bevel(all, 0.025)
+petos = _q | move(B + G/2, 0, 0) | mirror("x") | mat("cal", color="#f7f4ec")

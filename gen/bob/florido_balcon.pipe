@@ -1,0 +1,9 @@
+# Losa del balcón corrido de la proa (media vuelta) con su nacela, y la ménsula escalonada (fotos 188, 165, 145). Origen: eje de la proa, a ras de acera
+lod = 0
+n = 12 if lod else 32
+_perf = [(5.96,5.32),(6.1,5.32),(6.1,5.34),(6.86,5.34),(6.9,5.36),(6.955,5.4),(6.98,5.44),(6.98,5.49),(6.96,5.505),(5.96,5.505)] if not lod else [(5.96,5.32),(6.97,5.32),(6.97,5.505),(5.96,5.505)]
+_med = revolve(_perf+[_perf[0]],segs=2*n)
+losa = _med | cut(box(16,8,2,at=(0,4,0),z0=4.6)) | smooth(28) | mat("cal",color="#f3eee4")
+# ménsula: vuela hacia −y desde y=0; cuatro escalones con canto comido
+_m = [(0,5.35),(0.8,5.35),(0.8,5.22),(0.7,5.13),(0.6,5.13),(0.6,5.02),(0.5,4.93),(0.4,4.93),(0.4,4.82),(0.29,4.72),(0.19,4.72),(0.17,4.6),(0.09,4.52),(0,4.5)] if not lod else [(0,5.35),(0.8,5.35),(0.8,5.2),(0,4.55)]
+mensula = extrude2d(_m,-0.12,0.12) | rot(90,0,0) | rot(0,0,-90) | mat("cal",color="#f1ece1")

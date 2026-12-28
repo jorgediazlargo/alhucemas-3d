@@ -1,0 +1,18 @@
+lod = 0
+# Porche de la clínica (foto 151). Origen de la columna: su eje, z=0 el piso; el dintel queda a 3,02 m.
+H = 3.02
+s = 8 if lod else 18
+def cu(a, z0, z1) = box(2*a, 2*a, z1-z0, z0=z0)
+_fuste = revolve([(0,0.14),(0.19,0.14),(0.2,0.17),(0.19,0.2),(0.155,0.22),(0.155,0.24),(0.165,0.26),(0.14,0.29),(0.138,1.2),(0.122,2.16),(0.14,2.18),(0.14,2.21),(0.122,2.23),(0.125,2.3),(0.15,2.38),(0.185,2.44),(0,2.44)], segs=s) | smooth(35)
+_basa = cu(0.2, 0, 0.15) | bevel(top_rim, 0.012)
+# capitel de tacos escalonados que abre hasta el dado
+_cap = cu(0.15, 2.36, 2.45) + cu(0.175, 2.43, 2.5) + cu(0.2, 2.49, 2.6)
+columna = ((cu(0.13, 0, 2.42) + cu(0.2, 2.4, 2.6)) if lod else (_fuste + _basa + _cap)) | mat("cal", color="#f8f6f0")
+# dado y cartela de nacela que redondea la esquina del vano: hacia +x desde el eje
+n = 1 if lod else 7
+# (perfil: cuadrante cóncavo de radio 0,34 bajo el dintel)
+cartela = extrude2d([(0.54,H),(0.18,H),(0.18,H-0.36),(0.2,H-0.36)] + [(0.54-0.34*cos(radians(90*k/n)), H-0.36+0.34*sin(radians(90*k/n))) for k in range(1,n+1)], 0, 0.3) | rot(90,0,0) | move(0,0.15,0) | mat("cal", color="#f8f6f0")
+dado = box(0.36, 0.3, H-2.59, z0=2.59, at=(0,0,0)) | mat("cal", color="#f8f6f0")
+# balaustre y baranda corta junto a los peldaños
+_bal = revolve([(0,0.1),(0.055,0.1),(0.055,0.14),(0.03,0.17),(0.055,0.27),(0.06,0.33),(0.045,0.42),(0.026,0.5),(0.026,0.56),(0.05,0.6),(0.05,0.66),(0,0.66)], segs=10) | smooth(40)
+balaustre = _bal | mat("cal", color="#f4f1ea")

@@ -1,0 +1,10 @@
+lod = 0
+# Junta, torre: ventana triple de arcos peraltados con el central mas alto (foto 94). Origen: centro del hueco (3,96 m) en el alfeizar, cara del muro en y = 0.
+s = 6 if lod else 16
+Z = 1.39
+def hoja(w, top) = rect2d(w, top - w / 2 - Z + 0.2, at=(0, (top - w / 2 + Z - 0.2) / 2)) | union2d(circle2d(w / 2, at=(0, top - w / 2), segs=2 * s))
+_vano = extrude2d(hoja(1.21, 2.58), -0.5, 0.5) + (extrude2d(hoja(1.03, 2.05), -0.5, 0.5) | move(-1.465, 0, 0)) + (extrude2d(hoja(1.03, 2.05), -0.5, 0.5) | move(1.465, 0, 0))
+_pano = extrude2d(rect2d(3.96, 1.33, at=(0, Z + 0.665)), -0.26, 0) - _vano
+pano = _pano | rot(90, 0, 0) | rot(0, 0, 180) | mat("cal", color="#f6f2e8")
+_col = revolve([(0, 0.08), (0.075, 0.08), (0.08, 0.105), (0.062, 0.135), (0.056, 0.16), (0.05, 1.13), (0.064, 1.14), (0.064, 1.165), (0.054, 1.175), (0.062, 1.22), (0.095, 1.3), (0, 1.3)], segs=5 if lod else 12)
+columnas = (_col + box(0.17, 0.17, 0.09, z0=0) + box(0.21, 0.24, 0.1, z0=1.29)) | move(-0.777, 0.13, 0) | mirror(x) | mat("sillar", color="#cbbfa8")

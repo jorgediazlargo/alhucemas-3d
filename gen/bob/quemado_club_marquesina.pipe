@@ -1,0 +1,7 @@
+# Club del Quemado: marquesina de la entrada alta, una lámina de hormigón curvada hacia arriba sobre dos pilares (asoma tras el arco en las fotos 50, 51, 143 y 146). Origen: centro, a la altura de apoyo.
+lod = 0
+S = 4 if lod else 12
+def z(x) = 0.55*(x/3.1)**2
+_b = [(-3.1 + 6.2*i/S, z(-3.1 + 6.2*i/S)) for i in range(S + 1)]
+_t = [(-p[0], p[1] + 0.05 + 0.09*(1 - abs(p[0])/3.1)) for p in _b]
+lamina = extrude2d(_b + _t, -1.7, 1.7) | rot(90, 0, 0) | smooth(angle=30) | mat("cal", color="#f7f4ec")

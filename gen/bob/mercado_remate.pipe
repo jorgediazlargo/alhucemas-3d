@@ -1,0 +1,9 @@
+lod = 0
+# Remate de los machones del mercado, 1,70 x 1,67 m de fuste: línea vidriada, losa de cal y bloque oscuro de hombros redondos (100, 60 y 101); y los recuadros del frente
+s = 1 if lod else 4
+linea = box(1.74, 1.71, 0.07, z0=0) | mat("azulejo", color="#414e47")
+losa = box(1.81, 1.78, 0.09, z0=0.07) | mat("cal", color="#f8f5ee") if lod else box(1.81, 1.78, 0.09, z0=0.07) | bevel(top_rim, 0.025) | mat("cal", color="#f8f5ee")
+bloque = box(1.64, 1.61, 0.33, z0=0.15) | bevel(top_rim, 0.17, segs=s) | mat("azulejo", color="#414e47")
+def marco(w, h, g) = extrude2d([(-w,-h),(w,-h),(w,h),(-w,h)], 0.03, holes=[[(-w+g,-h+g),(w-g,-h+g),(w-g,h-g),(-w+g,h-g)]])
+_m = marco(0.57, 1.50, 0.07) + marco(0.44, 1.37, 0.05)
+recuadro = _m | rot(90,0,0) | bevel(outer_rim, 0.012) | mat("cal", color="#f8f5ee")

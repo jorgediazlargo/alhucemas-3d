@@ -2,6 +2,7 @@
 // (fotos 60 y 100); el costado derecho es la tapia que cierra la Plaza del Rif, con ventanucos, portal en arco y pabellón de gran arco (101).
 import { contornoHueco, orejas } from '../malla.mjs'
 import { HUECO } from '../hojas.mjs'
+import { pon } from '../bob.mjs'
 
 export const id = 'mercado'
 const X0 = 1.5; const X1 = 17; const ZF = -40 // solar; el ancho es el de la manzana (OSM: 15-17 m)
@@ -20,20 +21,23 @@ export const vistas = [
   { desde: [47, 2.6, -52], a: [17, 2.2, -21], fov: 42, hora: 15, foto: 101 },
   { desde: [9.1, 1.75, 5.6], a: [9.5, 1.75, -4], fov: 58, hora: 12.5 },
   { desde: [10, 2.2, -5.6], a: [8.4, 1.3, -16], fov: 62, hora: 11 },
-  { desde: [-16, 22, 12], a: [9, 1, -18], fov: 50, hora: 11 }
+  { desde: [-16, 22, 12], a: [9, 1, -18], fov: 50, hora: 11 },
+  { desde: [-21.8, 0.3, 32.13], a: [-6.15, 2.8, 19.99], fov: 21.8, hora: 16, foto: 100 }, // cámara deducida de la foto (error medio: 4 px de 960)
+  { desde: [11.6, 1.68, 4.2], a: [9.0, 2.9, 0], fov: 62, hora: 17 },
+  { desde: [23, 1.68, -30.5], a: [17.2, 2.9, -35.8], fov: 62, hora: 10 }
 ]
 export const luces = [[G, 3.3, 1.6, 0.9], [3.85, 3.2, 1.3, 0.5], [G, 3, -7, 0.7], [9, 3, -15, 0.6], [9, 3, -24, 0.6], [X1 + 1.1, 3.4, ZP, 0.9], [X1 + 1.1, 3.6, -14, 0.6]]
 
 const CAL = ['cal', '#f8f5ee']; const ZOC = ['revoco', '#8f9697']; const TEJA = '#a3806c'; const VERDE = '#6b8272'; const AZUL = '#7892a0'; const MARRON = '#6d5038'; const HIERRO = '#23292a'
 
 // Pared con zócalo pintado en el mismo plano. Como M.muro, pero con dos colores y jambas que cambian con ellos. ys: alturas donde partir el paño (encima y debajo de un vuelo, para que su sombra no se corra).
-export function pared (M, x0, y0, x1, y1, huecos = [], { cal = CAL, zoc = ZOC, alto = ZO, prof = 0.25, paso = 3.5, pasoX = paso, jamba, ys = [] } = {}) {
+export function pared (M, x0, y0, x1, y1, huecos = [], { cal = CAL, zoc = ZOC, alto = ZO, prof = 0.25, paso = 3.5, pasoX = paso, jamba, ys = [], xs = [], tapa = [] } = {}) { // xs, ys: cortes de más. tapa: [x0,y0,x1,y1] que cubre un relieve apoyado en el muro; ahí no hay paño, y así su sombra no mancha alrededor
   const e = 1e-4; const pinta = y => M.mat(...(zoc && y < alto ? zoc : cal))
   if (M.lod) { const Y = zoc && alto > y0 && alto < y1 ? [y0, alto, y1] : [y0, y1]; const n = pasoX < 1 ? Math.max(1, Math.round((x1 - x0) / 2)) : 1; for (let j = 0; j < Y.length - 1; j++) for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n; const b = x0 + (x1 - x0) * (i + 1) / n; pinta(Y[j] + e); M.cuad([a, Y[j], 0], [b, Y[j], 0], [b, Y[j + 1], 0], [a, Y[j + 1], 0]) } return }
   const H = huecos.filter(h => h.x < x1 && h.x + h.w > x0)
   const corta = (a, b, l, p) => { const s = [...new Set([a, b, ...l.filter(v => v > a + e && v < b - e)].map(v => +v.toFixed(4)))].sort((q, r) => q - r); const o = [s[0]]; for (let i = 1; i < s.length; i++) { const n = Math.ceil((s[i] - s[i - 1]) / p - 0.01); for (let j = 1; j <= n; j++) o.push(s[i - 1] + (s[i] - s[i - 1]) * j / n) } return o }
-  const X = corta(x0, x1, H.flatMap(h => [h.x, h.x + h.w]), pasoX); const Y = corta(y0, y1, [...H.flatMap(h => [h.y, h.y + h.h]), ...(zoc ? [alto] : []), ...ys], paso)
-  for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Y.length - 1; j++) { const cx = (X[i] + X[i + 1]) / 2; const cy = (Y[j] + Y[j + 1]) / 2; if (H.some(h => cx > h.x && cx < h.x + h.w && cy > h.y && cy < h.y + h.h)) continue; pinta(cy); M.cuad([X[i], Y[j], 0], [X[i + 1], Y[j], 0], [X[i + 1], Y[j + 1], 0], [X[i], Y[j + 1], 0]) }
+  const X = corta(x0, x1, [...H.flatMap(h => [h.x, h.x + h.w]), ...xs, ...tapa.flatMap(t => [t[0], t[2]])], pasoX); const Y = corta(y0, y1, [...H.flatMap(h => [h.y, h.y + h.h]), ...(zoc ? [alto] : []), ...ys, ...tapa.flatMap(t => [t[1], t[3]])], paso)
+  for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Y.length - 1; j++) { const cx = (X[i] + X[i + 1]) / 2; const cy = (Y[j] + Y[j + 1]) / 2; if (H.some(h => cx > h.x && cx < h.x + h.w && cy > h.y && cy < h.y + h.h) || tapa.some(t => cx > t[0] && cx < t[2] && cy > t[1] && cy < t[3])) continue; pinta(cy); M.cuad([X[i], Y[j], 0], [X[i + 1], Y[j], 0], [X[i + 1], Y[j + 1], 0], [X[i], Y[j + 1], 0]) }
   for (const h of H) {
     const c = contornoHueco(h); const cx = h.x + h.w / 2; const top = h.y + h.h
     if (h.arco) {
@@ -64,47 +68,38 @@ export function faldon (M, x0, x1, y0, z0, y1, z1, { f = () => [x0, x1], cada = 
     M.c = c0
   }
 }
-function rosca (M, d, f) { // arquivolta: del hueco grande del muro (f) al paso de la puerta (d), con su intradós
-  for (let i = 1; i < d.length; i++) { const j = (i + 1) % d.length; const V = (p, z) => [p[0], p[1], z]; M.mat(...((d[i][1] + d[j][1]) / 2 < ZO ? ZOC : CAL)); M.cuad(V(d[i], 0.03), V(f[i], 0.03), V(f[j], 0.03), V(d[j], 0.03), { n: [0, 0, 1] }); M.cuad(V(d[i], 0.03), V(d[j], 0.03), V(d[j], -0.5), V(d[i], -0.5)) ; M.cuad(V(f[i], 0.03), V(f[i], 0), V(f[j], 0), V(f[j], 0.03)) }
-}
-function anillo (M, cx, cy, r0, r1, z, a0, a1, n = 20) { // rosca del arco
-  for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / n; const b = a0 + (a1 - a0) * (i + 1) / n; const p = (t, r, z) => [cx + Math.cos(t) * r, cy + Math.sin(t) * r, z]; M.cuad(p(a, r0, z), p(a, r1, z), p(b, r1, z), p(b, r0, z)); M.cuad(p(a, r1, z), p(a, r1, 0), p(b, r1, 0), p(b, r1, z)); M.cuad(p(b, r0, z), p(b, r0, 0), p(a, r0, 0), p(a, r0, z)) }
-}
 const peldanos = (M, x, w, alto, n, fondo = 0.32, color = '#a8a69e') => { M.mat('hormigon', color); if (M.lod) { M.caja(x - w / 2, -1, 0, x + w / 2, alto, fondo * n, 'tb'); return } for (let i = 0; i < n; i++) { const y = alto * (n - i) / n; M.caja(x - w / 2 - 0.12 * i, i ? -0.02 : -0.02, 0, x + w / 2 + 0.12 * i, y, fondo * (i + 1), 'tb') } }
 
 // ---------- la portada ----------
-function portada (M, P) {
+function portada (M, P) { // rosca, tejaroz, remates y grada son piezas de Bob (gen/bob/mercado_*.pipe); los paños lisos, de aquí
   const bajo = M.lod
   M.en(G, 0, 0, 0, () => {
-    const zg = 0.05; const h = { x: -1.0, y: S, w: 2.0, h: 2.95, arco: 'herradura', pasos: 16 }; const cy = S + 2.95 - 1
-    M.en(0, 0, zg, 0, () => {
-      const hg = { x: -1.1, y: S, w: 2.2, h: 3.05, arco: 'herradura', pasos: 16 }; pared(M, -1.95, -1, 1.95, 5.38, [hg], { prof: 0.02, paso: 2.5 })
-      if (bajo) { M.mat('liso', '#6d6a63').cuad([-0.95, S, 0.03], [0.95, S, 0.03], [0.95, 3.1, 0.03], [-0.95, 3.1, 0.03]); return }
-      M.mat(...CAL); rosca(M, contornoHueco(h), contornoHueco(hg)); M.mat(...CAL); anillo(M, 0, cy, 1.68, 1.75, 0.035, -0.02, Math.PI + 0.02, 22) // la rosca de la foto 60, ya encalada: sólo queda el resalto
-      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const w = 0.34 - i * 0.07; M.caja(s * 1.68 - w / 2, 4.36 - i * 0.13, 0, s * 1.68 + w / 2, 4.49 - i * 0.13, 0.34 - i * 0.075, 't') } // ménsulas del tejaroz
-      M.caja(-1.95, 4.49, 0, 1.95, 4.6, 0.5, 't')
+    const zg = 0.05; const cy = S + 1.95; const Y1 = 5.3; const h = { x: -1.0, y: S, w: 2.0, h: 2.95, arco: 'herradura', pasos: 16 }
+    M.en(0, 0, zg, 0, () => { // el paño empieza donde acaba la rosca, en abanico: la sombra de contacto la sigue sin picos
+      const R = 1.71; const X = 1.95; const Yv = 4.44; const n = bajo ? 8 : 26; const V = p => [p[0], p[1], 0]
+      for (const s of [-1, 1]) for (const [a, b, m] of [[-1, ZO, ZOC], [ZO, cy, CAL]]) { M.mat(...m); const x0 = s < 0 ? -X : R; const x1 = s < 0 ? -R : X; M.cuad([x0, a, 0], [x1, a, 0], [x1, b, 0], [x0, b, 0]) }
+      const borde = t => { const c = Math.cos(t); const s = Math.sin(t); const k = Math.min(X / Math.max(1e-6, Math.abs(c)), (Yv - cy) / Math.max(1e-6, s)); return [c * k, cy + s * k] }
+      const eq = Math.atan2(Yv - cy, X); const T = [...Array.from({ length: n + 1 }, (_, i) => Math.PI * i / n).filter(t => Math.min(Math.abs(t - eq), Math.abs(t - Math.PI + eq)) > 1.2 / n), eq, Math.PI - eq].sort((a, b) => a - b)
+      M.mat(...CAL); for (let i = 0; i < T.length - 1; i++) { const d = t => [Math.cos(t) * R, cy + Math.sin(t) * R]; const F = bajo ? [0, 1] : [0, 0.3, 0.65, 1]; const m = (t, f) => { const a = d(t); const b = borde(t); return V([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]) }; for (let j = 0; j < F.length - 1; j++) M.cuad(m(T[i], F[j]), m(T[i], F[j + 1]), m(T[i + 1], F[j + 1]), m(T[i + 1], F[j]), { n: [0, 0, 1] }) }
+      for (const [a, b] of [[Yv, 5.04], [5.04, Y1]]) M.cuad([-X, a, 0], [X, a, 0], [X, b, 0], [-X, b, 0])
     })
-    // tejaroz y pretil de encima
-    faldon(M, -1.95, 1.95, 4.62, zg + 0.68, 5.02, zg + 0.02, { cada: 0.205 }); M.mat(...CAL)
-    if (!bajo) { M.caja(-1.95, 4.6, zg + 0.5, 1.95, 4.63, zg + 0.66, 't'); M.caja(-1.97, 5.0, zg, 1.97, 5.1, zg + 0.06, 't') }
-    M.caja(-1.95, 5.38, -0.45, 1.95, 5.42, zg + 0.04, ''); 
-    M.en(0, 0, -0.45, Math.PI, () => pared(M, -1.95, -0.6, 1.95, 5.38, [{ ...h, pasos: 16 }], { prof: 0, zoc: null }))
+    M.mat(...CAL).caja(-1.95, Y1, -0.47, 1.95, Y1 + 0.04, zg + 0.07, '')
+    M.en(0, 0, -0.45, Math.PI, () => pared(M, -1.95, -0.6, 1.95, Y1, [h], { prof: 0, zoc: null }))
+    pon(M, 'mercado_portada', bajo ? { partes: /^(rosca|viga)/ } : {}); pon(M, 'mercado_tejas', bajo ? { partes: /canales|cobijas/ } : {}); pon(M, 'mercado_grada')
+    if (bajo) M.mat('liso', '#6d6a63').cuad([-1.17, S, 0.06], [1.17, S, 0.06], [1.17, 3.2, 0.06], [-1.17, 3.2, 0.06])
     // machones
     for (const s of [-1, 1]) M.en(s * 2.8, 0, 0, 0, () => {
-      const w = 0.85; const z1 = 0.42; const z0 = -1.25
-      const cara = (g, x, z, a) => M.en(x, 0, z, g, () => pared(M, -a, -1, a, 5.42, [], { paso: 2 }))
-      cara(0, 0, z1, w); cara(Math.PI, 0, z0, w); cara(Math.PI / 2, w, (z0 + z1) / 2, (z1 - z0) / 2); cara(-Math.PI / 2, -w, (z0 + z1) / 2, (z1 - z0) / 2)
-      M.mat(...CAL).caja(-w - 0.09, 5.4, z0 - 0.09, w + 0.09, 5.56, z1 + 0.09)
-      M.mat('azulejo', '#414e47'); const b = [[-w + 0.02, z1 - 0.02], [w - 0.02, z1 - 0.02], [w - 0.02, z0 + 0.02], [-w + 0.02, z0 + 0.02]]; const t = b.map(([x, z]) => [x * 0.78, (z - (z0 + z1) / 2) * 0.86 + (z0 + z1) / 2]); const yb = 5.56; const ym = 5.8; const yt = 5.99
-      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; M.cuad([b[i][0], yb, b[i][1]], [b[j][0], yb, b[j][1]], [b[j][0], ym, b[j][1]], [b[i][0], ym, b[i][1]]); M.cuad([b[i][0], ym, b[i][1]], [b[j][0], ym, b[j][1]], [t[j][0], yt, t[j][1]], [t[i][0], yt, t[i][1]]) }
-      M.poligono(t, yt)
+      const w = 0.85; const z1 = 0.42; const z0 = -1.25; const zm = (z0 + z1) / 2
+      const cara = (g, x, z, a, o = {}) => M.en(x, 0, z, g, () => pared(M, -a, -1, a, 5.41, [], { paso: 1.4, ...o }))
+      const marco = (a, b, g) => [[-a, 3.15 - b, a, 3.15 - b + g], [-a, 3.15 + b - g, a, 3.15 + b], [-a, 3.15 - b, -a + g, 3.15 + b], [a - g, 3.15 - b, a, 3.15 + b]]
+      cara(0, 0, z1, w, bajo ? {} : { tapa: [...marco(0.57, 1.5, 0.07), ...marco(0.44, 1.37, 0.05), s > 0 ? [-0.25, 2.36, 0.15, 3.48] : [-0.13, 4.7, 0.23, 5.1]] }); cara(Math.PI, 0, z0, w); cara(Math.PI / 2, w, zm, (z1 - z0) / 2); cara(-Math.PI / 2, -w, zm, (z1 - z0) / 2)
+      pon(M, 'mercado_remate', { y: 5.4, z: zm, partes: /linea|losa|bloque/ })
       if (bajo) return
-      M.mat(...CAL); for (const [r, y0, y1] of [[0.52, 1.72, 4.95], [0.43, 1.81, 4.86]]) for (const c of [[-r, y0, -r + 0.045, y1], [r - 0.045, y0, r, y1], [-r + 0.045, y0, r - 0.045, y0 + 0.045], [-r + 0.045, y1 - 0.045, r - 0.045, y1]]) M.caja(c[0], c[1], z1, c[2], c[3], z1 + 0.018, 't') // recuadro doble
-      if (s > 0) M.rotulo('azulejo mercado', -0.02, 2.95, 0.36, 1.25, z1 + 0.03, { fondo: '#e8e0c8', pinta: azulejoPaisano })
-      else M.rotulo('escudo', 0, 4.35, 0.36, 0.42, z1 + 0.02, { fondo: '#f1ede4', pinta: escudo })
+      pon(M, 'mercado_remate', { y: 3.15, z: z1, partes: /recuadro/ })
+      if (s > 0) M.rotulo('azulejo mercado', -0.05, 2.92, 0.4, 1.12, z1 + 0.03, { fondo: '#e8e0c8', pinta: azulejoPaisano })
+      else M.rotulo('escudo', 0.05, 4.9, 0.36, 0.4, z1 + 0.02, { fondo: '#f1ede4', pinta: escudo })
       M.mat('hormigon', '#8d8f8c').caja(s > 0 ? -0.62 : 0.2, 0.28, z1, s > 0 ? -0.18 : 0.22, 0.62, z1 + 0.015, 't')
     })
-    peldanos(M, 0, 2.5, S, 3, 0.3)
     if (!bajo) verja(M, h, cy)
   })
 }
@@ -115,7 +110,8 @@ function verja (M, h, cy) { // hojas de hierro abiertas hacia dentro y abanico f
     for (const s of [-1, 1]) { const x = i * 0.23; const p = []; for (let k = 0; k <= 10; k++) { const u = x + s * k * 0.115; const v = Y + k * 0.125; if (Math.abs(u) < 0.95 && Math.hypot(u, v - cy) < 0.99) p.push([u, v, z]) } if (p.length > 1) M.tubo([p[0], p[p.length - 1]], r, 3) }
   }
   const p = []; for (let i = 0; i <= 14; i++) { const a = -0.15 + (Math.PI + 0.3) * i / 14; p.push([Math.cos(a) * 0.96, cy + Math.sin(a) * 0.96, z]) } M.tubo(p, 0.02, 4)
-  for (const s of [-1, 1]) M.en(s * 0.92, S, z - 0.02, s * 1.18, () => { const w = 0.9; const H = Y - S - 0.04; const q = (a, b, c, d, g = 0.014) => M.caja(s > 0 ? -c : a, b, -g, s > 0 ? -a : c, d, g); q(0, 0.02, 0.04, H); q(w - 0.04, 0.02, w, H); q(0.04, 0.05, w - 0.04, 0.09); q(0.04, 0.82, w - 0.04, 0.87); q(0.04, H - 0.04, w - 0.04, H); q(0.04, 0.09, w - 0.04, 0.82, 0.005); for (let i = 1; i < 7; i++) { const x = 0.04 + (w - 0.08) * i / 7; q(x - 0.008, 0.87, x + 0.008, H - 0.04, 0.008) } })
+  for (const s of [-1, 1]) M.en(s * 0.92, S, z - 0.02, s * 1.18, () => { const w = 0.9; const H = Y - S - 0.04; const q = (a, b, c, d, g = 0.014) => M.caja(s > 0 ? -c : a, b, -g, s > 0 ? -a : c, d, g); q(0, 0.02, 0.04, H); q(w - 0.04, 0.02, w, H); q(0.04, 0.05, w - 0.04, 0.09); q(0.04, 0.82, w - 0.04, 0.87); q(0.04, H - 0.04, w - 0.04, H); q(0.04, 0.09, w - 0.04, 0.82, 0.005); const u0 = 0.04; const u1 = w - 0.04; const v0 = 0.87; const v1 = H - 0.04; const k = 1.09; for (let c = -8; c <= 8; c++) for (const d of [-1, 1]) { // rombos: rectas v = v0 + k·(±(u − u0)) + c·0,25 recortadas al bastidor
+      const f = u => v0 + d * k * (u - u0) + c * 0.25; const g = v => u0 + d * (v - v0 - c * 0.25) / k; const p = [[u0, f(u0)], [u1, f(u1)], [g(v0), v0], [g(v1), v1]].filter(([u, v]) => u > u0 - 1e-6 && u < u1 + 1e-6 && v > v0 - 1e-6 && v < v1 + 1e-6).sort((a, b) => a[0] - b[0]); if (p.length > 1 && p[p.length - 1][0] - p[0][0] > 0.05) M.tubo([p[0], p[p.length - 1]].map(([u, v]) => [s > 0 ? -u : u, v, 0]), 0.008, 3) } })
 }
 const marco = (g, w, h, c, e) => { g.strokeStyle = c; g.lineWidth = e; g.strokeRect(e / 2, e / 2, w - e, h - e) }
 function azulejoPaisano (g, w, h) { // panel de azulejos: jarrón con flores
@@ -195,7 +191,7 @@ function puesto (M, x, z, g, w, tipo, az, { fino = true, color = '#e9e2cf', raya
 // ---------- tiendecitas de la calle ----------
 function tienda (M, P, c, w, o, az) { // c: centro; o.tipo abierta | cerrada
   const h = o.h; const { x, y } = h; const a = h.h
-  peldanos(M, c, h.w + 0.35, y, 3, 0.27)
+  peldanos(M, c, h.w + 0.35, y, 3, 0.27, '#8b8c88')
   if (o.cerrada) { P.puerta(M, h, { color: o.color, montante: 0.42, paneles: 1, prof: 0.14, escalon: false }); if (!M.lod) { M.mat('madera', oscuro(o.color, 0.78)); for (let i = 1; i < 8; i++) if (i !== 4) M.caja(x + h.w * i / 8 - 0.006, y + 0.12, -0.115, x + h.w * i / 8 + 0.006, y + a - 0.55, -0.108, 'abt') } } else {
     if (M.lod) { M.mat('liso', '#3a332b').cuad([x, y, 0.03], [x + h.w, y, 0.03], [x + h.w, y + a, 0.03], [x, y + a, 0.03]) } else {
       const D = 2; const X = 0.7; const f = -0.25; const q = (...p) => M.cuad(...p); M.mat('cal_vieja', '#9c9484') // cuarto con fondo
@@ -204,6 +200,7 @@ function tienda (M, P, c, w, o, az) { // c: centro; o.tipo abierta | cerrada
       M.mat('madera', o.color); for (const s of [0, 1]) M.caja(s ? x + h.w - 0.03 : x, y, -0.62, s ? x + h.w : x + 0.03, y + a, -0.14, 'b')
     }
   }
+  if (o.cerrada && !M.lod) { M.mat('madera', oscuro(o.color, 0.9)); for (const k of [0.27, 0.5, 0.73]) M.caja(x + h.w * k - (k === 0.5 ? 0.04 : 0.018), y + a - 0.38, -0.15, x + h.w * k + (k === 0.5 ? 0.04 : 0.018), y + a, -0.1, 'tab') }
   if (!M.lod) { M.mat('cal', '#efe9dc'); for (const [p, q, r, s] of [[x - 0.09, y, x, y + a + 0.09], [x + h.w, y, x + h.w + 0.09, y + a + 0.09], [x, y + a, x + h.w, y + a + 0.09]]) M.caja(p, q, 0, r, s, 0.018, 't') }
   if (o.toldo) P.toldo(M, c - o.toldo[0] / 2, 3.42, o.toldo[0], 1.35, { caida: 0.62, color: o.toldo[1], raya: o.toldo[2] })
   if (o.rotulo) M.rotulo(o.rotulo[0], c + (o.rotulo[5] || 0), 3.62, o.rotulo[1], o.rotulo[2], 0.03, { letra: o.rotulo[3], ...o.rotulo[4] })
@@ -216,24 +213,24 @@ export function construye (M, { P, azar, hojas }) {
   const T = [
     { c: 3.85, h: H(3.85), cerrada: 1, color: '#7b8f86' } // la puerta de la foto 100
   ]
-  const R = { c: 15.35, h: H(15.35, 1.05, 0.5, 2.25), color: MARRON, rotulo: ['مشروبات', 1.35, 0.52, 'arabe', { fondo: '#efe9da', tinta: '#26333a', marco: '#26333a' }, 0.35] }
+  const R = { c: 15.35, h: H(15.35, 1.05, 0.5, 2.25), color: MARRON, rotulo: ['مشروبات', 1.4, 0.5, 'arabe', { fondo: '#efe9da', tinta: '#26333a', marco: '#26333a' }, 0.8] }
   pared(M, X0, -1, GA, AL, T.map(t => t.h), {}); pared(M, GB, -1, X1, AL, [R.h], {})
   for (const t of [...T, R]) tienda(M, P, t.c, 1, t, az)
   // esquina, laterales y espalda
   const ventanuco = (M, h) => { if (bajo) return P.ventana(M, h, {}); M.mat('vidrio').cuad([h.x, h.y, -0.15], [h.x + h.w, h.y, -0.15], [h.x + h.w, h.y + h.h, -0.15], [h.x, h.y + h.h, -0.15]); M.mat('madera', '#7d9082'); for (const [a, b, c, d] of [[0, 0, 0.06, h.h], [h.w - 0.06, 0, h.w, h.h], [h.w / 2 - 0.04, 0, h.w / 2 + 0.04, h.h], [0.06, 0, h.w - 0.06, 0.06], [0.06, h.h - 0.06, h.w - 0.06, h.h]]) M.caja(h.x + a, h.y + b, -0.15, h.x + c, h.y + d, -0.11, 'tab'); M.mat('metal', HIERRO); for (let i = 1; i < 7; i++) M.caja(h.x + h.w * i / 7 - 0.008, h.y, -0.04, h.x + h.w * i / 7 + 0.008, h.y + h.h, -0.025, 'abt') }; const alta = (x, w = 1.1) => ({ x: x - w / 2, y: 2.35, w, h: 0.85 }); const lado = (g, x, z, L, hs) => M.en(x, 0, z, g, () => { pared(M, -L / 2, -1, L / 2, AL, hs, {}); for (const h of hs) h.h > 1.5 ? P.puerta(M, h, { color: h.c || VERDE, montante: 0.4, paneles: 2, escalon: false }) : ventanuco(M, h); for (const h of hs) if (h.h > 1.5) peldanos(M, h.x + h.w / 2, h.w + 0.3, h.y, 2, 0.28); P.cornisa(M, [[-L / 2, 0], [L / 2, 0]], AL - 0.07, { sale: 0.09, alto: 0.12, color: CAL[1] }) })
   const arc = { x: -ZP - 20 - 0.8, y: 0.3, w: 1.6, h: 2.9, arco: 'medio' } // portal hacia la plaza (101)
-  M.en(X1, 0, ZF / 2, Math.PI / 2, () => { const hs = [-17, -12.5, -8, -3.5, 1, 5.5].map(x => alta(x, 1)); pared(M, -20, -1.2, 20, AL, [...hs, arc], { prof: 0.3 }); hs.forEach(h => ventanuco(M, h)); peldanos(M, arc.x + arc.w / 2, arc.w + 0.5, arc.y, 2, 0.3); P.cornisa(M, [[-20, 0], [20, 0]], AL - 0.07, { sale: 0.09, alto: 0.12, color: CAL[1] }); if (!bajo) { M.mat(...CAL).caja(-20, AL - 0.26, 0, 20, AL - 0.21, 0.02, 't'); cerco(M, arc, 0.16, 0.05) } pabellon(M, P) })
+  M.en(X1, 0, ZF / 2, Math.PI / 2, () => { const hs = [-14.5, -10.2, 0.2, 4.4, 8.5, 12.45].map(x => ({ x: x - 0.45, y: 1.98, w: 0.9, h: 1.02 })); pared(M, -20, -1.2, 20, AL, [...hs, arc], { prof: 0.3, ys: [3.3, AL - 0.32] }); hs.forEach(h => ventanuco(M, h)); peldanos(M, arc.x + arc.w / 2, arc.w + 0.5, arc.y, 2, 0.3); P.cornisa(M, [[-20, 0], [20, 0]], AL - 0.07, { sale: 0.09, alto: 0.12, color: CAL[1] }); if (!bajo) { M.mat(...CAL).caja(-20, AL - 0.26, 0, 20, AL - 0.21, 0.02, 't'); cerco(M, arc, 0.16, 0.05) } pabellon(M, P) })
   if (bajo) M.mat('liso', '#4a4034').cuad([X1 + 0.03, 0.3, ZP + 0.8], [X1 + 0.03, 0.3, ZP - 0.8], [X1 + 0.03, 3.2, ZP - 0.8], [X1 + 0.03, 3.2, ZP + 0.8]); else { const [a, b, y] = [PA.x1, X1 - 0.3, 3.25]; const [n, o] = [ZP - 0.95, ZP + 0.95]; M.mat('cal', '#e9e2d3'); M.cuad([b, S, n], [a, S, n], [a, y, n], [b, y, n]); M.cuad([a, S, o], [b, S, o], [b, y, o], [a, y, o]); M.cuad([a, y, n], [a, y, o], [b, y, o], [b, y, n]); M.mat('losa', '#b5ad9f'); M.cuad([a, S, o], [b, S, o], [b, S, n], [a, S, n]) }
   lado(-Math.PI / 2, X0, ZF / 2, 40, [-16, -12, -8, 1, 5, 9, 17].map(x => alta(x)).concat([H(-3.5, 1.2, 0.4, 2.35), H(13, 1.2, 0.4, 2.35)]))
   lado(Math.PI, (X0 + X1) / 2, ZF, X1 - X0, [-6, -2.6, 5].map(x => alta(x)).concat([H(1.5, 1.7, 0.4, 2.5)]))
   // moldura doble de las alas y pretil
   for (const [a, b] of [[X0, GA], [GB, X1]]) { P.cornisa(M, [[a, 0], [b, 0]], AL - 0.07, { sale: 0.09, alto: 0.12, color: CAL[1] }); if (!bajo) M.mat(...CAL).caja(a, AL - 0.26, 0, b, AL - 0.21, 0.02, 't') }
-  const g = 0.24; M.mat(...CAL); const c = (a, b, d, e, s) => M.caja(a, AL, b, d, PR, e, s); c(X0, -g, GA, 0, 'bid'); c(GB, -g, X1, 0, 'bid'); c(X0, ZF, X1, ZF + g, 'bid'); c(X0, ZF + g, X0 + g, -g, 'bft'); c(X1 - g, ZF + g, X1, -g, 'bft'); M.mat(...CAL); for (const [x, z, n] of [[X0, 0, -1], [X1, 0, 1], [X0, ZF, -1], [X1, ZF, 1]]) M.en(x, 0, z === 0 ? -g / 2 : z + g / 2, n * Math.PI / 2, () => M.cuad([-g / 2, AL, 0], [g / 2, AL, 0], [g / 2, PR, 0], [-g / 2, PR, 0]))
+  const g = 0.24; M.mat(...CAL); const c = (a, b, d, e, s) => M.caja(a, AL, b, d, PR, e, s); c(X0, -g, GA, 0, 'bidf'); c(GB, -g, X1, 0, 'bidf'); for (const [a, b] of [[X0, GA], [GB, X1]]) pared(M, a, AL, b, PR, [], { zoc: null, paso: 1.2, ys: [AL + 0.06, AL + 0.18] }); c(X0, ZF, X1, ZF + g, 'bid'); c(X0, ZF + g, X0 + g, -g, 'bft'); c(X1 - g, ZF + g, X1, -g, 'bftd'); M.en(X1, 0, ZF / 2, Math.PI / 2, () => pared(M, -20 + g, AL, 20 - g, PR, [], { zoc: null, paso: 3, ys: [AL + 0.06, AL + 0.18] })); M.mat(...CAL); for (const [x, z, n] of [[X0, 0, -1], [X1, 0, 1], [X0, ZF, -1], [X1, ZF, 1]]) M.en(x, 0, z === 0 ? -g / 2 : z + g / 2, n * Math.PI / 2, () => M.cuad([-g / 2, AL, 0], [g / 2, AL, 0], [g / 2, PR, 0], [-g / 2, PR, 0]))
   // azoteas de las cuatro crujías
   M.mat('azotea', '#c39a7c'); const A = AL - 0.02; for (const [a, b, d, e] of [[X0, PA.z1, GA, 0], [GB, PA.z1, X1, 0], [X0, PA.z0, PA.x0, PA.z1], [PA.x1, PA.z0, X1, PA.z1], [X0, ZF, X1, PA.z0]]) M.cuad([a, A, e], [d, A, e], [d, A, b], [a, A, b])
   portada(M, P); if (!bajo) { M.rotulo('lazo', 14.0, 2.62, 0.62, 0.62, 0.03, { pinta: lazo }); M.rotulo('Coca-Cola', 2.36, 3.42, 1.5, 0.68, 0.035, { fondo: '#a8261f', tinta: '#f4ede0', letra: 'cursiva' }); M.rotulo('botella', 3.32, 3.42, 0.24, 0.68, 0.035, { pinta: botella }); M.rotulo('BEBIDAS\nFRÍAS', 2.1, 2.9, 0.5, 0.36, 0.03, { fondo: '#3a3b38', tinta: '#e5dfd0', letra: 'palo' }) }
   patio(M, P, az, hojas)
-  templete(M, 3.7, -3.6, 3.1, 2.3)
+  templete(M, 3.95, -3.6, 3.1, 2.3)
   if (bajo) return
   // en la acera: cestos, sacos y sandías junto a las puertas (100 y 60)
   {
@@ -249,24 +246,24 @@ function cerco (M, h, g, z) { // faja encalada alrededor de un arco
   for (let i = 0; i < 12; i++) { const q = (t, R, Z) => [X + Math.cos(t) * R, c + Math.sin(t) * R, Z]; const a = i / 12 * Math.PI; const b = (i + 1) / 12 * Math.PI; M.cuad(q(a, r, z), q(a, r + g, z), q(b, r + g, z), q(b, r, z), { n: [0, 0, 1] }); M.cuad(q(a, r + g, 0), q(b, r + g, 0), q(b, r + g, z), q(a, r + g, z)) }
 }
 function pabellon (M, P) { // cuerpo alto del extremo sur de la tapia: machón con bola y gran arco enrejado (101). Origen: centro de la tapia
-  const a = 12.6; const b = 18.9; const z = 0.4; const Y = 5.25; const h = { x: 14.5, y: 0.5, w: 2.9, h: 3.9, arco: 'medio' }
+  const a = 13.7; const b = 19.95; const z = 0.4; const Y = 5.25; const h = { x: 15.1, y: 0.5, w: 2.9, h: 3.9, arco: 'medio' }
   M.en(0, 0, z, 0, () => { pared(M, a, -1.2, b, Y, [h], { prof: 0.4 }); const c = h.y + h.h - h.w / 2; const Z = M.lod ? 0.03 : -0.34; M.mat('vidrio').cuad([h.x, h.y, Z], [h.x + h.w, h.y, Z], [h.x + h.w, c, Z], [h.x, c, Z]); const n = M.lod ? 5 : 14; for (let i = 0; i < n; i++) { const q = t => [h.x + h.w / 2 + Math.cos(t / n * Math.PI) * h.w / 2, c + Math.sin(t / n * Math.PI) * h.w / 2, Z]; M.tri([h.x + h.w / 2, c, Z], q(i), q(i + 1), { n: [0, 0, 1] }) }
     if (M.lod) return; cerco(M, h, 0.2, 0.05); M.mat('metal', HIERRO); for (let i = 1; i < 14; i++) { const x = h.x + h.w * i / 14; const t = Math.sqrt(Math.max(0, (h.w / 2) ** 2 - (x - h.x - h.w / 2) ** 2)); M.caja(x - 0.009, h.y, -0.2, x + 0.009, c + t, -0.182, 'abt') } for (const y of [h.y + 0.1, h.y + 1.1, c]) M.caja(h.x, y - 0.02, -0.21, h.x + h.w, y + 0.02, -0.17, ''); peldanos(M, h.x + h.w / 2, h.w + 0.4, h.y, 3, 0.28) })
   M.mat(...CAL); M.caja(a, -1.2, 0, b, Y, z, 'fbat'); M.caja(a, AL, -4.4, b, Y, 0, 'bf'); M.mat('azotea', '#c39a7c').cuad([a, Y + 0.005, 0.4], [b, Y + 0.005, 0.4], [b, Y + 0.005, -4.4], [a, Y + 0.005, -4.4])
-  P.cornisa(M, [[a, -4.4], [a, z], [b, z], [b, -4.4]], Y - 0.08, { sale: 0.14, alto: 0.2, color: CAL[1] }); M.mat(...CAL).caja(a - 0.25, -1.2, 0, a + 0.75, Y + 0.65, z + 0.25, 'b'); M.mat(...ZOC).caja(a - 0.27, -1.2, 0, a + 0.77, ZO, z + 0.27, 'ba'); M.mat('cal', '#8d8f8b').caja(a - 0.35, Y + 0.65, -0.1, a + 0.85, Y + 0.8, z + 0.35); if (!M.lod) M.mat(...CAL).esfera(a + 0.25, Y + 1, z / 2 + 0.1, 0.24, 9)
+  P.cornisa(M, [[a, -4.4], [a, z], [b, z], [b, -4.4]], Y - 0.08, { sale: 0.14, alto: 0.2, color: CAL[1] }); M.mat(...CAL).caja(a - 0.25, -1.2, 0, a + 0.75, Y + 0.65, z + 0.25, 'b'); M.mat(...ZOC).caja(a - 0.27, -1.2, 0, a + 0.77, ZO, z + 0.27, 'ba'); pon(M, 'mercado_remate', { x: a + 0.25, y: Y + 0.65, z: z / 2 + 0.125, escala: 0.62, partes: /linea|losa|bloque/ }) // el mismo remate de la portada (101)
 }
 
 function templete (M, x, z, w, d) { // linterna con tejado a cuatro aguas y dos remates (100, detrás del ala izquierda)
   M.en(x, 0, z, 0, () => {
-    const y0 = AL - 0.02; const ye = 5.35; const yc = 6.35; const v = 0.32; const a = w / 2; const b = d / 2; M.mat(...CAL)
+    const y0 = AL - 0.02; const ye = 4.92; const yc = 5.8; const v = 0.32; const a = w / 2; const b = d / 2; M.mat(...CAL)
     for (const [g, L, q] of [[0, a, b], [Math.PI, a, b], [Math.PI / 2, b, a], [-Math.PI / 2, b, a]]) M.en(Math.sin(g) * q, 0, Math.cos(g) * q, g, () => {
-      const hs = L > 1.5 ? [-0.85, 0, 0.85].map(c => ({ x: c - 0.3, y: 4.55, w: 0.72, h: 0.55 })) : [-0.5, 0.5].map(c => ({ x: c - 0.36, y: 4.55, w: 0.72, h: 0.55 })); pared(M, -L, y0, L, ye, hs, { zoc: null }); for (const h of hs) { M.mat('persiana', '#5d7566').cuad([h.x, h.y, M.lod ? 0.03 : -0.12], [h.x + h.w, h.y, M.lod ? 0.03 : -0.12], [h.x + h.w, h.y + h.h, M.lod ? 0.03 : -0.12], [h.x, h.y + h.h, M.lod ? 0.03 : -0.12]) }
+      const hs = L > 1.5 ? [-0.85, 0, 0.85].map(c => ({ x: c - 0.3, y: 4.2, w: 0.72, h: 0.45 })) : [-0.5, 0.5].map(c => ({ x: c - 0.36, y: 4.2, w: 0.72, h: 0.45 })); pared(M, -L, y0, L, ye, hs, { zoc: null }); for (const h of hs) { M.mat('persiana', '#5d7566').cuad([h.x, h.y, M.lod ? 0.03 : -0.12], [h.x + h.w, h.y, M.lod ? 0.03 : -0.12], [h.x + h.w, h.y + h.h, M.lod ? 0.03 : -0.12], [h.x, h.y + h.h, M.lod ? 0.03 : -0.12]) }
       const c = a - b + 0.12 // media cumbrera
       const E = L + v; const f = L > 1.5 ? t => [-E + (E - c) * t, E - (E - c) * t] : t => [-E * (1 - t), E * (1 - t)]; faldon(M, -E, E, ye - 0.08, v, yc, L > 1.5 ? -q : -(q - c), { f, cada: 0.21, color: '#8a7164' })
       M.mat('madera', '#6e553d'); M.caja(-E + 0.02, ye - 0.12, v - 0.1, E - 0.02, ye - 0.04, v - 0.03, 't'); M.mat(...CAL); M.cuad([-E, ye - 0.08, v], [-L, ye - 0.02, 0], [L, ye - 0.02, 0], [E, ye - 0.08, v])
     })
     if (M.lod) return; const c = a - b + 0.12; M.mat('teja', '#8a6a5a'); for (const [p, q] of [[[-c, yc, 0], [c, yc, 0]], ...[-1, 1].flatMap(s => [-1, 1].map(t => [[s * (a + v), ye - 0.08, t * (b + v)], [s * c, yc, 0]]))]) M.tubo([p, q], 0.085, 6)
-    M.mat('metal', '#39443c'); for (const s of [-1, 1]) M.en(s * c, yc, 0, 0, () => M.torno([[0.05, 0], [0.09, 0.12], [0.03, 0.2], [0.06, 0.28], [0.001, 0.62]], 6))
+    M.mat('metal', '#39443c'); for (const s of [-1, 1]) M.en(s * c, yc, 0, 0, () => M.torno([[0.04, 0], [0.06, 0.09], [0.02, 0.14], [0.035, 0.2], [0.001, 0.42]], 6))
   })
 }
 

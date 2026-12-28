@@ -1,0 +1,12 @@
+# Mirador redondo de la villa de la peña (fotos 50 y 115): forjado de canto redondo, tambor con ventanas apaisadas rehundidas y albardilla.
+# Centro en el eje del cilindro; la media vuelta mira a -y; z = altura sobre la terraza.
+lod = 0
+n = 16 if lod else 48
+e = 1 if lod else 5
+R = 3.3
+_atras = box(9, 4.5, 9, at=(0,2.25,4))
+canto = revolve([(2.6,2.7),(R+0.05,2.7)] + [(R+0.05+0.11*cos(radians(a)), 2.81+0.11*sin(radians(a))) for a in linspace(-80,80,e+1)] + [(R+0.05,2.92),(2.6,2.92),(2.6,2.7)], segs=n) | cut(_atras) | smooth(35) | mat("cal", color="#faf8f2")
+_tambor = revolve([(R-0.18,2.9),(R,2.9),(R,6.35),(R-0.18,6.35),(R-0.18,2.9)], segs=n) | cut(_atras)
+_huecos = box(1.2, 0.9, 0.85, z0=4.1) | bevel(horizontal, 0.02) | radial(12, r=R, axis=z) | rot(0,0,15)
+tambor = (_tambor if lod else (_tambor | cut(_huecos))) | smooth(35) | mat("cal", color="#faf8f2")
+albardilla = revolve([(R-0.22,6.3),(R+0.03,6.3),(R+0.08,6.34),(R+0.08,6.43),(R+0.04,6.47),(R-0.22,6.47),(R-0.22,6.3)], segs=n) | cut(_atras) | smooth(35) | mat("cal", color="#efeadf")

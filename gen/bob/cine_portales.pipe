@@ -1,0 +1,14 @@
+lod = 0
+# Recercos de los portales laterales del Gran Cinema: cuerpo saliente gris con nicho rehundido, capialzado y cornisa de dos filetes (54 y 180).
+# grupo: x de 0 a 4,8 (dos nichos). solo: x de -1,65 a 1,65. El hueco de cada puerta queda libre; el muro va detrás (y = 0).
+H = 3.35
+def cuerpo(a, b) = box(b-a, 0.16, H+1) | move((a+b)/2, -0.08, (H-1)/2)
+def nicho(a, b, h) = box(b-a, 0.4, h+1.2) | move((a+b)/2, -0.27, (h-1.2)/2)
+def hueco(a, b, h) = box(b-a, 1, h+1.2) | move((a+b)/2, 0, (h-1.2)/2)
+def cor(a, b) = extrude2d([(0,0),(0.19,0),(0.19,0.05),(0.23,0.07),(0.27,0.085),(0.27,0.14),(0,0.16)], b-a) | rot(90,0,-90) | move(b, 0, H)
+_g = cuerpo(0, 4.8) - nicho(0.16, 2.22, 2.97) - nicho(2.44, 4.64, 2.97) - hueco(0.9, 1.66, 2.80) - hueco(2.71, 4.41, 2.87)
+grupo_cuerpo = _g | bevel(vertical, 0.015) | mat("revoco", color="#8a9a9b") if not lod else cuerpo(0, 4.8) | mat("revoco", color="#8a9a9b")
+grupo_cornisa = cor(-0.06, 4.86) | mat("revoco", color="#768a8d")
+_s = cuerpo(-1.7, 1.7) - nicho(-1.45, 1.45, 2.97) - hueco(-1.2, 1.2, 2.72)
+solo_cuerpo = _s | bevel(vertical, 0.015) | mat("revoco", color="#8a9a9b") if not lod else cuerpo(-1.7, 1.7) | mat("revoco", color="#8a9a9b")
+solo_cornisa = cor(-1.76, 1.76) | mat("revoco", color="#768a8d")

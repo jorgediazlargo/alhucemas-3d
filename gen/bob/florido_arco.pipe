@@ -1,0 +1,11 @@
+# Archivolta del arco de la planta baja, doblada sobre la proa (radio 6), y dos boceles en el arranque. Origen: eje de la proa
+lod = 0
+n = 4 if lod else 7
+R = 6
+M = 1.03
+def alto(s) = 3.62 + 0.9*(0.42*sqrt(max(0,1-(s/M)**2)) + 0.58*(1-abs(s)/M))
+_p = [(-M*1.0*cos(radians(180*i/(2*n)))) for i in range(2*n+1)]
+_c = [(sin(s/R)*R, -cos(s/R)*R, alto(s)) for s in _p]
+# perfil: x hacia fuera del hueco, y hacia la calle
+_perf = [(-0.12,-0.02),(-0.12,0.025),(-0.03,0.05),(0.0,0.03),(0.0,-0.02)]
+archivolta = sweep(_perf if not lod else [(-0.12,-0.02),(-0.12,0.03),(0,0.04),(0,-0.02)],_c,up=(0,-1,0)) | smooth(30) | mat("cal",color="#fbf8f1")

@@ -1,0 +1,10 @@
+lod = 0
+# Vidriera de madera de la galería (foto 124): sigue el medio punto, con montante a la altura del arranque. Hueco 2,8 x 2,8; origen abajo en el eje.
+R = 1.4
+n = 14
+def arco(r) = [(r*cos(radians(180*k/n)), 1.4 + r*sin(radians(180*k/n))) for k in range(n+1)]
+_hoja = extrude2d([(-R,0),(R,0)] + arco(R), 0, 0.07)
+_dentro = extrude2d([(-R+0.1,0.1),(R-0.1,0.1)] + arco(R-0.1), -1, 1)
+_barras = extrude2d(rect2d(0.11,2.7,at=(0,1.38)), 0.005, 0.065) + extrude2d(rect2d(2.7,0.1,at=(0,1.42)), 0.01, 0.06) + extrude2d(rect2d(0.05,1.4,at=(-0.66,0.7)), 0.015, 0.055) + extrude2d(rect2d(0.05,1.4,at=(0.66,0.7)), 0.015, 0.055)
+_marco = (_hoja - _dentro) + _barras
+vidriera = _marco | rot(90,0,0) | bisect(normal=(0,1,0), offset=-0.004) | mat("madera", color="#d9d3c3")

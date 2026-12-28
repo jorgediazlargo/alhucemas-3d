@@ -1,0 +1,24 @@
+lod = 0
+# Remate del alminar (foto 81). Origen: eje de la torre, z=0 en lo alto de la cornisa. Medio lado 2,35.
+m = 2.35
+n = 1 if lod else 5
+# perfil de un cuerno: sube desde el pretil en tres nacelas hasta la esquina (x=0)
+W = [1.25, 0.88, 0.60, 0.42]
+H = [0.0, 0.36, 0.74, 1.12]
+def nacela(i) = [(W[i] - (W[i]-W[i+1])*sin(radians(90*k/n)), H[i+1] - (H[i+1]-H[i]-0.07)*cos(radians(90*k/n))) for k in range(n+1)]
+_perfil = [(0,-0.3),(W[0],-0.3),(W[0],0)] + nacela(0) + nacela(1) + nacela(2) + [(0.42,1.2),(0,1.2)]
+_pl = [(0,-0.3),(1.2,-0.3),(1.05,0.3),(0.6,0.5),(0.42,1.2),(0,1.2)]
+_ala = extrude2d(_pl if lod else _perfil, 0, 0.3) | rot(90,0,0) | move(-m, -m+0.3, 1.15)
+_alas = _ala | mirror(x) | radial(4)
+_anillo = box(2*m, 2*m, 1.15, z0=0) | cut(box(2*m-0.6, 2*m-0.6, 3, z0=-0.5))
+_cajeado = box(1.95, 0.1, 0.62, at=(0,-m,0.62)) | radial(4)
+coronacion = ((_anillo | add(_alas)) if lod else (_anillo | add(_alas) | cut(_cajeado) | bevel(convex, 0.018))) | mat("cal", color="#fbf8f0")
+
+# linterna abierta con cuatro arcos de herradura, cornisilla y cúpula; yamur de bola grande, como la que asoma en la foto
+def herr(R, y0, yc, s) = [(-R*cos(0.42), y0), (R*cos(0.42), y0)] + [(R*cos(-0.42 + k/s*(pi+0.84)), yc + R*sin(-0.42 + k/s*(pi+0.84))) for k in range(s+1)]
+_arco = extrude2d(herr(0.27, 0.3, 1.0, 12), -1, 1) | rot(90,0,0)
+_dado = box(1.2, 1.2, 1.34, z0=0.1)
+linterna = (_dado if lod else (_dado | cut(box(0.9, 0.9, 1.1, z0=0.15)) | cut(_arco) | cut(_arco | rot(0,0,90)) | add(box(1.34,1.34,0.1,z0=1.36)) | bevel(convex, 0.015))) | mat("cal", color="#fbf8f0")
+cupula = (revolve([(0,1.4),(0.55,1.4),(0.56,1.5),(0.5,1.7),(0.36,1.9),(0.16,2.03),(0.07,2.08),(0,2.08)], segs=6 if lod else 18) | smooth(40)) | mat("cal", color="#fffdf7")
+def bola(c, r, s) = [(max(r*cos(radians(a)), 0.02), c + r*sin(radians(a))) for a in linspace(-85, 85, s)]
+yamur = (revolve([(0,2.0),(0.03,2.0)] + (bola(2.5,0.29,4) if lod else bola(2.5,0.29,9)) + ([] if lod else bola(2.9,0.1,6)) + [(0.012,3.02),(0,3.25)], segs=5 if lod else 14) | smooth(50)) | mat("cromo", color="#6f5a30")

@@ -1,0 +1,6 @@
+lod = 0
+# Grada de la portada: tres peldaños de piedra con el canto matado, el de abajo de machón a machón (foto 100)
+_p1 = box(3.88, 0.98, 0.23, z0=-0.08) | move(0,-0.47,0)
+_p2 = box(3.10, 0.66, 0.17, z0=0.13) | move(0,-0.31,0)
+_p3 = box(2.45, 0.34, 0.17, z0=0.28) | move(0,-0.15,0)
+grada = (_p1 + _p2 + _p3) | mat("hormigon", color="#97968f") if lod else (_p1 | bevel(top_rim,0.02)) + (_p2 | bevel(top_rim,0.02)) + (_p3 | bevel(top_rim,0.02)) | mat("hormigon", color="#97968f")

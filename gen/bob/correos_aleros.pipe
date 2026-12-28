@@ -1,0 +1,17 @@
+lod = 0
+# Correos (fotos 105 y 106): aleros de losa delgada, casi planos: blancos por arriba, canto y techo oscuros, y un escalon junto al muro.
+# Origen: esquina del cuerpo en la linea baja del borde; frente hacia -y. El grande (gb) cubre en angulo recto la esquina en chaflan; el chico (ch) hacia -x.
+GR = [(1.5, 1.15), (1.5, 0.8), (0, 0), (-4.65, 0)]
+def izq(a, b, v) = [(-v, -v), (a, -v), (a, 0), (0, 0), (0, b), (-v, b)]
+OSC = "#3f2d22"
+_can = extrude2d([(0.2, 0.02), (0.2, -0.13), (0.52, -0.13), (0.63, -0.11), (0.71, -0.065), (0.75, 0), (0.75, 0.02)], -0.04, 0.04) | rot(90, 0, 0)
+_f = _can | rot(0, 0, -90)
+_i = _can | rot(0, 0, 180)
+_vacio = box(0.02) | move(-0.3, 0.3, 0.03)
+gb_losa = extrude2d([(-4.65, -0.97), (2.42, -0.97), (2.42, 1.12), (1.5, 1.12)] + GR[1:], 0.07, 0.14) | mat("cal", color="#f4ebd8")
+gb_canto = extrude2d([(-4.65, -1), (2.45, -1), (2.45, 1.15)] + GR, 0, 0.08) | mat("cal", color="#4b392d")
+gb_banco = (_vacio if lod else extrude2d([(-4.65, -0.3), (0.07, -0.3), (1.8, 0.62), (1.8, 1.15)] + GR, -0.2, 0.01)) | mat("madera", color=OSC)
+gb_can = (_vacio if lod else _f | move(-0.1, 0, 0) | array(8, (-0.6, 0, 0)) | add(_f | rot(0, 0, 28) | move(0.75, 0.4, 0)) | add(_can | move(1.5, 0.98, 0))) | mat("madera", color=OSC)
+ch_losa = extrude2d(izq(2.5, 7.6, 0.82), 0.07, 0.14) | mat("cal", color="#f4ebd8")
+ch_canto = extrude2d(izq(2.5, 7.6, 0.85), 0, 0.08) | mat("cal", color="#4b392d")
+ch_can = (_vacio if lod else _f | move(0.15, 0, 0) | array(4, (0.65, 0, 0)) | add(_i | move(0, 0.25, 0) | array(12, (0, 0.63, 0)))) | mat("madera", color=OSC)

@@ -1,0 +1,13 @@
+# Losa del vestíbulo que se alarga en marquesina, con la punta redonda y la pata en V (foto 148).
+# Coordenadas del ala corta: x igual, y = -z, z = altura.
+lod = 0
+s = 3 if lod else 10
+r = 1 if lod else 3
+def arco(cx,cy,rr,a,b) = [(cx+cos(t)*rr, cy-sin(t)*rr) for t in linspace(a,b,s+1)]
+K = [(13.15,12.02)] + arco(14.45,24.2,1.3,pi,pi*1.42) + arco(22.5,25.6,0.8,pi*1.42,pi*1.95) + [(24.8,21.6),(24.8,12.02)]
+_hueco = extrude2d(offset2d(K,-0.34), 10.06, 11)
+_cuna = extrude2d([(17.5,9.0),(30,9.0),(30,9.7),(21.5,9.7),(17.5,9.25)], 40) | rot(90,0,0) | rot(0,0,90)
+losa = extrude2d(K, 9.25, 10.2) | fillet(top_rim, 0.09, segs=r) | cut(_cuna) | cut(_hueco) | move(1.6,0,0) | mat("cal", color="#f8f6f0")
+def pata(s2) = loft([(5.8,[(15+dx*0.13-s2*0.06, 23.9+dy*0.15-s2*0.12) for dx,dy in ((-1,-1),(1,-1),(1,1),(-1,1))]),(9.72,[(15+dx*0.2-s2*0.42, 23.9+dy*0.26-s2*0.98) for dx,dy in ((-1,-1),(1,-1),(1,1),(-1,1))])])
+pataA = pata(1) | bevel(vertical, 0.03) | move(1.6,0,0) | mat("cal", color="#f8f6f0")
+pataB = pata(-1) | bevel(vertical, 0.03) | move(1.6,0,0) | mat("cal", color="#f8f6f0")

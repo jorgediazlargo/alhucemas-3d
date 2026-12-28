@@ -1,0 +1,17 @@
+# Torreón: alero achaflanado, canecillo, limas de teja vidriada y remates (fotos 62, 145, 188). Origen: eje de la proa; y = hacia atrás
+lod = 0
+E = [(-3.4,4.1),(3.4,4.1),(5.9,6.1),(5.6,9.25),(-5.6,9.25),(-5.9,6.1)]
+A = 13.42
+C = 16.44
+K = 2.37
+Yc = 7.2
+_t = extrude2d(E,A-0.1,A) 
+alero = (_t | bevel(bottom_rim,0.03) if not lod else _t) | mat("madera",color="#8a7a62")
+canecillo = extrude2d([(0,A-0.1),(0.5,A-0.1),(0.5,A-0.17),(0.42,A-0.17),(0.3,A-0.2),(0.17,A-0.28),(0.09,A-0.42),(0,A-0.46)],-0.045,0.045) | rot(90,0,0) | rot(0,0,-90) | mat("madera",color="#54432f")
+def lima(a,b,r,k) = tube([(a[0]+(b[0]-a[0])*(i//2+i%2*0.985)/k, a[1]+(b[1]-a[1])*(i//2+i%2*0.985)/k, a[2]+(b[2]-a[2])*(i//2+i%2*0.985)/k) for i in range(2*k)],[r*(1.12 if i%2==0 else 0.92) for i in range(2*k)],segs=4 if lod else 5)
+_I = (-K,Yc,C)
+_D = (K,Yc,C)
+limas = lima((3.4,4.1,A+0.04),_D,0.12,1 if lod else 6) + lima((5.9,6.1,A+0.04),_D,0.12,1 if lod else 6) + lima((-3.4,4.1,A+0.04),_I,0.12,1 if lod else 6) + lima((-5.9,6.1,A+0.04),_I,0.12,1 if lod else 6) + lima((5.6,9.25,A+0.04),_D,0.11,1 if lod else 3) + lima((-5.6,9.25,A+0.04),_I,0.11,1 if lod else 3) + lima((-K-0.1,Yc,C+0.03),(K+0.1,Yc,C+0.03),0.13,1 if lod else 7)
+limas = limas | smooth(50) | mat("azulejo",color="#5a6442")
+_r = revolve([(0,0),(0.17,0),(0.15,0.09),(0.07,0.16),(0.06,0.27),(0.14,0.36),(0.15,0.43),(0.06,0.52),(0.05,0.6),(0.1,0.67),(0.09,0.73),(0.03,0.79),(0.025,0.88),(0.045,0.92),(0,1.1)],segs=7) | scale(0.8,0.8,0.62) if not lod else cone(0.12,0,1.1,z0=0,segs=4)
+remate = _r | smooth(35) | add(_r|smooth(35),at=[(2*K,0,0)]) | move(-K,Yc,C+0.06) | mat("azulejo",color="#26382a")

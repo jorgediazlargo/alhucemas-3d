@@ -1,0 +1,15 @@
+lod = 0
+# Correos, torre: los tres arcos apuntados de herradura, blancos y exentos delante de la celosia, sobre columnillas (foto 105).
+# Origen: esquina baja izquierda del hueco (2,1 m de ancho); el frente del nervio queda en y = 0,06.
+n = 2 if lod else 6
+W = 2.1
+P = 0.7
+def arco(r, e, z, q, k) = [(-e + r * cos(radians(-q + i * (q + ap(r, e)) / k)), z + r * sin(radians(-q + i * (q + ap(r, e)) / k))) for i in range(k + 1)]
+def ap(r, e) = degrees(acos(e / r))
+def espejo(L) = [(-L[len(L) - 1 - i][0], L[len(L) - 1 - i][1]) for i in range(len(L))]
+def nervio(e, z, g, y0) = [(arco(0.29 + e + g, e, z, 14, n)[0][0], y0)] + arco(0.29 + e + g, e, z, 14, n) + espejo(arco(0.29 + e + g, e, z, 14, n))[1:] + [(-arco(0.29 + e + g, e, z, 14, n)[0][0], y0)]
+def rosca(e, z, y0) = extrude2d(nervio(e, z, 0.062, y0), -0.13, 0) - extrude2d(nervio(e, z, 0, y0 - 0.05), -0.2, 0.05) | rot(90, 0, 0) | move(0, 0.06, 0)
+arcos = rosca(0.16, 1.86, 1.66) | move(P / 2, 0, 0) | add(rosca(0.16, 1.86, 1.66) | move(W - P / 2, 0, 0)) | add(rosca(0.2, 2.06, 1.66) | move(W / 2, 0, 0)) | mat("cal", color="#fdf7ea")
+_col = revolve([(0, 0.1), (0.062, 0.1), (0.066, 0.13), (0.05, 0.16), (0.044, 0.2), (0.04, 1.42), (0.055, 1.43), (0.055, 1.46), (0.044, 1.47), (0.05, 1.52), (0.08, 1.6), (0, 1.6)], segs=4 if lod else 10)
+columnas = _col | move(P, 0.125, 0) | add(_col | move(2 * P, 0.125, 0)) | mat("sillar", color="#efe6d4")
+abacos = (box(0.18, 0.18, 0.08, z0=1.59) + box(0.16, 0.16, 0.11, z0=0)) | array(2, (P, 0, 0)) | move(P, 0.125, 0) | mat("cal", color="#fdf7ea")
