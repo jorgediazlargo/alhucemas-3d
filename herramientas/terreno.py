@@ -125,7 +125,7 @@ w=g(W,s)[::F,::F];v=g(V,s)[::F,::F];w2=g(W,s*3)[::F,::F];v2=g(V,s*3)[::F,::F];ca
 def tiende(base,cal,dist,sub=1.0,baj=.7):e=np.maximum(0,dist-1.0);return np.where(dist<60,cal+np.clip(base-cal,-e*baj,e*sub),base)
 H=tiende(base,cal,DE)
 # --- plataformas
-lug={};q=HU['hotel_mohamed_v'];tras=alt(H,*mundo(q,2,-33));ESP={'hotel_mohamed_v':tras-5.9,'quemado_club':2.1,'quemado_hotel':2.6}
+lug={};ESP={'hotel_mohamed_v':52.,'villa_roca':60.5,'quemado_club':2.1,'quemado_hotel':2.6}
 SIN={'florido','farola_rif','oriente','bar_oriente'} # en estos, y=0 es la calzada o se dice aparte
 for n_,q in HU.items():
     g=Polygon(q['p']).buffer(0)
@@ -144,8 +144,8 @@ for n_ in('quemado_club','quemado_hotel'):
     q=HU[n_];c,s_=math.cos(q['g']),math.sin(q['g']);lz=(X-q['x'])*s_+(Z-q['z'])*c;lx=(X-q['x'])*c-(Z-q['z'])*s_;P_=np.array(q['p']);l_=[(a-q['x'])*c-(b-q['z'])*s_ for a,b in P_];w0,w1=min(l_)-6,max(l_)+6;f=np.clip((lx-w0)/6+1,0,1)*np.clip((w1-lx)/6+1,0,1);H=np.where((lz>-3)&(lz<45)&(f>0)&T,np.minimum(H,q['y']+.1-np.clip(lz,0,60)*.03+(1-f)*4),H)
 # --- bajada del Quemado a la cota de la terraza trasera del hotel: explanada con coches (foto 148)
 q=HU['hotel_mohamed_v'];c,s_=math.cos(q['g']),math.sin(q['g']);w_=lambda x,z:(q['x']+c*x+s_*z,q['z']-s_*x+c*z)
-BAJ=next(LineString(c_['p']) for c_ in C if c_['n']=='Bajada al Quemado');EXPLANADA=Polygon([w_(-31,-20.5),w_(38,-20.5),w_(38,-60),w_(-31,-60)]).intersection(BAJ.buffer(17)).difference(Polygon(q['p']).buffer(1.6)).buffer(0)
-m=desv(ras(EXPLANADA.buffer(1)),1);H=H*(1-m)+np.clip(H,lug['hotel_mohamed_v']+5.75,lug['hotel_mohamed_v']+6.1)*m
+BAJ=next(LineString(c_['p']) for c_ in C if c_['n']=='Bajada al Quemado');EXPLANADA=Polygon([w_(-36,-14),w_(41,-14),w_(41,-49),w_(-36,-49)]).intersection(BAJ.buffer(34)).difference(Polygon(q['p']).buffer(1.6)).buffer(0)
+m=desv(ras(EXPLANADA.buffer(1)),1);t=np.clip((-((X-q['x'])*s_+(Z-q['z'])*c)-23)/19,0,1);y_=lug['hotel_mohamed_v']+5.9;H=H*(1-m)+(y_*(1-t)+cal*t)*m # llana junto al hotel y en rampa suave hasta la calle
 # --- escalera de la calle del hotel a la playa: tramos tendidos y monte rebajado a los lados
 E_=LineString(ESCALERA);n=int(E_.length/1.);pe=[E_.interpolate(E_.length*i/n) for i in range(n+1)];hb=np.array([alt(H,p.x,p.y) for p in pe]);de_=np.array([alt(DE,p.x,p.y) for p in pe]);hb[-1]=2.75;W_=np.where(de_<.6,1e3,.03);W_[[0,-1]]=1e3
 D2=np.zeros((n-1,n+1));D2[np.arange(n-1),np.arange(n-1)]=1;D2[np.arange(n-1),np.arange(1,n)]=-2;D2[np.arange(n-1),np.arange(2,n+1)]=1;pf=np.linalg.solve(np.diag(W_)+D2.T@D2*6,W_*hb)
@@ -190,7 +190,7 @@ for b,p in zip(BUN,BP): # muro detrás y a los lados, donde el monte queda por e
 # --- muretes de piedra seca de los bancales, siguiendo las curvas de nivel (fotos 51, 146 y 115)
 from skimage import measure
 BANC=[(Polygon([(408,64),(455,44),(484,52),(478,100),(478,150),(476,178),(466,196),(440,210),(418,230),(408,180),(400,120)]),np.arange(26,50,2.0)),(Polygon([(500,84),(545,66),(590,60),(612,80),(584,100),(566,122),(560,104),(541,94),(516,132),(500,150),(497,120)]),np.arange(11,24,1.9)),(Polygon([(410,250),(434,236),(446,262),(462,300),(480,330),(505,360),(545,372),(570,388),(520,404),(470,392),(430,340)]),np.arange(38,62,3.0))]
-libre_=unary_union([estorba.buffer(2)]+[p.buffer(5) for p in BP]);Hm=desv(H,1.2);BANCALES=[];rz=np.random.default_rng(3)
+libre_=unary_union([PINAR_HOTEL.buffer(1),estorba.buffer(2)]+[p.buffer(5) for p in BP]);Hm=desv(H,1.2);BANCALES=[];rz=np.random.default_rng(3)
 for po,ni in BANC:
     for L_ in ni:
         for ct in measure.find_contours(Hm[640:900,840:1010],L_):
@@ -207,10 +207,10 @@ LC=LineString(CARRETERA)
 def en(L,s,o): # punto a o metros a la derecha; g: morro hacia la calzada
     a,b=L.interpolate(max(0,s-1)),L.interpolate(min(L.length,s+1));m=math.dist((a.x,a.y),(b.x,b.y));p=L.interpolate(s);n=(-(b.y-a.y)/m,(b.x-a.x)/m);k=1 if o<0 else -1;return p.x+n[0]*o,p.y+n[1]*o,math.atan2(n[0]*k,n[1]*k)
 AP=[dict(zip('xzg',[round(float(v),3) for v in en(LC,s,-6.1)]),donde='playa') for s in np.arange(34.5,91.5,2.6)]
-for s in np.arange(0,BAJ.length,3.1):
-    for o in(-6.4,6.4):
-        x_,z_,g_=en(BAJ,s,o)
-        if EXPLANADA.buffer(-1.6).contains(Point(x_,z_)) and Point(x_,z_).distance(BAJ)>5.8:AP.append(dict(x=round(x_,2),z=round(z_,2),g=round(g_,3),donde='hotel'))
+q=HU['hotel_mohamed_v'];c,s_=math.cos(q['g']),math.sin(q['g']);PH=Polygon(q['p'])
+for u_ in np.arange(-33,39,3.):  # en fila contra la baranda del hotel, como en la foto 148
+    v_=next((v for v in np.arange(-34,-10,.25) if PH.distance(Point(w_(u_,v)))<5.2),None)
+    if v_ and EXPLANADA.buffer(-1.2).contains(Point(w_(u_,v_))):x_,z_=w_(u_,v_);AP.append(dict(x=round(x_,2),z=round(z_,2),g=round(q['g'],3),donde='hotel'))
 print('plazas de coche',len(AP),sum(a['donde']=='playa' for a in AP))
 P3=lambda g:[[[round(x,2),round(z,2)] for x,z in q.exterior.coords[:-1]] for q in getattr(g,'geoms',[g]) if q.geom_type=='Polygon' and q.area>1]
 json.dump(dict(bungalows=BUN,plataformas=[P3(p)[0] for p in BP],muros=MUROS,bancales=BANCALES,escalera=ESC_Y,aparca=AP,explanada=P3(EXPLANADA)),open(S+'cache/quemado.json','w'))

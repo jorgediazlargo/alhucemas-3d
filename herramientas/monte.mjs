@@ -3,7 +3,7 @@
 // Cada mata se apoya en la malla que se ve (no en la rejilla de cotas), así que ninguna flota ni cuelga de una pared.
 import fs from 'node:fs'; import { suelo, teselas, ruido, enPinar, arenaF } from '../gen/suelo.mjs'; import { altura, clase } from '../gen/altura.mjs'; import { azar } from '../gen/malla.mjs'; import { CAPAS } from '../gen/materiales.mjs'
 const SAL = 'datos/mas/terreno.json'; fs.rmSync(SAL, { force: true }) // sin él, pena.mjs y objs.mjs ven el pueblo como estaba
-const A = azar('monte bajo'); const O = JSON.parse(fs.readFileSync('datos/objetos.json')); const monte = (x, z) => clase(x, z) === 'monte'
+const A = azar('monte bajo'); const HO = fs.existsSync('datos/mas/hotel.json') ? JSON.parse(fs.readFileSync('datos/mas/hotel.json')) : { quita: [], pon: [] }; const YA = new Set(HO.quita.map(q => q.id + q.x + ',' + q.z)); const O = JSON.parse(fs.readFileSync('datos/objetos.json')).filter(o => !YA.has(o.id + o.x + ',' + o.z)).concat(HO.pon); const monte = (x, z) => clase(x, z) === 'monte'
 const CAJA = [-760, -900, 1330, 1130]; const MATA = ['matorral', 'mancha']
 // --- la malla que se ve, en casillas de 4 m
 const G = new Map(); const NAT = { [CAPAS.monte.i]: 1, [CAPAS.roca.i]: 2 }; // 2: un bloque suelto, donde no nace nada
