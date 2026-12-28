@@ -86,6 +86,8 @@ class Cuerpo:
                 Q = gira(R @ (fin - o), np.array(pose[h], float))
             if dedos and h[:6] == 'finger' and h[7:9] == '-1' and h[6] in '245':  # dedos juntos, no abiertos
                 a3 = R @ (s._r('finger3-1' + h[-2:], 'tail') - s._r('finger3-1' + h[-2:])); a0 = R @ (s._r(h, 'tail') - o); a3 = a3 / np.linalg.norm(a3); a0 = a0 / np.linalg.norm(a0); Q = gira(a0, a0 * .3 + a3 * .7) @ Q
+            if dedos and h[:7] == 'finger1' and h[7:9] in ('-1', '-2'):  # el pulgar, recogido junto a la mano
+                a3 = R @ (s._r('finger2-1' + h[-2:], 'tail') - s._r('finger2-1' + h[-2:])) if h[8] == '2' else s.G['finger3-1' + h[-2:]][0] @ (s._r('finger3-1' + h[-2:], 'tail') - s._r('finger3-1' + h[-2:])) if 'finger3-1' + h[-2:] in s.G else R @ (s._r('finger3-1' + h[-2:], 'tail') - s._r('finger3-1' + h[-2:])); a0 = R @ (s._r(h, 'tail') - o); a3 = a3 / np.linalg.norm(a3); a0 = a0 / np.linalg.norm(a0); Q = gira(a0, a0 * .62 + a3 * .38) @ Q
             if h in giro: Q = eje(*giro[h]) @ Q
             if dedos and h in dedos:  # doblar hacia la palma
                 l = h[-2:]; a, b, c = (s._r(k + l) for k in ('wrist', 'finger2-1', 'finger5-1')); palma = np.cross(b - a, c - a) * (-1 if l == '.L' else 1); w = np.cross(R @ (s._r(h, 'tail') - o), R @ palma); Q = eje(w, dedos[h]) @ Q

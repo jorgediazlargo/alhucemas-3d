@@ -285,6 +285,7 @@ def hornea2(piezas, lado=512, sombra=.75, muestras=64, alcance=.35):
     b = sc.render.bake; b.use_selected_to_active = True; b.margin = 0; b.use_clear = True; F = np.zeros((lado, lado, 5), np.float32); L = np.zeros((lado, lado), bool)
     for o in bpy.data.objects: o.hide_render = o.type == 'MESH' and o not in [z.alto for z in piezas]
     for z in piezas:
+        for q in piezas: q.alto.hide_render = 0 != getattr(q, 'tocado', 0) != getattr(z, 'tocado', 0) != 0  # un tocado no da sombra a otro: no se llevan a la vez
         mb = bpy.data.materials.new('h'); mb.use_nodes = True; t = mb.node_tree.nodes.new('ShaderNodeTexImage'); mb.node_tree.nodes.active = t; viste(z.bajo, mb); z.bajo.data.polygons.foreach_set('material_index', np.zeros(len(z.bajo.data.polygons), np.int32)); b.cage_extrusion = z.saca; b.max_ray_distance = z.saca * 3; z.bajo.hide_render = False
         from PIL import Image, ImageDraw
         me = z.bajo.data; uv = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2) * lado; mk = Image.new('L', (lado, lado)); dr = ImageDraw.Draw(mk)
