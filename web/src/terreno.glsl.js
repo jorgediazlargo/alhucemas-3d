@@ -17,9 +17,9 @@ uniform sampler2D tPena;
 vec4 pena(vec3 p,vec3 dx,vec3 dy,vec3 n,float e,vec2 o){
   vec3 b=abs(n); ivec3 A=b.x>b.y&&b.x>b.z?ivec3(0,2,1):b.z>b.y?ivec3(2,0,1):ivec3(1,0,2); // eje, u, v
   ivec3 C=A.x==0?(b.z>b.y?ivec3(2,0,1):ivec3(1,0,2)):A.x==2?(b.x>b.y?ivec3(0,2,1):ivec3(1,0,2)):(b.x>b.z?ivec3(0,2,1):ivec3(2,0,1));
-  vec3 s=textureGrad(tPena,vec2(p[A.y],p[A.z])*e+o,vec2(dx[A.y],dx[A.z])*e,vec2(dy[A.y],dy[A.z])*e).rgb;
-  vec3 t=textureGrad(tPena,vec2(p[C.y],p[C.z])*e+o.yx,vec2(dx[C.y],dx[C.z])*e,vec2(dy[C.y],dy[C.z])*e).rgb;
   vec2 w=clamp((vec2(b[A.x],b[C.x])-0.5)/0.5,0.0,1.0); w*=w; w+=vec2(0.001,0.0); w/=w.x+w.y;
+  vec3 s=textureGrad(tPena,vec2(p[A.y],p[A.z])*e+o,vec2(dx[A.y],dx[A.z])*e,vec2(dy[A.y],dy[A.z])*e).rgb,t=vec3(0.5);
+  if(w.y>0.004) t=textureGrad(tPena,vec2(p[C.y],p[C.z])*e+o.yx,vec2(dx[C.y],dx[C.z])*e,vec2(dy[C.y],dy[C.z])*e).rgb; else w=vec2(1.0,0.0); // casi siempre manda uno solo: el otro ni se lee
   vec3 g=vec3(0.0); g[A.y]+=(0.5-s.x)*w.x; g[A.z]+=(0.5-s.y)*w.x; g[C.y]+=(0.5-t.x)*w.y; g[C.z]+=(0.5-t.y)*w.y; return vec4(g*2.0,(s.z*w.x+t.z*w.y)*2.0); }
 vec3 az(vec2 c){ vec3 q=fract(vec3(c.xyx)*vec3(0.1031,0.1030,0.0973)); q+=dot(q,q.yxz+33.33); return fract((q.xxy+q.yzz)*q.zyx); }
 vec2 mata(vec2 p,vec2 s,vec2 u,float k,float L,float den,float roto){ // una mata por casilla, vista como la bola que es (u: hacia donde se mira, k: cuánto se alarga): x, la mata; y, su sombra en el suelo
@@ -38,7 +38,7 @@ void terreno(vec3 p,vec4 vc,int k,float dist,vec3 v,inout vec3 n,inout vec3 a,in
   float llano=smoothstep(mix(0.50,0.62,ent),mix(0.76,0.88,ent),ny+(nr-0.47)*0.25); float nz=mix(nr,z.r,smoothstep(260.0,700.0,dist)); float af=smoothstep(0.52,0.66,nr+(z.r-0.47)*0.35); // de muy lejos mandan las masas grandes; en lo tendido la roca sólo asoma a trozos
   float x=mon?mix(r*1.12,r*(0.10+0.62*af),llano)+(1.0-smoothstep(0.42,0.68,ny))*(0.35+0.45*(1.0-r))+(nz-0.47)*0.7*(1.0-0.75*llano)+(af-0.6)*0.7*smoothstep(0.60,0.74,ny)*(1.0-smoothstep(0.90,1.0,r)):1.0;
   vec3 cr=vec3(0.0),cs=vec3(0.0); vec3 gr=vec3(0.0),gs=vec3(0.0); float cr1=1.0; float X=1.0;
-  if(x>0.12){ // --- peña
+  if(x>(dist<170.0?0.12:0.20)){ // --- peña
     vec2 o=(z.rg-0.5)*0.35; vec4 m2=pena(q.zyx*vec3(-1,1,1),qx.zyx*vec3(-1,1,1),qy.zyx*vec3(-1,1,1),n.zyx,1.0/21.0,o); m2.xyz=m2.zyx*vec3(1,1,-1); float to=m2.w; gr=m2.xyz*0.9;
     if(dist<170.0){ m1=pena(q,qx,qy,n,1.0/5.75,o*2.0); float f=1.0-smoothstep(90.0,170.0,dist); to=mix(to,m1.w*(0.58+0.42*m2.w),f); gr+=m1.xyz*1.15*f; X=m1.w; }
     else to=mix(to,pena(q,qx,qy,n,1.0/64.0,o).w,0.45);

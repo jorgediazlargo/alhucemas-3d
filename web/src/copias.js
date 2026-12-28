@@ -1,13 +1,13 @@
 // Lo que se repite (árboles, farolas, coches, gente): cada modelo se envía una vez y se dibuja donde toque, de cerca o de lejos.
 import * as T from 'three'
-import { U, mCopia, mHoja, mGente } from './material.js'
+import { U, mCopias, mCopia, mHoja, mGente } from './material.js'
 import { geo } from './teselas.js'
 import { ponFocos, ponVias, creaHalos } from './luces.js'
 const V = new T.Vector3(); const Q = new T.Quaternion(); const S = new T.Vector3(); const Y = new T.Vector3(0, 1, 0); const M4 = new T.Matrix4(); const E = new T.Euler(); const FR = new T.Frustum()
 const FIJO = [[/^palm/, 85, 44], [/^banco/, 45, 30], [/^kiosco/, 90, 50]] // los que cambian mucho de cara al pasar a lejos: [cuál, metros en ordenador, en móvil]
 export class Copias {
   constructor (escena, tipos, movil) { this.e = escena; this.t = new Map(); this.k = movil ? 0.62 : 1; this.info = tipos; for (const id in tipos) this.t.set(id, { id, ...tipos[id], n: 0, din: [], cerca: [], lejos: [] }) }
-  modelos (cab, nivel) { for (const p of cab.p) { const t = this.t.get(p.id); const g = geo(p, 1); const m = new T.Mesh(g, p.hoja ? mHoja : p.paso ? mGente : mCopia); m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.paso = p.paso; t[nivel].push({ g, m, p }) } }
+  modelos (cab, nivel) { for (const p of cab.p) { const t = this.t.get(p.id); const g = geo(p, 1); const m = new T.Mesh(g, p.hoja ? mHoja : p.paso ? mGente : p.np.some((n, i) => i && n) ? mCopias : mCopia); m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.paso = p.paso; t[nivel].push({ g, m, p }) } }
   coloca (buf) { // copias.bin. Con `inc` en la cabecera trae al final cabeceo y balanceo (centésimas de radián, int8 x 2)
     const d = new DataView(buf); const l = d.getUint32(0, true); const cab = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, l))); const { n, ids } = cab; const f = new Float32Array(buf, 4 + l, n * 5); const u = new Uint8Array(buf, 4 + l + n * 20, n * 4); const k = new Uint16Array(buf.slice(4 + l + n * 24, 4 + l + n * 26)); const inc = cab.inc ? new Int8Array(buf, 4 + l + n * 26, n * 2) : null; const c = ids.map(() => 0); for (const i of k) c[i]++
     ids.forEach((id, i) => { const t = this.t.get(id); t.M = new Float32Array(c[i] * 16); t.C = new Float32Array(c[i] * 4); t.P = new Float32Array(c[i] * 4) }); this.sueltas = []
@@ -16,7 +16,7 @@ export class Copias {
   }
   din (id, v) { const t = this.t.get(id); if (t) t.din.push(v); return !!t } // v: {x,y,z,g,e,c,f,ve}
   hueco (L, n) { if (L.im && L.max >= n) return; const max = Math.ceil(n * 1.4) + 4; const a = new T.InstancedBufferAttribute(new Float32Array(max * 16), 16); const b = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(T.DynamicDrawUsage); b.setUsage(T.DynamicDrawUsage)
-    for (const p of L) { if (p.im) { this.e.remove(p.im); p.im.dispose() } const g = new T.InstancedBufferGeometry(); g.index = p.g.index; for (const k in p.g.attributes) if (k !== 'aTinte') g.setAttribute(k, p.g.attributes[k]); g.setAttribute('aTinte', b); g.drawRange = p.g.drawRange; g.boundingBox = p.g.boundingBox; g.boundingSphere = p.g.boundingSphere; const m = new T.InstancedMesh(g, p.m.material, 0); m.boundingSphere = new T.Sphere(); m.boundingBox = new T.Box3(); m.instanceMatrix = a; m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.copia = 1; p.im = m; this.e.add(m) } L.im = a; L.tin = b; L.max = max }
+    for (const p of L) { if (p.im) { this.e.remove(p.im); p.im.dispose() } const g = new T.InstancedBufferGeometry(); g.index = p.g.index; for (const k in p.g.attributes) if (k !== 'aTinte') g.setAttribute(k, p.g.attributes[k]); g.setAttribute('aTinte', b); g.drawRange = p.g.drawRange; g.groups = p.g.groups; g.boundingBox = p.g.boundingBox; g.boundingSphere = p.g.boundingSphere; const m = new T.InstancedMesh(g, p.m.material, 0); m.boundingSphere = new T.Sphere(); m.boundingBox = new T.Box3(); m.instanceMatrix = a; m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.copia = 1; p.im = m; this.e.add(m) } L.im = a; L.tin = b; L.max = max }
   // foco: cámara. sombra: {p, r} pone todo lo que haya en un radio (sin lo que se mueve) para dibujar las sombras
   llena (cam, sombra) {
     if (!sombra && this.halos) this.halos.visible = U.uLuz.value > 0.01

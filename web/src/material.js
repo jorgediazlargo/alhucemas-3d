@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { LUZ } from './luz.glsl.js'
 import { LISTA, CAPAS } from '../../gen/materiales.mjs'
+import { PARTES } from './partes.js'
 import { COMUN } from './suelos/comun.glsl.js'; import { ACERA } from './suelos/acera.glsl.js'; import { ASFALTO } from './suelos/asfalto.glsl.js'; import { TIERRA } from './suelos/tierra.glsl.js'; import { ARENA } from './suelos/arena.glsl.js'
 import { TERRENO, UT } from './terreno.glsl.js' // terreno
 import { LOSA_GLSL } from './glsl/losa.js' // aceras
@@ -48,7 +49,9 @@ void main(){
   if(vK==0&&distance(color.rgb,vec3(0.467,0.451,0.420))<0.006) gl_Position=vec4(2.0,2.0,2.0,1.0);
   #endif
 }`
-const FRAG = ['monte', 'roca', 'asfalto', 'tierra', 'losa', 'adoquin', 'hormigon', 'arena', 'arena_mojada', 'grava'].map(n => `#define ${n.toUpperCase()} ${LISTA.indexOf(n)}\n`).join('') + LUZ + /* glsl */`
+// Cada superficie, su programa: con todo en uno, hasta la cal de una fachada pagaba en la tarjeta gráfica lo que ocupan la peña y el asfalto.
+// Las teselas llegan con los triángulos ordenados por parte (obrero.js) y cada parte se dibuja con el suyo.
+const FRAG = P => ['monte', 'roca', 'asfalto', 'tierra', 'losa', 'adoquin', 'hormigon', 'arena', 'arena_mojada', 'grava'].map(n => `#define ${n.toUpperCase()} ${LISTA.indexOf(n)}\n`).join('') + LUZ + /* glsl */`
 in vec3 vW, vN; in vec4 vC; in vec2 vUv; flat in int vK; in float vL; out vec4 sale;
 #ifdef INST
 flat in vec3 vTinte;
@@ -59,22 +62,21 @@ vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }
 float foco(vec3 w,vec3 n,float envuelve){ // la farola más cercana, por píxel: charcos redondos aunque el suelo tenga triángulos de 5 m
   if(uCajaF.w<0.5) return 0.0; vec2 q=(w.xz-uCajaF.xy)/uCajaF.z; ivec2 c=ivec2(floor(q)); ivec2 t=textureSize(tFoco,0); if(c.x<0||c.y<0||c.x>=t.x||c.y>=t.y) return 0.0; vec4 f=texelFetch(tFoco,c,0); if(f.a<=0.0) return 0.0;
   vec2 m=uCajaF.xy+(vec2(c)+0.5)*uCajaF.z; vec3 d=vec3(m.x+f.x-w.x,f.y-w.y,m.y+f.z-w.z); float D=dot(d,d); float k=1.0-D/196.0; if(k<=0.0) return 0.0; float g=dot(n,d)/sqrt(D+0.01); return f.a*max(mix(g,1.0,envuelve),0.0)/(1.0+D*0.16)*k*k; }
-${TERRENO}
+${P === 'terreno' ? TERRENO : ''}
 const vec3 BOMBILLA=vec3(1.0,0.70,0.40);
-`+ COMUN + ACERA + ASFALTO + TIERRA + ARENA + LOSA_GLSL + /* glsl */`
+`+ COMUN + (P === 'obra' ? ACERA + ARENA : P === 'asfalto' ? ASFALTO : P === 'tierra' ? TIERRA : P === 'losa' ? LOSA_GLSL : '') + /* glsl */`
 void main(){
   vec3 v=normalize(cameraPosition-vW); vec3 n=normalize(vN); float ao=vC.a; vec3 a=lin(vC.rgb); float rug=0.9, esp=0.05, tipo=0.0; float cav=1.0;
   #ifdef HOJA
     vec4 h=texture(tHoja,vUv/128.0); float al=(h.a-0.42)/max(fwidth(h.a),0.0001)+0.5; if(al<0.02) discard; a*=h.rgb*2.2; if(!gl_FrontFacing) n=mix(n,-n,0.35); rug=0.7; esp=0.03;
   #else
-    bool tinte=false; if(vK>=32){ vec4 c=texture(tModelo,vec3(vUv/128.0,float(vK-32))); a*=c.rgb; float q=c.a; tinte=q>0.13&&q<0.6; if(q>0.85){ tipo=1.0; esp=0.9; rug=0.08; } else if(q>0.38){ tipo=3.0; esp=0.7; rug=0.25; } } else {
-    vec4 k=uCapa[vK]; rug=k.y; esp=k.z; tipo=k.w; vec2 t=vUv*k.x; float dist=length(cameraPosition-vW);
-    if(vK==MONTE||vK==ROCA) terreno(vW,vC,vK,dist,v,n,a,ao,rug,cav); else // terreno
-    if(vK==LOSA) losa(a,n,ao,rug,esp,cav,dist); else // aceras
+    bool tinte=false; ${P !== 'obra' ? '{' : `if(vK>=32){ vec4 c=texture(tModelo,vec3(vUv/128.0,float(vK-32))); a*=c.rgb; float q=c.a; tinte=q>0.13&&q<0.6; if(q>0.85){ tipo=1.0; esp=0.9; rug=0.08; } else if(q>0.38){ tipo=3.0; esp=0.7; rug=0.25; } } else {`}
+    vec4 k=uCapa[vK]; rug=k.y; esp=k.z; ${P === 'obra' ? 'tipo=k.w;' : ''} vec2 t=vUv*k.x; float dist=length(cameraPosition-vW);
+    ${P === 'terreno' ? 'terreno(vW,vC,vK,dist,v,n,a,ao,rug,cav);' : P === 'losa' ? 'losa(a,n,ao,rug,esp,cav,dist);' : `
     if(tipo<0.5){ gA=a; gN=n; gAo=ao; gRug=rug; gEsp=esp; gCav=1.0; // suelos: cada uno, en su archivo de web/src/suelos/
-      if(vK==ASFALTO) pisoAsfalto(t,dist); else if(vK==ADOQUIN||vK==HORMIGON&&n.y>0.45) pisoAcera(t,dist); else if(vK==TIERRA||vK==GRAVA) pisoTierra(t,dist); else if(vK==ARENA||vK==ARENA_MOJADA) pisoArena(t,dist); else general(t,dist);
+      ${P === 'asfalto' ? 'pisoAsfalto(t,dist);' : P === 'tierra' ? 'pisoTierra(t,dist);' : 'if(vK==ADOQUIN||vK==HORMIGON&&n.y>0.45) pisoAcera(t,dist); else if(vK==ARENA||vK==ARENA_MOJADA) pisoArena(t,dist); else general(t,dist);'}
       a=gA; n=gN; ao=gAo; rug=gRug; esp=gEsp; cav=gCav;
-    } else if(tipo>1.5&&tipo<2.5){ vec4 c=texture(tRotulo,vUv/128.0); a=lin(c.rgb)*lin(vC.rgb); }
+    }${P === 'obra' ? ' else if(tipo>1.5&&tipo<2.5){ vec4 c=texture(tRotulo,vUv/128.0); a=lin(c.rgb)*lin(vC.rgb); }' : ''}`}
     tinte=tipo>2.5; }
     #ifdef INST
     if(tinte) a*=vTinte;
@@ -120,13 +122,13 @@ void main(){
   sale=vec4(revela(niebla(c,vW)),1.0);
   #endif
 }`
-const crea = (def, extra = {}) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms: U, defines: def, toneMapped: false, ...extra })
-export const mTodo = crea({})
-export const mCopia = crea({ INST: 1 })
+const crea = (def, extra = {}, parte = 'obra') => new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG(parte), uniforms: U, defines: def, toneMapped: false, ...extra })
+export const mTodo = PARTES.map(p => crea({}, {}, p)) // una tesela se dibuja con la lista entera
+export const mCopias = PARTES.map(p => crea({ INST: 1 }, {}, p)); export const mCopia = mCopias[0]
 export const mGente = crea({ INST: 1, PASO: 1 })
 export const mHoja = crea({ INST: 1, HOJA: 1 }, { side: T.DoubleSide, alphaToCoverage: true })
 // profundidad para las sombras
 const FD = def => new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: def.HOJA ? 'precision highp float; in vec2 vUv; uniform sampler2D tHoja; void main(){ if(texture(tHoja,vUv/128.0).a<0.4) discard; }' : 'precision highp float; void main(){}', uniforms: U, defines: def, side: T.DoubleSide, colorWrite: false })
 export const mHojaF = crea({ HOJA: 1 }, { side: T.DoubleSide, alphaToCoverage: true })
 export const pTodo = FD({ SINHILO: 1 }); export const pCopia = FD({ INST: 1 }); export const pHoja = FD({ INST: 1, HOJA: 1 }); export const pHojaF = FD({ HOJA: 1 })
-mTodo.userData.sombra = pTodo; mCopia.userData.sombra = pCopia; mHoja.userData.sombra = pHoja; mHojaF.userData.sombra = pHojaF; mGente.userData.sombra = pCopia
+mTodo.userData = { sombra: pTodo }; for (const m of mCopias) m.userData.sombra = pCopia; mCopias.userData = { sombra: pCopia }; mHoja.userData.sombra = pHoja; mHojaF.userData.sombra = pHojaF; mGente.userData.sombra = pCopia
