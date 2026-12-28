@@ -2,11 +2,11 @@
 import * as T from 'three'
 import { mTodo, mHojaF } from './material.js'
 import { cuenta } from './trozos.js'
-export class Bajador { // reparte los encargos entre dos obreros; lo urgente, antes
-  constructor (n = 2) { this.o = Array.from({ length: n }, () => { const w = new Worker(new URL(window.OBRERO || 'obrero.js', document.baseURI)); w.onmessage = e => this.llega(w, e.data); w.libre = true; return w }); this.cola = []; this.v = new Map(); this.k = 0 }
+export class Bajador { // reparte los encargos entre los obreros, varios a la vez (con el CDN frío lo que tarda es la espera, no los bytes); lo urgente, antes
+  constructor (n = 2, aLaVez = 8) { this.max = Math.ceil(aLaVez / n); this.o = Array.from({ length: n }, () => { const w = new Worker(new URL(window.OBRERO || 'obrero.js', document.baseURI)); w.onmessage = e => this.llega(w, e.data); w.n = 0; return w }); this.cola = []; this.v = new Map(); this.k = 0 }
   pide (url, modo = 'tesela', avisa = true, orden = 0) { return new Promise((ok, mal) => { const q = { k: ++this.k, url: new URL(url, document.baseURI).href, modo, avisa, orden, ok, mal }; this.cola.push(q); this.anda() }) }
-  anda () { for (const w of this.o) if (w.libre && this.cola.length) { let m = 0; this.cola.forEach((q, i) => { if (q.orden < this.cola[m].orden) m = i }); const q = this.cola.splice(m, 1)[0]; this.v.set(q.k, q); w.libre = false; w.postMessage({ k: q.k, url: q.url, modo: q.modo, avisa: q.avisa }) } }
-  llega (w, d) { if ('suma' in d) { cuenta.bajado += d.suma; cuenta.mueve && cuenta.mueve(); return } w.libre = true; const q = this.v.get(d.k); this.v.delete(d.k); d.error ? q.mal(Error(d.error)) : q.ok(d.cab || d.b); this.anda() }
+  anda () { while (this.cola.length) { const w = this.o.reduce((a, b) => b.n < a.n ? b : a); if (w.n >= this.max) return; let m = 0; this.cola.forEach((q, i) => { if (q.orden < this.cola[m].orden) m = i }); const q = this.cola.splice(m, 1)[0]; this.v.set(q.k, q); w.n++; w.postMessage({ k: q.k, url: q.url, modo: q.modo, avisa: q.avisa }) } }
+  llega (w, d) { if ('suma' in d) { cuenta.bajado += d.suma; cuenta.mueve && cuenta.mueve(); return } w.n--; const q = this.v.get(d.k); this.v.delete(d.k); d.error ? q.mal(Error(d.error)) : q.ok(d.cab || d.b); this.anda() }
 }
 export function geo (q, esc = 256, guarda) {
   const g = new T.BufferGeometry(); const a = (n, d, s, k) => { const t = new T.BufferAttribute(d, s, k); t.onUpload(function () { this.array = null }); g.setAttribute(n, t) }
