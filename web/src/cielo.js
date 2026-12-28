@@ -46,7 +46,9 @@ void main(){ vec3 d=normalize(vD); vec3 c=cielo(d);
   if(uNoche>0.75&&d.y>0.10){ vec2 e=d.xz/(1.0+d.y); float tot=(uNoche-0.75)*4.0*smoothstep(0.10,0.34,d.y); float px=max(fwidth(e.x),fwidth(e.y)); // estrellas de tres tamaños, ninguna pegada al horizonte
     for(int i=0;i<2;i++){ float N=i==0?120.0:34.0; vec2 g=e*N+float(i)*17.3; vec2 id=floor(g); float r=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5453); float r2=fract(r*91.7); vec2 o=fract(g)-0.5-(vec2(fract(r*71.0),fract(r*137.0))-0.5)*0.7; float R=max(i==0?0.055:0.022,px*N*0.62); float br=i==0?0.02+0.10*r2*r2:0.12+0.75*r2*r2*r2; c+=mix(vec3(0.78,0.86,1.0),vec3(1.0,0.88,0.72),step(0.8,fract(r*37.0)))*step(i==0?0.90:0.92,r)*smoothstep(R,R*0.25,length(o))*br*tot; }
     float b=dot(d,normalize(vec3(0.62,0.35,-0.70))); c+=vec3(0.0030,0.0034,0.0046)*exp(-b*b*22.0)*(0.35+1.3*fb(e*1.3))*tot; } // y un rastro de Vía Láctea
-${NUBES}  float s=dot(d,uSol); c+=uSolCol*smoothstep(0.99992,0.99997,s)*30.0*smoothstep(0.12,0.6,uSolCol.r);
-  sale=vec4(revela(mix(c,uNiebla,smoothstep(0.03,-0.03,d.y)*0.5)),1.0); }` })
+  if(uPost>1.5){ float a=length(d-uSol)*57.3; float px=fwidth(a); float bajo=1.0-smoothstep(0.08,0.45,uSol.y); float R=mix(0.30,0.42,bajo); // el sol: disco de su tamaño, más apagado en el borde, y la corona que el aire le pone alrededor
+    float o=min(a/R,1.0); c+=smoothstep(0.12,0.6,uSolCol.r)*(uSolCol*mix(60.0,40.0,bajo)*(1.0-0.45*o*o)*(1.0-smoothstep(R-px,R+px,a))+mix(uSolCol,uSolCol.r*mix(vec3(1.0),vec3(1.0,0.86,0.60),bajo),(0.45+0.45*bajo)*exp(-a*mix(0.5,0.28,bajo)))*mix(1.3,4.0,bajo)/(a*a+mix(0.22,0.9,bajo))); }
+${NUBES}  float s=dot(d,uSol); if(uPost<1.5) c+=uSolCol*smoothstep(0.99992,0.99997,s)*30.0*smoothstep(0.12,0.6,uSolCol.r);
+  sale=vec4(revela(mix(c,uNiebla,smoothstep(0.03,-0.03,d.y)*0.5)),0.0); }` })
   const g = new T.SphereGeometry(1, 32, 20); const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 5; return o
 }

@@ -1,7 +1,7 @@
 // La gente: huesos, andares y variedad, todo en el vértice. Lo que trae cada vértice lo escribe herramientas/gente65.py; lo que trae cada copia, cifra() de aquí abajo.
 // Vértice: color.r = parte·8 + miembro + 64·tocado; color.g, color.b y normal.w = cuánto siguen a la 1.ª, 2.ª y 3.ª articulación. Copia: aTinte.w = variante(0-63)·8 + brío(0-7) + fase(0-1).
 import * as T from 'three'
-import C from './caras.json'
+import C from './caras.json' with { type: 'json' }
 const v3 = l => l.map(c => `vec3(${c.map(v => Math.pow(v, 2.2).toFixed(4)).join(',')})`).join(',')
 export const cifra = (variante, brio, vueltas) => (variante & 63) * 8 + Math.max(0, Math.min(7, Math.round(brio * 7))) + Math.max(0, Math.min(0.998, vueltas - Math.floor(vueltas)))
 export const talla = variante => 0.965 + 0.07 * (((variante & 63) * 0.61803) % 1) // la misma cuenta que hace el sombreador: la zancada depende de ella

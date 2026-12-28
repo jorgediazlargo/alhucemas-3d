@@ -13,7 +13,7 @@ const v4 = LISTA.map(n => { const c = CAPAS[n]; return new T.Vector4(1 / c.m, c.
 export const U = { // compartidos por todos los programas
   uSol: { value: new T.Vector3(0.4, 0.8, 0.4).normalize() }, uSolCol: { value: new T.Vector3(3, 2.8, 2.5) }, uCieloA: { value: new T.Vector3() }, uCieloH: { value: new T.Vector3() }, uCieloS: { value: new T.Vector3() }, uSuelo: { value: new T.Vector3() }, uNiebla: { value: new T.Vector3() },
   uNoche: { value: 0 }, uLuz: { value: 0 }, tFoco: { value: null }, uCajaF: { value: new T.Vector4(0, 0, 1, 0) }, tVia: { value: null }, uCajaV: { value: new T.Vector4(0, 0, 0, 0) }, uExp: { value: 1 }, uT: { value: 0 }, uDensidad: { value: 0.00012 }, tS0: { value: null }, tS1: { value: null }, mS0: { value: new T.Matrix4() }, mS1: { value: new T.Matrix4() }, uTexS: { value: new T.Vector2(1 / 2048, 1 / 2048) },
-  tColor: { value: null }, tNormal: { value: null }, tRotulo: { value: null }, tRuido: { value: null }, tHoja: { value: null }, tPiso: { value: null }, tPisoN: { value: null }, tBorde: { value: null }, tPlaya: { value: null }, tModelo: { value: null }, uCapa: { value: v4 }, uFar: { value: 1 }, uFoto: { value: new T.Vector2(0, 0) } // x: blanco y negro, y: película en color de los sesenta
+  tColor: { value: null }, tNormal: { value: null }, tRotulo: { value: null }, tRuido: { value: null }, tHoja: { value: null }, tPiso: { value: null }, tPisoN: { value: null }, tBorde: { value: null }, tPlaya: { value: null }, tModelo: { value: null }, uCapa: { value: v4 }, uFar: { value: 1 }, uPost: { value: 0 }, uHonda: { value: 0 }, uFoto: { value: new T.Vector2(0, 0) } // x: blanco y negro, y: película en color de los sesenta
 }
 Object.assign(U, UT) // terreno
 const VERT = /* glsl */`
@@ -118,7 +118,7 @@ void main(){
   #endif
   float s=sombra(vW,normalize(vN)); float nl=dot(n,uSol); float ab=ao*cav;
   vec3 amb=mix(uSuelo*1.25,mix(uCieloH,uCieloA,0.40)*1.38,n.y*0.5+0.5); amb+=uCieloS*0.10*max(dot(n,normalize(vec3(uSol.x,0.2,uSol.z))),0.0);
-  amb+=vec3(0.0074,0.0086,0.0122)*uNoche; vec3 luz=amb*ab*(0.35+0.65*ab)+uSuelo*(1.0-ab)*0.30; // lo tapado no queda negro: rebota la cal de enfrente
+  amb+=vec3(0.0074,0.0086,0.0122)*uNoche; vec3 luz=rebote(vW,normalize(vN),n,ab,amb*ab*(0.35+0.65*ab)+uSuelo*(1.0-ab)*0.30); // lo tapado no queda negro: rebota la cal de enfrente
   #ifdef HOJA
     float w=max(nl*0.7+0.3,0.0)+max(-dot(v,uSol),0.0)*0.35; luz+=uSolCol*w*s*(0.4+0.6*ao);
   #else
@@ -151,17 +151,19 @@ void main(){
   #ifdef HOJA
   sale=vec4(revela(niebla(c,vW)),clamp(al,0.0,1.0));
   #else
-  sale=vec4(revela(niebla(c,vW)),1.0);
+  sale=vec4(revela(niebla(c,vW)),honda(vW));
   #endif
 }`
 const crea = (def, extra = {}, parte = 'obra') => new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG(parte), uniforms: U, defines: def, toneMapped: false, ...extra })
 export const mTodo = PARTES.map(p => crea({}, {}, p)) // una tesela se dibuja con la lista entera
 export const mCopias = PARTES.map(p => crea({ INST: 1 }, {}, p)); export const mCopia = mCopias[0]
 export const mGente = crea({ INST: 1, PASO: 1 })
-export const mHoja = crea({ INST: 1, HOJA: 1 }, { side: T.DoubleSide, alphaToCoverage: true })
+// en las hojas el alfa recorta el borde, así que no puede llevar además la distancia: se guarda una fija para todas (blendAlpha, ver final.js)
+const HOJAS = { side: T.DoubleSide, alphaToCoverage: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.ZeroFactor, blendSrcAlpha: T.ConstantAlphaFactor, blendDstAlpha: T.ZeroFactor, blendAlpha: 1 }
+export const mHoja = crea({ INST: 1, HOJA: 1 }, HOJAS)
 // profundidad para las sombras
 const FD = def => new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: def.HOJA ? 'precision highp float; in vec2 vUv; uniform sampler2D tHoja; void main(){ if(texture(tHoja,vUv/128.0).a<0.4) discard; }' : 'precision highp float; void main(){}', uniforms: U, defines: def, side: T.DoubleSide, colorWrite: false })
-export const mHojaF = crea({ HOJA: 1 }, { side: T.DoubleSide, alphaToCoverage: true })
+export const mHojaF = crea({ HOJA: 1 }, HOJAS)
 export const pTodo = FD({ SINHILO: 1 }); export const pCopia = FD({ INST: 1 }); export const pHoja = FD({ INST: 1, HOJA: 1 }); export const pHojaF = FD({ HOJA: 1 })
 mTodo.userData = { sombra: pTodo }; for (const m of mCopias) m.userData.sombra = pCopia; mCopias.userData = { sombra: pCopia }; mHoja.userData.sombra = pHoja; mHojaF.userData.sombra = pHojaF; mGente.userData.sombra = pCopia
 // gente: el mismo programa para todos; cada tipo trae sus huesos, sus caras y sus telas. La sombra repite la postura para que nadie se la haga a sí mismo

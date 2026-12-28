@@ -99,6 +99,7 @@ for (const f of fs.readdirSync('web/pub/t')) (ind.tex ||= {})[f] = fs.statSync('
 const v = crypto.createHash('sha1'); for (const f of fs.readdirSync(D).sort()) if (f !== 'indice.json') v.update(fs.readFileSync(D + f)); for (const f of fs.readdirSync('web/pub/t').sort()) v.update(fs.readFileSync('web/pub/t/' + f)); ind.v = v.digest('hex').slice(0, 10)
 fs.writeFileSync(D + 'indice.json', JSON.stringify(ind))
 if (fs.existsSync('gen/paseo.mjs')) { const { paseo } = await import('./paseo.mjs'); ind.paseo = await paseo(D, altura); fs.writeFileSync(D + 'indice.json', JSON.stringify(ind)); di('paseo', ind.paseo && ind.paseo.dur) }
+{ const { rebote } = await import('./rebote.mjs'); const q = await rebote(di); if (q) { ind.rebote = q; fs.writeFileSync(D + 'indice.json', JSON.stringify(ind)) } } // la luz que rebota, con todo ya en su sitio
 // limpia la caché vieja (más de 3 días)
 for (const f of fs.readdirSync('gen/salida/cache')) { const p = 'gen/salida/cache/' + f; if (Date.now() - fs.statSync(p).mtimeMs > 3 * 864e5) fs.rmSync(p) }
 di('hecho'); process.exit(0)
