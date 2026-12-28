@@ -1,5 +1,5 @@
 # Las caras de la gente: 16 cabezas inventadas (cuerpo MakeHuman, CC0) con pelo, cejas y barba hechos hebra a hebra, horneadas en UNA lámina común de 4x4 casillas.
-#   ~/alh/venv-b/bin/python -I herramientas/caras.py [casilla ...]     deja gen/modelos/caras/{foto,codigo}.webp, malla.json y web/src/caras.json (tono de piel y de pelo)
+#   ~/alh/venv-b/bin/python -I herramientas/caras.py [casilla ...]  (o «lamina»: sólo la monta con lo ya cocido)     deja gen/modelos/caras/{foto,codigo}.webp, malla.json y web/src/caras.json (tono de piel y de pelo)
 # Todas las cabezas comparten la misma piel desplegada (rejilla sobre los vértices de MakeHuman), así que cualquier persona puede llevar cualquier cara y el visor elige una por copia.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rifenos import *
@@ -33,6 +33,17 @@ def malla_cara(v, suaviza=0):
     I, W, _ = rejilla(); G = (v[I] * W[..., None]).sum(2)
     for _ in range(suaviza): G = (G * 2 + np.roll(G, 1, 1) + np.roll(G, -1, 1)) / 4
     return G
+def con_cuello(G, c, M, tubo=None, corte=.010, grueso=1.0):
+    """la rejilla sigue por debajo de la mandíbula y baja por el cuello, para que cara y cuello sean una sola superficie. Devuelve (rejilla, primera fila de cuello en cada columna)
+    tubo(altura sobre neck01, ángulo) -> radio del cuello que asoma por la ropa"""
+    nk, hd = c.j('neck01'), c.j('head'); k = c.alto / 1.72 * (1 if c.alto > 1.45 else 1.1); g0 = malla_cara(c.v0, 1)[..., 1]; jj = np.arange(NU); ba = g0 < M['barbilla'] - .001 * M['k']; ic = np.where(ba.any(0), ba.argmax(0), NV - 1); ic = np.minimum(gf(ic.astype(float), 1.5, mode='wrap').round().astype(int), NV - 9); H = G.copy()
+    P0 = G[ic - 1, jj]; P0 = np.stack([gf(P0[:, e], .8, mode='wrap') for e in range(3)], 1); y1 = nk[1] + corte * k; eje = lambda y: nk + (hd - nk) * np.clip((y - nk[1]) / max(hd[1] - nk[1], .02), -.1, 1.3)[..., None] * [1, 0, 1]
+    d = P0 - eje(P0[:, 1]); an = np.arctan2(d[:, 0], d[:, 2]); rt = (tubo(np.full(NU, corte * k), an) + .0010) if tubo is not None else np.full(NU, .0605 * k * grueso); Q = eje(np.full(NU, y1)) * [1, 0, 1] + np.stack([np.sin(an) * rt, np.full(NU, y1), np.cos(an) * rt], 1); y0 = np.maximum(P0[:, 1], y1 + .004); de = suave(.0, .045, np.linalg.norm((P0 - Q)[:, [0, 2]], axis=1))[:, None]
+    K = Q + (P0 - Q) * [.16, 0, .16] * de + (P0 - Q) * .5 * [1, 0, 1] * (1 - de); K[:, 1] = Q[:, 1] + (y0 - Q[:, 1]) * (.5 + .32 * de[:, 0])
+    for j in jj: t = (np.arange(ic[j] - 1, NV) - (ic[j] - 1))[:, None] / (NV - ic[j]); t = t ** .9; H[ic[j] - 1:, j] = P0[j] * (1 - t) ** 2 + K[j] * 2 * t * (1 - t) + Q[j] * t ** 2
+    q = np.arange(NV); S = H.copy()
+    for _ in range(3): S = (S * 2 + np.roll(S, 1, 1) + np.roll(S, -1, 1)) / 4; S[1:-1] = (S[1:-1] * 2 + S[2:] + S[:-2]) / 4
+    w = np.clip((q[:, None] - ic[None] + 3) / 4, 0, 1)[..., None]; w[-1] = 0; return H * (1 - w) + S * w, ic
 def medidas(c):
     """de una cabeza en reposo: ojos, cráneo, barbilla y boca (ejes web, metros)"""
     v = c.v0; oL = v[np.unique(c.caras['helper-l-eye'])]; e = oL.mean(0); b = np.unique(c.caras['body']); z = c.zona('head', 'jaw', 'special', 'eye', 'oris', 'levator', 'temporalis', 'orbicularis', 'oculi'); h = v[b][z[b] > .8]; top = h[:, 1].max(); m = h[abs(h[:, 0]) < .01]; fr = m[m[:, 2] > e[2] - .02]; ch = fr[:, 1].min(); bo = (v[c.jo[c.hu['oris01']['head']]].mean(0)[1] + v[c.jo[c.hu['oris05']['head']]].mean(0)[1]) / 2; nz = v[c.jo[c.hu['levator06.L']['head']]].mean(0)[1]
@@ -86,8 +97,8 @@ def cabeza_alta(q):
     R = lambda e, s, oc=3: persona.ruido(w, e, sem * 10 + s, oc) - .5
     bz = (M['boca'] - ez) / k; nz = (M['nariz'] - ez) / k; pi = hexa(q['piel']); ar = q['arruga']
     # piel: manchas anchas, poros, rojeces y sol
-    A = np.broadcast_to(pi, (len(p), 3)) * (1 + .16 * R(26, 1) + .10 * R(110, 2) + .13 * R(520, 3, 2))[:, None]; A = A * (1 + R(18, 4)[:, None] * np.array([.05, -.05, -.10])); rojo = pi * [1.10, .70, .60]; G = lambda a, s: np.exp(-(a / s) ** 2)
-    A = mezcla(A, rojo, .34 * q['rubor'] * fr * G(Xk - .042, .020) * G(zz - nz - .003, .020) * (1 + R(60, 5))); A = mezcla(A, rojo, .42 * q['rubor'] * fr * G(Xk, .014) * G(zz - nz - .004, .012)); A = mezcla(A, rojo, .45 * ore); A = mezcla(A, rojo, .16 * fr * G(Xk, .02) * G(zz - bz + .030, .010)); A = mezcla(A, pi * [1.10, 1.08, 1.0], .4 * fr * G(Xk, .035) * G(zz - .050, .020)); A = A * (1 - .13 * q['sol'] * fr * (G(Xk - .03, .03) * G(zz + .03, .02) + G(zz - .05, .02)))[:, None]
+    A = np.broadcast_to(pi, (len(p), 3)) * (1 + .24 * R(24, 1) + .16 * R(95, 2) + .15 * R(520, 3, 2))[:, None]; A = A * (1 + R(18, 4)[:, None] * np.array([.09, -.08, -.16])); rojo = pi * [1.10, .70, .60]; G = lambda a, s: np.exp(-(a / s) ** 2)
+    A = mezcla(A, rojo, .34 * q['rubor'] * fr * G(Xk - .042, .020) * G(zz - nz - .003, .020) * (1 + R(60, 5))); A = mezcla(A, rojo, .42 * q['rubor'] * fr * G(Xk, .014) * G(zz - nz - .004, .012)); A = mezcla(A, rojo, .26 * ore); A = mezcla(A, pi * [.80, .80, .84], (.20 if q['sexo'] == 'h' and q['edad'] > 16 else .06) * fr * suave(bz + .012, bz - .012, zz)); A = mezcla(A, pi * [.90, .84, .80], .5 * fr * G(Xk - .047, .010) * G(zz + .004, .020)); A = mezcla(A, pi * [.86, .78, .74], .5 * fr * G(Xk - .056, .014) * G(zz - bz - .010, .022)); A = mezcla(A, rojo, .16 * fr * G(Xk, .02) * G(zz - bz + .030, .010)); A = mezcla(A, pi * [1.10, 1.08, 1.0], .4 * fr * G(Xk, .035) * G(zz - .050, .020)); A = A * (1 - .13 * q['sol'] * fr * (G(Xk - .03, .03) * G(zz + .03, .02) + G(zz - .05, .02)))[:, None]
     ojera = fr * G(Xk - ex / k, .016) * (G(zz + .013, .007) * (.5 + .5 * ar) + .55 * G(zz - .010, .006)); A = mezcla(A, pi * [.66, .50, .48], .38 * ojera)
     for _ in range(int(3 + 5 * q['sol'] + 6 * (ar > .9))): m = rg.uniform([-.05, -.09, .0], [.05, .07, .12]); A = mezcla(A, pi * [.45, .33, .28], .55 * G(np.hypot(x / k - m[0], zz - m[1]) - .0, rg.uniform(.0007, .0017)) * fr)
     if q['edad'] > 60: A = mezcla(A, pi * [.78, .64, .56], .30 * suave(.08, .24, R(75, 7)) * fr)
@@ -131,8 +142,8 @@ def cabeza_alta(q):
         elif pe == 'recogido': D = np.stack([.12 * np.sign(r0[:, 0]), np.ones(N_), .05 - .25 * alt], 1) + rg.normal(size=(N_, 3)) * .05
         else: D = atras_ + rg.normal(size=(N_, 3)) * .10
         D = D - nr * (D * nr).sum(1)[:, None] * .9; me = .82 + .36 * (persona.ruido(np.stack([r0[:, 0], r0[:, 2], -r0[:, 1]], 1), 70, sem, 2)); lg = q['largo'] * k * (.45 + .55 * alt + .1 * rg.random(N_)) * rg.uniform(.7, 1.15, N_); h = hebras(r0, D, nr, np.minimum(lg, .016 + .02 * alt) if pe != 'recogido' else .030, 7, .00042, .0, pega, q['rizo'] * k, sem, tinte(N_, q['canas'] * .9) * me[:, None], .22); viste(h, mp); L.append(h)
-    ce_w = np.zeros(len(p)); cx = (Xk - .0095) / .0425; cy = .0196 + .0026 * np.sin(np.clip(cx, 0, 1) * 2.4) - .0010 * np.clip(cx - .6, 0, 1) * 2; ga = np.interp(cx, [0, .12, .6, 1], [.0026, .0031, .0024, .0006]) * (1.15 if q['sexo'] == 'h' else .8); ce_w = suave(1.25, .5, abs(zz - cy) / np.maximum(ga, 1e-5)) * (cx > 0) * (cx < 1) * fr
-    m_ = int(520 * q['cejas']); r0, nr = siembra(ce_w, m_); sx = np.sign(r0[:, 0]); D = np.stack([sx * 1.0, .25 + 0 * sx, .55 * suave(.03, .012, abs(r0[:, 0]) / k) + .12], 1) + rg.normal(size=(m_, 3)) * .14; D -= nr * (D * nr).sum(1)[:, None] * .8; h = hebras(r0, D, nr, .0075 * k, 4, .00017, 0, pega, 0, sem + 1, tinte(m_, q['canas'] * .6, pelo * .8), .2); viste(h, mp); L.append(h)
+    ce_w = np.zeros(len(p)); cx = (Xk - .0085) / .0480; cy = .0196 + .0026 * np.sin(np.clip(cx, 0, 1) * 2.4) - .0010 * np.clip(cx - .6, 0, 1) * 2; ga = np.interp(cx, [0, .12, .6, 1], [.0022, .0030, .0022, .0006]) * (1.10 if q['sexo'] == 'h' else .88); ce_w = suave(1.25, .5, abs(zz - cy) / np.maximum(ga, 1e-5)) * (cx > 0) * (cx < 1) * fr
+    m_ = int((430 if q['sexo'] == 'h' else 560) * q['cejas']); r0, nr = siembra(ce_w, m_); sx = np.sign(r0[:, 0]); D = np.stack([sx * 1.0, .25 + 0 * sx, .55 * suave(.03, .012, abs(r0[:, 0]) / k) + .12], 1) + rg.normal(size=(m_, 3)) * .14; D -= nr * (D * nr).sum(1)[:, None] * .8; h = hebras(r0, D, nr, .0075 * k, 4, .00017, 0, pega, 0, sem + 1, tinte(m_, q['canas'] * .6, pelo * .8 + pi * (.10 if q['sexo'] == 'h' else .17)), .3); viste(h, mp); L.append(h)
     if q['bigote']:
         m_ = 1500; r0, nr = siembra(bi, m_); D = np.stack([np.sign(r0[:, 0]) * (.5 + 12 * abs(r0[:, 0])), 0 * r0[:, 0] - .15, -.9 + 0 * r0[:, 0]], 1) + rg.normal(size=(m_, 3)) * .15; h = hebras(r0, D, nr, .0095 * k, 5, .00022, .2, None, .0002, sem + 2, tinte(m_, q['canas'] * .8, pelo * .9), .22); viste(h, mp); L.append(h)
     if q['barba']:
@@ -149,23 +160,26 @@ def objeto_rejilla(G, nombre='cara'):
     """la rejilla como malla de Blender con su uv (v hacia abajo en la foto)"""
     nv, nu = G.shape[:2]; V = np.concatenate([G, G[:, :1]], 1); V = g2(V.reshape(-1, 3)); n = nu + 1; i = (np.arange(nv - 1)[:, None] * n + np.arange(nu)[None]).ravel(); F = np.stack([i, i + n, i + n + 1, i + 1], 1); me = bpy.data.meshes.new(nombre); me.from_pydata(V.tolist(), [], F.tolist()); u = np.tile(np.arange(n) / nu, nv); v = np.repeat(np.arange(nv) / (nv - 1), n); l = me.uv_layers.new(name='horno'); l.data.foreach_set('uv', np.stack([UV0 + (1 - 2 * UV0) * WU(u[F.ravel()]), 1 - (UV0 + (1 - 2 * UV0) * WV(v[F.ravel()]))], 1).astype(np.float32).ravel()); o = bpy.data.objects.new(nombre, me); bpy.context.collection.objects.link(o); me.update()
     return o
+TONO_CUELLO = .96  # el mismo tono que el tubo de piel que sale de la ropa
 def hornea_cara(i, lado=CASILLA, S=2):
-    limpia(); q = CARAS[i]; L, M, c = cabeza_alta(q); v = c.v0; G = malla_cara(v, 1); g = grosor_pelo(G, M, q['linea'], .006 if q['peina'] in ('corto', 'recogido') else .009); ce = centro(v, c); n = G - ce; n /= np.linalg.norm(n, axis=2)[..., None]; b = objeto_rejilla(G + n * (g + .0005)[..., None]); activa(b); bpy.ops.object.shade_smooth()
+    limpia(); q = CARAS[i]; L, M, c = cabeza_alta(q); v = c.v0; G = con_cuello(malla_cara(v, 1), c, M)[0]; g = grosor_pelo(G, M, q['linea'], .006 if q['peina'] in ('corto', 'recogido') else .009); ce = centro(v, c); n = G - ce; n /= np.linalg.norm(n, axis=2)[..., None]; b = objeto_rejilla(G + n * (g + .0005)[..., None]); activa(b); bpy.ops.object.shade_smooth()
     alto = une([a for a in L]); alto.name = 'alto'; sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.render.threads_mode = 'FIXED'; sc.render.threads = 2; sc.view_settings.view_transform = 'Standard'; wd = bpy.data.worlds.get('w') or bpy.data.worlds.new('w'); sc.world = wd; wd.light_settings.distance = .06
     k = sc.render.bake; k.use_selected_to_active = True; k.margin = 10 * S; k.use_clear = True; k.cage_extrusion = .016; k.max_ray_distance = .045; mb = bpy.data.materials.new('h'); mb.use_nodes = True; t = mb.node_tree.nodes.new('ShaderNodeTexImage'); mb.node_tree.nodes.active = t; viste(b, mb); bpy.ops.object.select_all(action='DESELECT'); alto.select_set(True); b.select_set(True); bpy.context.view_layer.objects.active = b; R = []; T = lado * S
-    for paso in ('color', 'codigo', 'ao', 'cerca'):
+    for paso in ('color', 'codigo', 'ao', 'cerca', 'normal'):
         im = bpy.data.images.new(paso, T, T, float_buffer=True, is_data=True); im.colorspace_settings.name = 'Non-Color'; t.image = im
-        if paso in ('ao', 'cerca'): wd.light_settings.distance = .10 if paso == 'ao' else .012; sc.cycles.samples = 96; bpy.ops.object.bake(type='AO')
+        if paso == 'normal': sc.cycles.samples = 16; k.normal_space = 'OBJECT'; bpy.ops.object.bake(type='NORMAL')
+        elif paso in ('ao', 'cerca'): wd.light_settings.distance = .10 if paso == 'ao' else .012; sc.cycles.samples = 96; bpy.ops.object.bake(type='AO')
         else: sc.cycles.samples = 16 if paso == 'color' else 4; g_ = _emite(alto, None if paso == 'color' else {s.material.name: s.material.get('codigo', 0) for s in alto.material_slots}); bpy.ops.object.bake(type='EMIT'); _deshace(g_)
         a = np.empty(T * T * 4, np.float32); im.pixels.foreach_get(a); R.append(a.reshape(T, T, 4)[::-1]); bpy.data.images.remove(im)
     ao = gf(R[2][..., 0], .8); ce_ = gf(R[3][..., 0], .7); lz = np.clip(ao, 0, 1) ** 1.0; som = (.30 + .70 * lz) * (.45 + .55 * np.clip(ce_, 0, 1)); C = np.clip(R[0][..., :3], 0, 1) * (som[..., None] ** np.array([.80, 1.05, 1.16])) * 1.16; cod = R[1][..., 0]
+    z_ = R[4][..., 2] * 2 - 1; y_ = -(R[4][..., 1] * 2 - 1); re_ = lambda q, s_: q - gf(q, s_ * S); C = C * np.clip(1 + .42 * re_(z_, 6) + .20 * re_(z_, 2) + .16 * re_(y_, 5), .55, 1.5)[..., None]  # la luz de arriba, ya puesta en lo menudo: párpados, aletas de la nariz, labios, surcos y mechones
     C = C.reshape(lado, S, lado, S, 3).mean((1, 3)); cod = cod.reshape(lado, S, lado, S).mean((1, 3)); C = np.where(C <= .0031308, C * 12.92, 1.055 * np.power(np.maximum(C, 1e-6), 1 / 2.4) - .055)
-    v_ = np.linspace(0, 1, lado); piel = np.array([int(q['piel'][j:j + 2], 16) / 255 for j in (1, 3, 5)]); w = suave(WV(.90), 1.0, v_)[:, None, None]; C = C * (1 - w) + piel * .86 * w; return np.dstack([C, np.where(cod > .35, .7, 0)])
+    v_ = np.linspace(0, 1, lado); piel = np.array([int(q['piel'][j:j + 2], 16) / 255 for j in (1, 3, 5)]); w = suave(WV(.93), .995, v_)[:, None, None]; C = C * (1 - w) + piel * .90 * (.90 + .10 * C.mean(2, keepdims=True) / C[-lado // 7:].mean()) * w; return np.dstack([C, np.where(cod > .35, .7, 0)])
 if __name__ == '__main__':
     from PIL import Image
-    D = f'{RAIZ}/gen/modelos/caras'; os.makedirs(D, exist_ok=True); cu = [int(a) for a in sys.argv[1:] if a.isdigit()] or range(16)
+    D = f'{RAIZ}/gen/modelos/caras'; os.makedirs(D, exist_ok=True); cu = [int(a) for a in sys.argv[1:] if a.isdigit()] or ([] if 'lamina' in sys.argv else range(16))
     for i in cu: f = hornea_cara(i); np.save(f'{TMP}cara_{i}.npy', f.astype(np.float32)); di('cara', i)
     if all(os.path.exists(f'{TMP}cara_{i}.npy') for i in range(16)):
-        F = np.zeros((1024, 1024, 4)); [F.__setitem__((slice(i // 4 * 256, i // 4 * 256 + 256), slice(i % 4 * 256, i % 4 * 256 + 256)), np.load(f'{TMP}cara_{i}.npy')) for i in range(16)]; yy, xx = np.mgrid[:1024, :1024]; g = sum(np.exp(-(((xx % 256) - 256 * WU(ex / 256)) / 24) ** 2 - (((yy % 256) - 256 * WV(160 / 256)) / 15) ** 2) for ex in (105, 151)); F[..., :3] = F[..., :3] * (1 + .34 * g[..., None] * (F[..., :3].max(2, keepdims=True) > .16))  # abre las cuencas de los ojos: a la luz de la calle quedaban en sombra
+        F = np.zeros((1024, 1024, 4)); [F.__setitem__((slice(i // 4 * 256, i // 4 * 256 + 256), slice(i % 4 * 256, i % 4 * 256 + 256)), np.load(f'{TMP}cara_{i}.npy')) for i in range(16)]; yy, xx = np.mgrid[:1024, :1024]; F[..., :3] *= 1 + (TONO_CUELLO / .90 - 1) * suave(WV(.80), WV(.93), (yy % 256) / 255)[..., None]; g = sum(np.exp(-(((xx % 256) - 256 * WU(ex / 256)) / 24) ** 2 - (((yy % 256) - 256 * WV(160 / 256)) / 15) ** 2) for ex in (105, 151)); F[..., :3] = F[..., :3] * (1 + .20 * g[..., None] * (F[..., :3].max(2, keepdims=True) > .16))  # abre las cuencas de los ojos: a la luz de la calle quedaban en sombra
         f = np.clip(F * 255 + .5, 0, 255).astype(np.uint8); Image.fromarray(f[..., :3]).save(D + '/foto.webp', quality=95, method=4); Image.fromarray(f[..., 3]).save(D + '/codigo.webp', quality=90)
         json.dump(dict(id='caras', lado=1024, tri=[0, 0], niveles=[]), open(D + '/malla.json', 'w')); h3 = lambda h: [round(int(h[j:j + 2], 16) / 255, 3) for j in (1, 3, 5)]; mix = lambda a, b, t: [round(x * (1 - t) + y * t, 3) for x, y in zip(h3(a), h3(b))]; json.dump(dict(piel=[h3(q['piel']) for q in CARAS], pelo=[mix(q['pelo'], '#bdb8b0', q['canas'] * .8) for q in CARAS]), open(f'{RAIZ}/web/src/caras.json', 'w')); di('lámina')

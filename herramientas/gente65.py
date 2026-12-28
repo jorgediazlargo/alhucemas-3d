@@ -2,7 +2,7 @@
 # Lo usan herramientas/modelos/gente.py. Ejes de Blender: z arriba, la persona mira a −y y su izquierda es +x.
 # Cada vértice lleva tres octetos de color y un cuarto dato: (parte·8 + miembro + 64·tocado, peso 1.ª articulación, peso 2.ª, peso 3.ª). Los lee la rama GENTE de web/src/material.js.
 from rifenos import *
-from caras import rejilla, malla_cara, centro, medidas, cuero, grosor_pelo, NU, NV, UV0, WU, WV
+from caras import hebras, rejilla, malla_cara, con_cuello, centro, medidas, cuero, grosor_pelo, NU, NV, UV0, WU, WV
 import persona
 PARTE = dict(nada=0, ropa=1, ropa2=2, piel=3, cara=4, pelo=5, toca=6)      # quién le da el color: la copia, la paleta del tipo, la piel o el pelo de su cara...
 MIEMBRO = dict(tronco=0, pierna_L=1, pierna_R=2, brazo_L=3, brazo_R=4, falda=5, cabeza=6, quieto=7)
@@ -11,7 +11,7 @@ LADO = {'L': 1, 'R': -1}
 REPOSO = juntos({'clavicle.L': (.97, -.10, -.06), 'clavicle.R': (-.97, -.10, -.06), 'upperarm01.L': (.18, -1, -.04), 'upperarm01.R': (-.18, -1, -.04), 'lowerarm01.L': (.05, -1, .20), 'lowerarm01.R': (-.05, -1, .20), 'wrist.L': (-.04, -1, .16), 'wrist.R': (.04, -1, .16), 'upperleg01.L': (.035, -1, .035), 'upperleg01.R': (-.035, -1, .035), 'lowerleg01.L': (.02, -1, -.045), 'lowerleg01.R': (-.02, -1, -.045), 'foot.L': (.17, -.5, 1), 'foot.R': (-.17, -.5, 1)})
 def pose(base=REPOSO, **o): return juntos({**base, **{k[:-2] + '.' + k[-1] if k[-2] == '_' else k: v for k, v in o.items()}})
 def persona65(sexo, edad, peso, musculo, alto, ideal=.5, **extra):
-    c = Cuerpo(sexo, edad, peso, musculo, alto, {**{f'eyes/{l}-eye-{n}': v for l in 'lr' for n, v in (('scale-incr', .35), ('height2-incr', .35))}, 'mouth/mouth-angles-up': .45, **{k.replace('__', '/').replace('_', '-'): v for k, v in extra.items()}}, ideal=ideal); c.varon = sexo == 'h'; return c
+    c = Cuerpo(sexo, edad, peso, musculo, alto, {**{f'eyes/{l}-eye-{n}': v for l in 'lr' for n, v in (('scale-incr', .12), ('height2-incr', .28))}, 'mouth/mouth-angles-up': .45, **{k.replace('__', '/').replace('_', '-'): v for k, v in extra.items()}}, ideal=ideal); c.varon = sexo == 'h'; return c
 def marca(z, parte='nada', miembro=None, tocado=0, w=None): z.parte, z.miembro, z.tocado, z.w = parte, miembro, tocado, w; return z
 
 # ---------------------------------------------------------------- cabeza
@@ -22,39 +22,43 @@ def red_cabeza(n):
     """la malla ligera de la cabeza, la misma para todos: (uv de cada vértice, triángulos)"""
     if n < 200:  # de lejos, una rejilla de 8 lados con una columna en la nariz
         fi = [.16, .36, .52, .66, .82, 1.0]; uv = np.array([[j / 8, v] for v in fi for j in range(8)] + [[.5, 0]]); t = [[i * 8 + a, (i + 1) * 8 + a, (i + 1) * 8 + (a + 1) % 8] for i in range(5) for a in range(8)] + [[i * 8 + a, (i + 1) * 8 + (a + 1) % 8, i * 8 + (a + 1) % 8] for i in range(5) for a in range(8)] + [[48, a, (a + 1) % 8] for a in range(8)]; return uv, np.array(t)
-    f = os.path.expanduser(f'~/alh/tmp/red_{n}_{NU}.npz')
+    f = os.path.expanduser(f'~/alh/tmp/red3_{n}_{NU}.npz')
     if os.path.exists(f): d = np.load(f); return d['uv'], d['t']
-    c = Cuerpo('h', 32, .5, .5, 1.72); M = medidas(c); G = malla_cara(c.v0, 1); o = _cierra(G); k = M['k']; e = M['ojo']
-    def cuida(p): x, y, z = abs(p[:, 0]), p[:, 2], -p[:, 1]; d = lambda cx, cy, sx, sy: np.exp(-((x - cx) / sx) ** 2 - ((y - cy) / sy) ** 2) * (z > e[2] - .055); return np.clip(np.maximum.reduce([1.0 * d(e[0], e[1], .020, .013), .95 * d(0, M['nariz'] + .006, .020, .022), .75 * d(0, M['boca'], .030, .014), .35 * d(0, e[1] - .02, .06, .08), .35 * (np.exp(-((z - M['oreja']) / .03) ** 2) * (x > .066) * (abs(y - e[1] + .01) < .04)), .30 * (y > e[1] + .035)]), 0, 1)
-    b = reduce_a(o, n, cuida if n > 200 else None, 1.0); q = P(b); S = 6; uu = np.arange(NU * S) / (NU * S); vv = np.linspace(0, 1, NV * S); U, V = np.meshgrid(uu, vv); uv = np.stack([U.ravel(), V.ravel()], 1); fino = g2(_muestra(G, uv)); i = cKDTree(fino).query(q)[1]; t = np.array([list(p.vertices) for p in b.data.polygons]); np.savez(f, uv=uv[i], t=t); borra(o); borra(b); return uv[i], t
-def cabeza65(c, pelo='hombre', grosor=.010, n=1300, lejos=52, hunde=None):
-    """arrays de la cabeza: [(p, n, uv, t) cerca, (…) lejos] en ejes web; uv 0-1 dentro de la casilla"""
-    M = medidas(c); G0 = malla_cara(c.v0, 1); G = malla_cara(c.v, 1); G[:, :, :] = G; du = np.roll(G, -1, 1) - np.roll(G, 1, 1); dv = np.gradient(G, axis=0); N = np.cross(dv, du); N /= np.linalg.norm(N, axis=2)[..., None] + 1e-9; ce = G[NV // 3:NV // 2].mean((0, 1)); N *= np.sign(((G - ce) * N).sum(2).mean())
-    a0 = (c.j('neck01') * .35 + c.j('head') * .65); yb = M['barbilla'] - .012 * M['k']; ba = G0[..., 1] < yb; ic = np.where(ba.any(0), ba.argmax(0), NV - 1); jj = np.arange(NU); q0 = G[np.maximum(ic - 1, 0), jj]
-    de = np.clip(.5 + 1.6 * (q0[:, 2] - a0[2]) / (.055 * M['k']), 0, 1)[:, None]  # por delante se recoge bajo la barbilla; por la nuca sigue recto hacia abajo
-    for i in range(NV): k_ = np.clip(i - ic + 1, 0, 6)[:, None] / 6 * (i >= ic)[:, None]; G[i] = np.where((i >= ic)[:, None], q0 + (a0 - q0) * [1, 0, 1] * (.36 + .19 * de) * k_ + np.array([0, 1, 0]) * (.006 * de - .018 * (1 - de)) * k_, G[i])
-    G = G + N * (grosor_pelo(G0, M, pelo, grosor) if pelo else np.zeros((NV, NU)))[..., None]
-    if hunde is not None: G = G - N * hunde(G0, M)[..., None]
-    du = np.roll(G, -1, 1) - np.roll(G, 1, 1); dv = np.gradient(G, axis=0); N = np.cross(dv, du); N /= np.linalg.norm(N, axis=2)[..., None] + 1e-9; N *= np.sign(((G - ce) * N).sum(2).mean()); N[0] = N[1].mean(0)
-    for i in range(NV): m_ = i > ic; N[i] = np.where(m_[:, None], N[np.maximum(ic - 1, 0), jj] * .75 + N[i] * .25, N[i])
-    from scipy.ndimage import gaussian_filter1d as g1; N = g1(g1(N, 1.1, axis=0), 1.1, axis=1, mode='wrap'); N /= np.linalg.norm(N, axis=2)[..., None] + 1e-9; sal = []
+    c = Cuerpo('h', 32, .5, .5, 1.72); M = medidas(c); G, ic = con_cuello(malla_cara(c.v0, 0), c, M); o = _cierra(G); k = M['k']; e = M['ojo']
+    def cuida(p): x, y, z = abs(p[:, 0]), p[:, 2], -p[:, 1]; d = lambda cx, cy, sx, sy: np.exp(-((x - cx) / sx) ** 2 - ((y - cy) / sy) ** 2) * (z > e[2] - .055); return np.clip(np.maximum.reduce([1.0 * d(e[0], e[1], .020, .013), .95 * d(0, M['nariz'] + .006, .020, .022), .80 * d(0, M['boca'], .030, .014), .45 * d(0, e[1] - .02, .06, .08), .72 * np.exp(-((z - M['oreja']) / .028) ** 2) * (x > .064) * (abs(y - e[1] + .008) < .045), .42 * np.exp(-((y - M['barbilla'] - .012 - .35 * np.clip(e[2] - z, 0, .1)) / .016) ** 2), .25 * (y > e[1] + .035)]), 0, 1)
+    b = reduce_a(o, n, cuida if n > 200 else None, 1.0); q = P(b); S = 6; uu = np.arange(NU * S) / (NU * S); vv = np.linspace(0, 1, NV * S); U, V = np.meshgrid(uu, vv); uv = np.stack([U.ravel(), V.ravel()], 1); fino = g2(_muestra(G, uv)); i = cKDTree(fino).query(q)[1]; t = np.array([list(p.vertices) for p in b.data.polygons]); bo = np.unique([v for l in bordes(b) for v in l]).astype(int); uv = uv[i]; uv[bo, 1] = 1.0; np.savez(f, uv=uv, t=t); borra(o); borra(b); return uv, t
+def afina_nuca(G, c):
+    """por los lados y por detrás el cuello no es más ancho arriba que donde entra en la ropa: sin esto quedaba una esquina en la nuca"""
+    nk, hd = c.j('neck01'), c.j('head'); k = c.alto / 1.72 * (1 if c.alto > 1.45 else 1.1); y = G[..., 1]; e = nk + (hd - nk) * np.clip((y - nk[1]) / max(hd[1] - nk[1], .02), -.1, 1.3)[..., None] * [1, 0, 1]; d = (G - e) * [1, 0, 1]; r = np.linalg.norm(d, axis=2) + 1e-9; an = abs(np.degrees(np.arctan2(d[..., 0], d[..., 2]))); s = np.maximum(y - G[-1, :, 1][None], 0) / k; tope = r[-1][None] + k * (.0005 + .10 * s + 1.1 * np.maximum(s - .035, 0)); q = np.minimum(r, tope + .15 * np.maximum(r - tope, 0)); w = suave(72, 100, an) * suave(.095, .070, s); return G + d / r[..., None] * ((q - r) * w)[..., None]
+def cabeza65(c, pelo='hombre', grosor=.010, n=1300, lejos=52, hunde=None, cuello=None):
+    """arrays de la cabeza con su cuello: [(p, n, uv, t) cerca, (…) lejos] en ejes web; uv 0-1 dentro de la casilla. cuello: el tubo de piel que asoma por la ropa (sin mover por c.mv)"""
+    from scipy.ndimage import gaussian_filter1d as g1; M = medidas(c); G0 = malla_cara(c.v0, 1); tubo = None
+    libre = cuello is None; cuello = _gola(c, 48, [(h, 0) for h in np.linspace(.050, .0, 8)], (), 1.7) if libre else cuello; A = _arboles(cuello)[0]; nk, hd = c.p('neck01'), c.p('head'); kk = c.alto / 1.72 * (1 if c.alto > 1.45 else 1.1); T = np.linspace(-np.pi, np.pi, 49); HH = np.linspace(.004, .030, 5) * kk; tab = np.array([[(lambda x: x[3] if x[0] is not None else np.nan)(A.ray_cast(Vector(nk + (hd - nk) * [1, 1, 0] * np.clip(h / max(hd[2] - nk[2], .02), -.1, 1.3) + [0, 0, h]), Vector((np.sin(t), -np.cos(t), 0)))) for t in T] for h in HH]); mal = np.isnan(tab); tab[mal] = np.nanmedian(tab) if not mal.all() else .055
+    from scipy.interpolate import RegularGridInterpolator as RI; ri = RI((HH, T), tab, bounds_error=False, fill_value=None); tubo = lambda h, a: ri(np.stack([np.clip(h, HH[0], HH[-1]), a], -1)); borra(cuello) if libre else None
+    G, ic = con_cuello(malla_cara(c.v, 1), c, M, tubo, corte=.012 if libre else .010); cu_ = np.arange(NV)[:, None] >= ic[None]; G = afina_nuca(G, c)
+    def normal(G):
+        du = np.roll(G, -1, 1) - np.roll(G, 1, 1); dv = np.gradient(G, axis=0); N = np.cross(dv, du); N /= np.linalg.norm(N, axis=2)[..., None] + 1e-9; ce = G[NV // 3:NV // 2].mean((0, 1)); return N * np.sign(((G - ce) * N).sum(2).mean())
+    N = normal(G); G = G + N * ((grosor_pelo(G0, M, pelo, grosor) if pelo else np.zeros((NV, NU))) * ~cu_)[..., None]
+    if hunde is not None: G = G - N * (hunde(G0, M) * ~cu_)[..., None]
+    N = normal(G); w = np.clip((np.arange(NV)[:, None] - ic[None] + 1) / (NV - ic[None]), 0, 1)[..., None] ** 1.5; r = G - G[-1].mean(0); r[..., 1] = 0; r /= np.linalg.norm(r, axis=2)[..., None] + 1e-9; N = N * (1 - w) + (r + [0, -.10, 0]) * w; N[0] = N[1].mean(0);  # abajo, las mismas normales que el tubo del cuello
+    N = g1(g1(N, .9, axis=0), .9, axis=1, mode='wrap'); N /= np.linalg.norm(N, axis=2)[..., None] + 1e-9; sal = []
     for k in (n, lejos):
-        uv, t = red_cabeza(k); p, m = _muestra(G, uv), _muestra(N, uv); m /= np.linalg.norm(m, axis=1)[:, None]; q = uv[t]; w = np.ptp(q[..., 0], axis=1) > .5; q[w, :, 0] = np.where(q[w, :, 0] < .5, 1.0, q[w, :, 0]); a = np.concatenate([p[t], m[t], q], 2).reshape(-1, 8); _, i, inv = np.unique(np.round(a * [2000] * 3 + 0 if False else np.round(a, 4), 4), axis=0, return_index=True, return_inverse=True); a = a[i]; T = inv.reshape(-1, 3); cr = np.cross(a[T[:, 1], :3] - a[T[:, 0], :3], a[T[:, 2], :3] - a[T[:, 0], :3]); mal = (cr * a[T[:, 0], 3:6]).sum(1); y0_ = _muestra(G0[..., 1:2], a[:, 6:8])[:, 0]; T = T if (mal > 0).mean() > .5 else T[:, ::-1]; fi_ = a[:, 7] * (NV - 1) - ic[np.minimum((a[:, 6] * NU).round().astype(int) % NU, NU - 1)]; T = T[~(fi_[T] > 5.5).all(1)]; us, T = np.unique(T, return_inverse=True); a = a[us]; T = T.reshape(-1, 3); sal.append((a[:, :3], a[:, 3:6], np.stack([UV0 + (1 - 2 * UV0) * WU(a[:, 6]), 1 - UV0 - (1 - 2 * UV0) * WV(a[:, 7])], 1), T))
+        uv, t = red_cabeza(k); p, m = _muestra(G, uv), _muestra(N, uv); m /= np.linalg.norm(m, axis=1)[:, None]; q = uv[t]; w = np.ptp(q[..., 0], axis=1) > .5; q[w, :, 0] = np.where(q[w, :, 0] < .5, 1.0, q[w, :, 0]); a = np.concatenate([p[t], m[t], q], 2).reshape(-1, 8); _, i, inv = np.unique(np.round(a, 4), axis=0, return_index=True, return_inverse=True); a = a[i]; T = inv.reshape(-1, 3); cr = np.cross(a[T[:, 1], :3] - a[T[:, 0], :3], a[T[:, 2], :3] - a[T[:, 0], :3]); mal = (cr * a[T[:, 0], 3:6]).sum(1); T = T if (mal > 0).mean() > .5 else T[:, ::-1]; sal.append((a[:, :3], a[:, 3:6], np.stack([UV0 + (1 - 2 * UV0) * WU(a[:, 6]), 1 - UV0 - (1 - 2 * UV0) * WV(a[:, 7])], 1), T))
     return sal
-def casco65(c, linea, saca, cols=20, filas=(0, .22, .42, .60, .76, .90, 1), nombre='melena', cierra=.040, cuelga=.78):
+def casco65(c, linea, saca, cols=20, filas=(0, .22, .42, .60, .76, .90, 1), nombre='melena', cierra=.040, cuelga=.78, fino=(96, 40)):
     """cáscara sobre el cráneo (melena, pañuelo), sacada de la rejilla de la cabeza: (fina, ligera). linea: (ángulos, alturas) por encima de la cual hay pelo; saca(f, z) -> metros que se levanta; el borde se cierra contra la cabeza"""
     from caras import fi_z
     from scipy.ndimage import gaussian_filter as gf, map_coordinates as mc
     M = medidas(c); G0 = malla_cara(c.v0, 1); G = malla_cara(c.v, 1); f, z = fi_z(G0, M); L = np.interp(f, *linea); dn = z - L; jj = np.arange(NU); i1 = np.clip((dn <= 0).argmax(0), 1, NV - 1); i0 = i1 - 1 + np.clip(dn[i1 - 1, jj] / np.maximum(dn[i1 - 1, jj] - dn[i1, jj], 1e-6), 0, 1); from scipy.ndimage import gaussian_filter1d as g1; i0 = g1(i0, 1.2, mode='wrap')
     lisa = np.stack([gf(G[..., i], (4, 4), mode=('nearest', 'wrap')) for i in range(3)], 2); du = np.roll(lisa, -2, 1) - np.roll(lisa, 2, 1); dv = np.gradient(lisa, axis=0); N = np.cross(dv, du); N /= np.linalg.norm(N, axis=2)[..., None] + 1e-9; ce = G[NV // 3:NV // 2].mean((0, 1)); N *= np.sign(((G - ce) * N).sum(2).mean()); N[0] = N[1].mean(0); D = gf(saca(f, z), (2, 2), mode=('nearest', 'wrap')) * M['k']; S = np.maximum(((G - lisa) * N).sum(2), 0)
     T = lambda A, i, j: mc(np.concatenate([A, A[:, :1]], 1), [i, j % NU], order=1); sal = []
-    for C_, R in ((96, np.linspace(0, 1, 40)), (cols, np.array(filas))):
-        j = np.arange(C_) * NU / C_; lim = np.interp(j, np.r_[jj, NU], np.r_[i0, i0[0]]); X = []
+    for C_, R in ((fino[0], np.linspace(0, 1, fino[1])), (cols, np.array(filas))):
+        j = np.arange(C_) * NU / C_; lim = np.interp(j, np.r_[jj, NU], np.r_[i0, i0[0]]); lim = lim if C_ > 40 else (np.roll(lim, 1) + 2 * lim + np.roll(lim, -1)) / 4; X = []
         for t in R:
             i = t * lim; p = np.stack([T(lisa[..., k], i, j) for k in range(3)], 1); n = np.stack([T(N[..., k], i, j) for k in range(3)], 1); n /= np.linalg.norm(n, axis=1)[:, None]; d = (T(D, i, j) + T(S, i, j) * .8) * (1 - (1 - min(1, (1 - t) / .10 + .30)) ** 2); X.append(p + n * d[:, None])
         Y = np.array(X); eje_ = np.array([0, 0, ce[2] - .012 * M['k']]); h_ = Y - eje_; h_[..., 1] = 0; ra = np.linalg.norm(h_, axis=2)  # el pelo y el paño caen desde lo ancho del cráneo: no se ciñen a la nuca
         for i in range(1, len(R)): ra[i] = np.maximum(ra[i], ra[i - 1] * cuelga ** (R[i] - R[i - 1])) if R[i] > .3 else ra[i]
-        ra = np.array([(q + np.roll(q, 1) + np.roll(q, -1)) / 3 if C_ == cols else gf(q, 3, mode='wrap') for q in ra]); u_ = h_ / (np.linalg.norm(h_, axis=2)[..., None] + 1e-9); Y[1:, :, 0] = (eje_ + u_ * ra[..., None])[1:, :, 0]; Y[1:, :, 2] = (eje_ + u_ * ra[..., None])[1:, :, 2]; X = list(Y); p = Y[-1]
+        ra = np.array([(q + np.roll(q, 1) + np.roll(q, -1)) / 3 if C_ == cols else gf(q, 3 if C_ < 100 else 1.6, mode='wrap') for q in ra]); u_ = h_ / (np.linalg.norm(h_, axis=2)[..., None] + 1e-9); Y[1:, :, 0] = (eje_ + u_ * ra[..., None])[1:, :, 0]; Y[1:, :, 2] = (eje_ + u_ * ra[..., None])[1:, :, 2]; X = list(Y); p = Y[-1]
         X.append(p - u_[-1] * cierra + [0, .006, 0]); X = np.array(X); m = len(X); V = np.vstack([g2(X[1:].reshape(-1, 3)), g2(X[0].mean(0)[None])]) + c.mv; F = [[(i) * C_ + k, (i + 1) * C_ + k, (i + 1) * C_ + (k + 1) % C_, i * C_ + (k + 1) % C_] for i in range(m - 2) for k in range(C_)] + [[len(V) - 1, k, (k + 1) % C_] for k in range(C_)]; me = bpy.data.meshes.new(nombre); me.from_pydata(V.tolist(), [], F); me.update(); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(nombre, me); bpy.context.collection.objects.link(o); p_ = P(o); n_ = np.empty(len(p_) * 3, np.float32); me.vertices.foreach_get('normal', n_); me.flip_normals() if ((p_ - p_.mean(0)) * n_.reshape(-1, 3)).sum(1).mean() < 0 else None; sal.append(o)
     return sal
 def reduce_lupa(o, n, cl, R, k):
@@ -85,9 +89,12 @@ def dobladillo(o, mini=.18, plano=.75, vueltas=6, salvo=None):
     p = P(o)
     for l in bordes(o):
         q = p[l]; 
-        if len(l) < 6 or np.linalg.norm(q - np.roll(q, 1, 0), axis=1).sum() < mini or (salvo is not None and salvo(q.mean(0))): continue
-        for _ in range(vueltas): q = q * .5 + (np.roll(q, 1, 0) + np.roll(q, -1, 0)) * .25
-        c = q.mean(0); n = np.linalg.svd(q - c)[2][2]; q = q - np.outer((q - c) @ n, n) * plano; p[l] = q
+        if len(l) < 6 or np.linalg.norm(q - np.roll(q, 1, 0), axis=1).sum() < mini: continue
+        libre = salvo is not None and salvo(q.mean(0))
+        for _ in range(vueltas if not libre else min(vueltas, 1 + len(l) // 10)): q = q * .5 + (np.roll(q, 1, 0) + np.roll(q, -1, 0)) * .25
+        c = q.mean(0); n = np.linalg.svd(q - c)[2][2]; hondo = abs((q - c) @ n).max() > .05  # el bajo de una falda sentada no es plano: sólo se le quitan los picos
+        if hondo and not libre: from scipy.ndimage import gaussian_filter1d as g1; libre = True; q = g1(q, max(1, len(q) / 34), axis=0, mode='wrap')
+        q = q - np.outer((q - c) @ n, n) * plano * (not libre); p[l] = q
     ponP(o, p); return o
 # ---------------------------------------------------------------- piel: cuello, brazos, piernas, manos y pies, en gris claro: el tono lo pone la cara
 def _piel(o, base, n, luz, nombre, eti, lejos, lupa=None, grado=.6):
@@ -124,14 +131,14 @@ def triangula_(o): bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate
 def grueso_de(c): return (.88 if not getattr(c, 'varon', True) else 1.0) * (1.0 if c.alto > 1.45 else .94)
 def cuello65(c, baja=.11, n=130, prenda=None, holgura=.007, choca=None, grueso=None, vuelo=.28, dentro=1.0):
     """el cuello, de dentro de la cabeza a la ropa (y el escote si baja mucho). prenda: lo que tape se mete debajo"""
-    grueso = grueso or grueso_de(c); arr = [(.090, 0), (.064, 0), (.040, 0), (.018, 0), (.0, 0)]; aba = [(-.0, x) for x in np.radians([28, 50, 66, 76]) if baja > .06 + .1 * x - .05]; H = [q for q in (prenda, choca) if q is not None]
-    o = _gola(c, 48, [(h, 0) for h in np.linspace(.090, .0, 12)] + [(0, x) for x in np.linspace(.08, aba[-1][1] if aba else .3, 12)], H, grueso, vuelo=vuelo, dentro=dentro); base = _gola(c, 16, arr + aba, H, grueso, vuelo=vuelo, dentro=dentro); triangula_(base); normales_de(base, o, .6)
-    z = _piel(o, base, 9999, .5, 'cuello', lambda ce, m: (m[:, 1] > 0).astype(int), 10); z.lejana = _gola(c, 6, [(.085, 0), (.0, 0)] + aba[:3 if baja > .16 else 1], H, grueso, .90, vuelo, dentro); z.lejana.hide_render = True; return z
+    grueso = grueso or grueso_de(c); arr = [(.024, 0), (.012, 0), (.0, 0)]; aba = [(-.0, x) for x in np.radians([28, 50, 66, 76]) if baja > .06 + .1 * x - .05]; H = [q for q in (prenda, choca) if q is not None]
+    o = _gola(c, 48, [(h, 0) for h in np.linspace(.034, .0, 8)] + [(0, x) for x in np.linspace(.08, aba[-1][1] if aba else .3, 12)], H, grueso, vuelo=vuelo, dentro=dentro); base = _gola(c, 16, arr + aba, H, grueso, vuelo=vuelo, dentro=dentro); triangula_(base); normales_de(base, o, .6)
+    z = _piel(o, base, 9999, .5, 'cuello', lambda ce, m: (m[:, 1] > 0).astype(int), 10); z.lejana = _gola(c, 6, [(.030, 0), (.0, 0)] + aba[:3 if baja > .16 else 1], H, grueso, .90, vuelo, dentro); z.lejana.hide_render = True; return z
 def _de(c, l, *hs): return np.char.endswith(c.dom.astype(str), '.' + l) & empieza(c.dom, hs)
 def brazo65(c, l, desde=.0, n=350, lejos=17):
     """brazo al aire con su mano, de una pieza; desde: 0 hombro, .5 codo, 1 muñeca. Las caras se gastan sobre todo en la mano"""
-    s, e, m = c.p('upperarm01.' + l), c.p('lowerarm01.' + l), c.p('wrist.' + l); d1, d2 = e - s, m - e; L1, L2 = np.linalg.norm(d1), np.linalg.norm(d2); v = c.b; t = np.maximum(np.clip(((v - s) @ d1) / L1 ** 2, -1, 1) * .5, np.where(((v - e) @ d2) / L2 ** 2 > 0, .5 + ((v - e) @ d2) / L2 ** 2 * .5, 0)); ok = _de(c, l, 'upperarm', 'lowerarm', 'shoulder', 'wrist', 'finger', 'metacarpal'); L = c.p('finger2-1.' + l) - c.p('finger5-1.' + l); pal = np.cross(-d2, L); pal /= np.linalg.norm(pal)
-    o = c.malla('brazo ' + l, lambda f: ok[f].all() and t[f].mean() > desde - .06); base = copia(o, 'b'); subdivide(o, 1); z = _piel(o, base, n, .7, 'brazo ' + l, lambda ce, k: (k @ pal > 0).astype(int), lejos, lupa=(c.p('finger3-1.' + l), .085, 1.3)); n3 = c.p('finger3-1.' + l); q = c.p('finger3-3.' + l); x = [(s + (e - s) * min(1, desde * 2), .042), (e, .036)] if desde < .45 else [(e + (m - e) * (desde * 2 - 1 if desde > .5 else 0), .033)]; g = c.alto / 1.72; pp, rr = zip(*x, (m, .024), (n3, .034), (q, .018)); z.lejana = _varilla(pp, np.array(rr) * g); return z
+    s, e, m = c.p('upperarm01.' + l), c.p('lowerarm01.' + l), c.p('wrist.' + l); d1, d2 = e - s, m - e; L1, L2 = np.linalg.norm(d1), np.linalg.norm(d2); v = c.b; no = c.zona('neck', 'head', 'jaw'); t = np.maximum(np.clip(((v - s) @ d1) / L1 ** 2, -1, 1) * .5, np.where(((v - e) @ d2) / L2 ** 2 > 0, .5 + ((v - e) @ d2) / L2 ** 2 * .5, 0)); ok = _de(c, l, 'upperarm', 'lowerarm', 'shoulder', 'wrist', 'finger', 'metacarpal'); L = c.p('finger2-1.' + l) - c.p('finger5-1.' + l); pal = np.cross(-d2, L); pal /= np.linalg.norm(pal)
+    o = c.malla('brazo ' + l, lambda f: (ok[f].all() and t[f].mean() > desde - .06) or (desde <= 0 and no[f].max() < .3 and np.linalg.norm(v[f].mean(0) - s - [0, 0, -.03]) < .105)); base = copia(o, 'b'); subdivide(o, 1); z = _piel(o, base, n, .7, 'brazo ' + l, lambda ce, k: (k @ pal > 0).astype(int), lejos, lupa=(c.p('finger3-1.' + l), .085, 1.3)); n3 = c.p('finger3-1.' + l); q = c.p('finger3-3.' + l); x = [(s + (e - s) * min(1, desde * 2), .042), (e, .036)] if desde < .45 else [(e + (m - e) * (desde * 2 - 1 if desde > .5 else 0), .033)]; g = c.alto / 1.72; pp, rr = zip(*x, (m, .024), (n3, .034), (q, .018)); z.lejana = _varilla(pp, np.array(rr) * g); return z
 def _varilla(pts, r, k=4):
     """tubo de k lados con la punta cerrada, para el nivel lejano"""
     pts = np.array(pts, float); r = np.array(r, float); G = []
@@ -185,15 +192,24 @@ def prenda65(o, r, T, n, pinta, luz=.8, lejos=50, plano=.6, **k): ori = (cKDTree
 def sin_brazos(cu):
     """el cuerpo que choca con el pantalón, sin brazos: así las manos no abollan la tela"""
     o = cu.copy(); o.data = cu.data.copy(); bpy.context.collection.objects.link(o); return o
+def ribete(z, cerca, eje_=(0, 0, 1), miembro='mangas', w=None, col=CLARO, cod='tela', parte='ropa', n=16, alto=.0055, gordo=.0032):
+    """vivo que remata un escote o una sisa siguiendo la malla ligera de la prenda"""
+    p = borde(z.bajo, np.asarray(cerca, float)); p = p[:-1] if np.linalg.norm(p[0] - p[-1]) < 1e-6 else p; p0 = p.copy(); L_ = np.linalg.norm(p - np.roll(p, 1, 0), axis=1); x = np.cumsum(L_) - L_[0]; per = L_.sum(); xx = np.linspace(0, per, 97)[:-1]; fi = np.stack([np.interp(xx, np.r_[x, per], np.r_[p[:, i], p[0, i]]) for i in range(3)], 1); from scipy.ndimage import gaussian_filter1d as g1; fi = g1(fi, 5, axis=0, mode='wrap'); fi = fi.mean(0) + (fi - fi.mean(0)) * 1.05; V = P(z.bajo); d, i = cKDTree(V).query(p0); V[i] = fi[cKDTree(fi).query(p0)[1]]; ponP(z.bajo, V); p = fi  # la malla se pega al contorno ya limpio
+    t = np.linspace(0, len(p), n + 1)[:-1]; q = np.stack([np.interp(t, np.arange(len(p) + 1), np.r_[p[:, i], p[0, i]]) for i in range(3)], 1); q = (np.roll(q, 1, 0) + 4 * q + np.roll(q, -1, 0)) / 6; q = np.vstack([q, q[:1]]); m = q.mean(0); g = Tubo(q, alto, gordo, lado=eje_, k=3, n=n + 1).objeto('ribete'); lat = np.cross(np.asarray(eje_, float), [0, 1, 0] if abs(eje_[1]) < .7 else [1, 0, 0]); v = suelta(g, col, cod, 999, .6, nada, 0, lambda ce, nn: ((ce - m) @ lat > 0).astype(int), sub=0, contraste=0); v.nombre = 'ribete'; v = marca(v, parte, miembro, 0, w); hasattr(z, 'ori') and setattr(v, 'ori', z.ori); return v
 def tapa_ropa(o, r, encima, margen=.05):
     """quita la tela que no se ve bajo otra prenda. encima: altura del borde de la de fuera"""
     return esconde(o, r, lambda p: p[:, 2] > encima + margen)
-def cuello_vuelto(c, prenda, col=CLARO, cod='tela', pie=.030, cae=.050, punta=.026, abre=22, fuera=.019, choca=None, piel=None, sube=.0, radio=1.0, parte='ropa', cierra=False, luz=.8):
+def cuello_vuelto(c, prenda, col=CLARO, cod='tela', pie=.030, cae=.050, punta=.012, abre=22, fuera=.019, choca=None, piel=None, sube=.0, radio=1.0, parte='ropa', cierra=False, luz=.8):
     """cuello de camisa: tira de pie, doblez y pala con picos, por encima de la tela y por fuera del cuello"""
-    from scipy.ndimage import gaussian_filter1d as g1; n = c.p('neck01'); k = c.alto / 1.72 if c.alto > 1.45 else .8; A = _arboles(prenda, choca); Pi = _arboles(piel) if piel is not None else []; bo = borde(prenda, n + [0, 0, .01]); m = bo.mean(0); f = np.degrees(np.arctan2(bo[:, 0] - m[0], -(bo[:, 1] - m[1]))); i = np.argsort(f); f = f[i]; bo = bo[i]; T = np.linspace(abre, 360 - abre, 55); T_ = (T + 180) % 360 - 180; ru = np.stack([np.interp(T_, np.r_[f - 360, f, f + 360], np.tile(bo[:, j], 3)) for j in range(3)], 1); ru = g1(ru, 2.5, axis=0, mode='nearest'); cen = m; rad = ru - cen; rad[:, 2] = 0; rad /= np.linalg.norm(rad, axis=1)[:, None]; q = np.minimum(T - abre, 360 - abre - T) / 180; d_ = np.exp(-(q / .10) ** 2)
+    from scipy.ndimage import gaussian_filter1d as g1; n = c.p('neck01'); k = c.alto / 1.72 if c.alto > 1.45 else .8; A = _arboles(prenda, choca); Pi = _arboles(piel) if piel is not None else []; bo = borde(prenda, n + [0, 0, .01]); m = bo.mean(0); f = np.degrees(np.arctan2(bo[:, 0] - m[0], -(bo[:, 1] - m[1]))); i = np.argsort(f); f = f[i]; bo = bo[i]; T = np.linspace(abre, 360 - abre, 55); T_ = (T + 180) % 360 - 180; ru = np.stack([np.interp(T_, np.r_[f - 360, f, f + 360], np.tile(bo[:, j], 3)) for j in range(3)], 1); ru = g1(ru, 2.5, axis=0, mode='nearest'); cen = m; rad = ru - cen; rad[:, 2] = 0; rad /= np.linalg.norm(rad, axis=1)[:, None]; q = np.minimum(T - abre, 360 - abre - T) / 180; d_ = np.exp(-(q / .075) ** 2)
     perfil = [(-.010, -.006), (-.002, pie * .55), (.000, pie), (.006, pie + .004), (.012, pie - .002), (.016, pie - cae * .5), (fuera, pie - cae)]; F = []
     for j, (a, h) in enumerate(perfil): pu = punta * d_ * max(0, (j - 4) / 2); F.append(ru + rad * (a * k * radio) + np.array([0, 0, 1]) * (h + sube) * k + np.stack([0 * pu, -.35 * pu, -pu], 1) + np.array([0, 0, -.012 * k]) * (d_ * (j > 1))[:, None])
-    G = np.array(F); fr_ = np.clip(np.cos(np.radians(T)), 0, 1)[:, None]; D = rad * (.22 + .60 * fr_) + np.array([0, 0, 1]) * (.95 - .45 * fr_)
+    G = np.array(F); zt = P(piel)[:, 2].max() - .006 if piel is not None else 9
+    for j, ab in enumerate((0, .55, .92, 1, .86, .40, .0)):  # hacia el cuello
+        for a in range(G.shape[1]):
+            p = G[j, a]; e = cen * [1, 1, 0] + [0, 0, min(p[2], zt)]; r = (p - e) * [1, 1, 0]; lr = np.linalg.norm(r); u = r / max(lr, 1e-6); x = [t.ray_cast(Vector(e), Vector(u)) for t in Pi]; x = [q_[3] for q_ in x if q_[0] is not None]
+            if x: me = max(x) + (.0055 + .0014 * j + .010 * d_[a]) * k; G[j, a] = p - u * max(0, lr - me) * ab * (1 - .25 * d_[a])
+    fr_ = np.clip(np.cos(np.radians(T)), 0, 1)[:, None]; D = rad * (.22 + .60 * fr_) + np.array([0, 0, 1]) * (.95 - .45 * fr_)
     for it in range(3):
         for a in range(G.shape[1]):
             hueco = 0
@@ -221,15 +237,15 @@ def falda65(c, fin, z0, z1, bajo=(.22, .19), n=9, amp=.03, hol=(.006, .02), mas=
     cu = cu or choque(c, fin, giro1, sube, cu_); c.mv = np.zeros(3); c.posa(ABRE); hp = c.p('upperleg01.L')[2]; zz = [z0 + .05, z0, *np.linspace(z0, hp - .04, 5)[1:]]; q = [ajusta(c, max(z, hp - .04), hol[0] + (hol[1] - hol[0]) * min(1, max(0, (z0 - z) / .12)), TRONCO + ('upperleg',)) for z in zz]
     C = [[0, a[0][1], z] for a, z in zip(q, zz)]; A = [a[1][0] for a in q]; B = [a[1][1] for a in q]; m = [medio] if medio else []
     for z, a, b in [*m, (z1 - .05, *bajo)]: C.append([0, .0, z]); A.append(max(a, A[-1] * .96)); B.append(max(b, B[-1] * .92))
-    T = Tubo(C, A, B, k=80, ondas=lambda t, f: 1 + amp * suave(.10, .8, t) * np.cos(n * f + 1 + .8 * np.sin(2 * f)) + amp * .5 * suave(.3, 1, t) * np.cos((n // 2 + 1) * f)); o = volumen([T], paso, 2); corta(o, ((0, 0, z1), (0, 0, -1), 2), ((0, 0, z0), (0, 0, 1), 2)); r = P(o); simula(o, [cu, *mas], cuadros, dobla=dobla, rigidez=15, encoge=encoge, dist=.005, marca='65', fija=lambda p: (p[:, 2] > z0 - .03).astype(float)); congela(cu) if cu.data.shape_keys else None; c.posa(fin, giro=giro1); c.mv = np.array(sube, float); plancha(o, 2, .4); dobladillo(o); return o, r, [T], cu
+    T = Tubo(C, A, B, k=80, ondas=lambda t, f: 1 + amp * suave(.10, .8, t) * np.cos(n * f + 1 + .8 * np.sin(2 * f)) + amp * .5 * suave(.3, 1, t) * np.cos((n // 2 + 1) * f)); o = volumen([T], paso, 2); corta(o, ((0, 0, z1), (0, 0, -1), 2), ((0, 0, z0), (0, 0, 1), 2)); r = P(o); simula(o, [cu, *mas], cuadros, dobla=dobla, rigidez=15, encoge=encoge, dist=.005, marca='65', fija=lambda p: (p[:, 2] > z0 - .03).astype(float)); congela(cu) if cu.data.shape_keys else None; c.posa(fin, giro=giro1); c.mv = np.array(sube, float); plancha(o, 2, .4); piso = getattr(c, 'piso', None); p = P(o); piso and ponP(o, np.c_[p[:, :2], np.where(p[:, 2] < piso, piso - .035 * (1 - np.exp(-(piso - p[:, 2]) / .035)), p[:, 2])]); dobladillo(o); return o, r, [T], cu  # piso: sentada, la falda no cuelga en pico más abajo de ahí
 def cuerpo65(c, n=1500, quita=None, lejos=70):
     """el cuerpo al aire (playa), del cuello a los pies y sin manos. quita(centros) -> True donde lo tapa el bañador"""
-    v = c.b; no = c.zona('head', 'jaw', 'tongue', 'oris', 'levator', 'special', 'risorius', 'eye', 'temporalis', 'orbicularis', 'oculi'); ma = c.zona('finger', 'metacarpal', 'wrist'); w = {l: c.p('wrist.' + l) for l in 'LR'}; d = {l: (w[l] - c.p('lowerarm01.' + l)) / np.linalg.norm(w[l] - c.p('lowerarm01.' + l)) for l in 'LR'}
+    v = c.b; no = c.zona('head', 'jaw', 'tongue', 'oris', 'levator', 'special', 'risorius', 'eye', 'temporalis', 'orbicularis', 'oculi'); ma = c.zona('finger', 'metacarpal', 'wrist'); br = c.zona('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal'); w = {l: c.p('wrist.' + l) for l in 'LR'}; d = {l: (w[l] - c.p('lowerarm01.' + l)) / np.linalg.norm(w[l] - c.p('lowerarm01.' + l)) for l in 'LR'}
     def el(f):
         ce = v[f].mean(0)
-        if no[f].max() > .22: return False
-        if ma[f].mean() > .2 and any((ce - w[l]) @ d[l] > -.02 and np.linalg.norm(ce - w[l]) < .3 for l in 'LR'): return False
-        return not (quita is not None and quita(ce))
+        if no[f].max() > .22 and ce[2] > c.p('neck01')[2] + .029 * c.alto / 1.72: return False
+        if ma[f].mean() > .2 and any((ce - w[l]) @ d[l] > .010 and np.linalg.norm(ce - w[l]) < .3 for l in 'LR'): return False
+        return not (quita is not None and br[f].max() < .4 and quita(ce))
     return trozo(c, 'piel', el, n, .55, lambda ce, m: (m[:, 1] > 0).astype(int), lejos)
 def ceñida(c, elige, holgura, n, pinta, corta_=(), lisa=8, lejos=24, nombre='banador', luz=.8, T=None, sub=1):
     """prenda de punto pegada al cuerpo: elige(centro, i de vértices) -> bool, holgura(p) -> m"""
@@ -297,13 +313,13 @@ def rig_tipo(c, caras, ropa2=('#4a4742',), toca=('#c9b27a',), zancada=None, braz
 def saca65(o): p, n, uv, t = saca(o); return p, n, uv, t
 def junta_mano(piezas):  # las dos manos (o los dos pies, zapatos...) comparten trozo de foto: la derecha es la izquierda en espejo
     pass
-def entrega65(id, c, piezas, rig, cabezas=None, lado=512, sombra=.58, lejos=215, pelo='hombre', grosor=.010, n_cara=1300, hunde=None, lleva=(0, 0, 0)):
+def entrega65(id, c, piezas, rig, cabezas=None, lado=512, sombra=.58, lejos=215, pelo='hombre', grosor=.010, n_cara=1500, hunde=None, lleva=(0, 0, 0)):
     arr = [z.alto for z in piezas if getattr(z, 'miembro', None) == 'mangas' and z.nombre.startswith('prenda')]; [mete_bajo(z, arr, .012, .028) for z in piezas if arr and getattr(z, 'miembro', None) == 'piernas']  # el pantalón no asoma por la camisa o la chaqueta
     from PIL import Image
     for z in piezas:
         if 'sombra' not in z.alto.data.attributes: z.alto.data.attributes.new('sombra', 'FLOAT', 'POINT').data.foreach_set('value', np.ones(len(z.alto.data.vertices), np.float32))
         z.parte = getattr(z, 'parte', 'nada'); z.miembro = getattr(z, 'miembro', None); z.tocado = getattr(z, 'tocado', 0); z.w = getattr(z, 'w', None)
-    desdobla2(piezas, lado); di('desdoblado'); f = hornea2(piezas, lado, sombra, 40); di('horneado'); lej = lejano(piezas, lejos); ca = [(q[0] + g2inv(c.mv), *q[1:]) for q in cabeza65(c, pelo, grosor, n_cara, hunde=hunde)] if cabezas is None else cabezas; hk = [(c.j(h + '.L')[1] + c.j(h + '.R')[1]) / 2 + c.mv[2] for h in ('upperleg01', 'lowerleg01')]; nk = [c.j(h)[1] + c.mv[2] for h in ('head', 'neck01')]; H = huesos(c); niv = []; zc = marca(Pieza.__new__(Pieza), 'cara', 'cuello')
+    desdobla2(piezas, lado); di('desdoblado'); f = hornea2(piezas, lado, sombra, 40); di('horneado'); lej = lejano(piezas, lejos); ca = [(q[0] + g2inv(c.mv), *q[1:]) for q in cabeza65(c, pelo, grosor, n_cara, hunde=hunde, cuello=next((z.alto for z in piezas if z.nombre == 'cuello'), None))] if cabezas is None else cabezas; hk = [(c.j(h + '.L')[1] + c.j(h + '.R')[1]) / 2 + c.mv[2] for h in ('upperleg01', 'lowerleg01')]; nk = [c.j(h)[1] + c.mv[2] for h in ('head', 'neck01')]; H = huesos(c, getattr(c, 'abre', ABRE)); niv = []; zc = marca(Pieza.__new__(Pieza), 'cara', 'cuello')
     for k, L in enumerate(([(z, z.bajo) for z in piezas], lej)):
         q = dict(p=[], n=[], uv=[], i=[], r=[], cara=0); W = []; b = 0; cuenta = {}
         def mete(p, n, uv, t, z):

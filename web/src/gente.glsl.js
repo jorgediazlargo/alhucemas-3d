@@ -38,7 +38,7 @@ void persona(inout vec3 p,inout vec3 n,inout vec2 uvg,inout vec3 col,inout vec3 
   vec2 H=uRig[0].yx,K=uRig[0].wz,A=uRig[1].yx,Sh=uRig[1].wz,E=uRig[2].yx,N=uRig[2].wz; float S=uRig[3].x; float vara=uRig[4].w;
   float r1=az1(var,1.0),r2=az1(var,2.0),r3=az1(var,3.0),r4=az1(var,4.0),r5=az1(var,5.0),r6=az1(var,6.0);
   int ic=int(mod(var*5.0+floor(r1*3.0),8.0)); int cara=int((ic<4?uRig[5][ic]:uRig[6][ic-4])+0.5); vPiel=0.0;
-  if(foto){ col=vec3(1.0); tinte=parte==1?aTinte.rgb:parte==2?uRig[7+int(r2*5.999)].rgb:parte==3?PIELES[cara]*1.62:parte==5?PELOS[cara]*5.5+0.014:parte==6?uRig[13+int(r3*3.999)].rgb:vec3(1.0); vPiel=parte==3||parte==4?1.0:0.0;
+  if(foto){ col=vec3(1.0); tinte=parte==1?aTinte.rgb:parte==2?uRig[7+int(r2*5.999)].rgb:parte==3?PIELES[cara]*1.62:parte==5?PELOS[cara]*10.0+0.055:parte==6?uRig[13+int(r3*3.999)].rgb:vec3(1.0); vPiel=parte==3||parte==4?1.0:parte==5?-1.0:0.0;
     if(parte==4){ uvg.x+=float(cara&3)*31.975; uvg.y-=float(cara>>2)*31.975; } }
   if(toc>0){ int e=r4<uRig[4].y?0:1+int(az1(var,9.0)*uRig[4].x*0.999); if(e!=toc){ p=vec3(0.0,N.y,N.x); return; } }
   // cuerpos distintos: ancho, barriga y forma de la cabeza

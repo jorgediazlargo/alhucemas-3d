@@ -98,7 +98,7 @@ void main(){
     }${P === 'obra' ? ' else if(tipo>1.5&&tipo<2.5){ vec4 c=texture(tRotulo,vUv/128.0); a=lin(c.rgb)*lin(vC.rgb); }' : ''}`}
     tinte=tipo>2.5; }
     #ifdef GENTE
-    tinte=tinte||vPiel>0.5; if(vPiel>0.5&&a.r<0.10) a*=0.55+1.15*texture(tRuido,vec2(vUv.x*0.9,vUv.y*0.12)).r; // el pelo, a mechones
+    tinte=tinte||abs(vPiel)>0.5; float mecha=a.r; if(vPiel>0.5&&a.r<0.10){ mecha=texture(tRuido,vec2(vUv.x*0.9,vUv.y*0.12)).r; a*=0.45+1.35*mecha; } // el pelo, a mechones
     #endif
     #ifdef INST
     if(tinte) a*=vTinte;
@@ -125,7 +125,7 @@ void main(){
     luz+=uSolCol*max(nl,0.0)*s*mix(1.0,cav,0.4);
   #endif
   #ifdef GENTE // gente: la luz se cuela un poco por la piel y la tela no se apaga de golpe
-  luz+=uSolCol*s*(vPiel>0.5?vec3(0.17,0.09,0.07):vec3(0.07))*smoothstep(-0.45,0.05,nl)*(1.0-smoothstep(0.05,0.55,nl))*(0.4+0.6*ao); if(vPiel>0.5){ rug=0.55; esp=mix(0.045,0.15,smoothstep(0.05,0.16,a.r)); }
+  luz+=uSolCol*s*(vPiel>0.5?vec3(0.17,0.09,0.07):vec3(0.07))*smoothstep(-0.45,0.05,nl)*(1.0-smoothstep(0.05,0.55,nl))*(0.4+0.6*ao); if(vPiel>0.5){ rug=0.55; esp=mix(0.10*mecha*mecha,0.13,smoothstep(0.05,0.16,a.r)); } else if(vPiel<-0.5){ rug=0.46; esp=0.01+0.048*smoothstep(0.03,0.18,mecha); }
   #endif
   if(uLuz>0.0){
   #ifdef HOJA
