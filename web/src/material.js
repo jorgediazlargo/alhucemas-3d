@@ -1,6 +1,7 @@
 // Un único sombreador para todo lo construido (y su hermano para lo repetido y para las hojas).
 import * as T from 'three'
 import { LUZ } from './luz.glsl.js'
+import { GENTE, uRig } from './gente.glsl.js'
 import { LISTA, CAPAS } from '../../gen/materiales.mjs'
 import { PARTES } from './partes.js'
 import { COMUN } from './suelos/comun.glsl.js'; import { ACERA } from './suelos/acera.glsl.js'; import { ASFALTO } from './suelos/asfalto.glsl.js'; import { TIERRA } from './suelos/tierra.glsl.js'; import { ARENA } from './suelos/arena.glsl.js'
@@ -26,12 +27,24 @@ out vec3 vW, vN; out vec4 vC; out vec2 vUv; flat out int vK; out float vL;
 #ifdef INST
 flat out vec3 vTinte;
 #endif
+#ifdef GENTE
+${GENTE}
+#endif
 void main(){
   vec4 p=vec4(position.xyz,1.0); mat4 m=modelMatrix; vec3 n=normal.xyz;
   #ifdef INST
-  p.xyz/=256.0; m=modelMatrix*instanceMatrix; vTinte=aTinte.rgb;
-  #ifdef PASO // gente: aTinte.w = fase; normal.w = cuánto balancea ese vértice (pierna/brazo, con signo)
+  #ifdef GENTE
+  p.xyz/=1024.0; // gente: 1 mm
+  #else
+  p.xyz/=256.0;
+  #endif
+  m=modelMatrix*instanceMatrix; vTinte=aTinte.rgb;
+  #ifdef PASO
+  #ifdef GENTE // gente: huesos, andares y variedad (gente.glsl.js)
+  vec4 cg=color; vec2 ug=uv/64.0; persona(p.xyz,n,ug,cg.rgb,vTinte,color,normal.w,position.w>31.5);
+  #else // animales: aTinte.w = fase; normal.w = cuánto balancea ese vértice (pierna/brazo, con signo)
   float f=aTinte.w; if(f>0.0){ float a=sin(f)*normal.w*0.75; float y0=normal.w>0.0?0.92:1.38; if(abs(normal.w)>0.3) y0=p.y>0.95?1.4:0.92; float c=cos(a),s=sin(a); vec2 q=vec2(p.z,p.y-y0); p.z=q.x*c-q.y*s; p.y=y0+q.x*s+q.y*c; p.y+=abs(sin(f))*0.03; }
+  #endif
   #endif
   #endif
   vec4 w=m*p;
@@ -39,6 +52,9 @@ void main(){
   float q=normal.w; w.xz+=vec2(sin(uT*1.1+w.x*0.35+w.z*0.2),cos(uT*0.9+w.z*0.4))*0.05*q; w.y+=sin(uT*2.3+w.x+w.z)*0.015*q;
   #endif
   vW=w.xyz; vN=normalize(mat3(m)*n); vC=color; vK=int(position.w+0.5); vUv=uv/256.0; 
+  #ifdef GENTE
+  vC=cg; vUv=ug;
+  #endif
   #ifdef PASO
   vL=0.12; // el cuarto dato es el paso, no la lámpara
   #else
@@ -55,6 +71,9 @@ const FRAG = P => ['monte', 'roca', 'asfalto', 'tierra', 'losa', 'adoquin', 'hor
 in vec3 vW, vN; in vec4 vC; in vec2 vUv; flat in int vK; in float vL; out vec4 sale;
 #ifdef INST
 flat in vec3 vTinte;
+#endif
+#ifdef GENTE
+flat in float vPiel;
 #endif
 uniform sampler2DArray tColor, tNormal, tModelo, tPiso, tPisoN; uniform sampler2D tRotulo, tRuido, tHoja; uniform vec4 uCapa[${N}];
 uniform highp sampler2D tFoco; uniform sampler2D tVia, tBorde; uniform vec4 uCajaF, uCajaV;
@@ -78,6 +97,9 @@ void main(){
       a=gA; n=gN; ao=gAo; rug=gRug; esp=gEsp; cav=gCav;
     }${P === 'obra' ? ' else if(tipo>1.5&&tipo<2.5){ vec4 c=texture(tRotulo,vUv/128.0); a=lin(c.rgb)*lin(vC.rgb); }' : ''}`}
     tinte=tipo>2.5; }
+    #ifdef GENTE
+    tinte=tinte||vPiel>0.5; if(vPiel>0.5&&a.r<0.10) a*=0.55+1.15*texture(tRuido,vec2(vUv.x*0.9,vUv.y*0.12)).r; // el pelo, a mechones
+    #endif
     #ifdef INST
     if(tinte) a*=vTinte;
     #endif
@@ -87,7 +109,13 @@ void main(){
   #else
   a=mix(vec3(dot(a,vec3(0.30,0.59,0.11))),a,0.86);
   #endif
+  #ifdef GENTE
+  if(vPiel>0.5) a=mix(vec3(dot(a,vec3(0.30,0.59,0.11))),a,0.80)*1.05;
+  #endif
   a.g-=max(0.0,a.g-max(a.r,a.b))*0.35; // película de entonces: los verdes salen apagados
+  #ifdef GENTE
+  { float q=dot(n,v); if(q<0.08) n=normalize(n+v*(0.08-q)); } // las normales suavizadas a veces miran hacia atrás en el contorno
+  #endif
   float s=sombra(vW,normalize(vN)); float nl=dot(n,uSol); float ab=ao*cav;
   vec3 amb=mix(uSuelo*1.25,mix(uCieloH,uCieloA,0.40)*1.38,n.y*0.5+0.5); amb+=uCieloS*0.10*max(dot(n,normalize(vec3(uSol.x,0.2,uSol.z))),0.0);
   amb+=vec3(0.0074,0.0086,0.0122)*uNoche; vec3 luz=amb*ab*(0.35+0.65*ab)+uSuelo*(1.0-ab)*0.30; // lo tapado no queda negro: rebota la cal de enfrente
@@ -95,6 +123,9 @@ void main(){
     float w=max(nl*0.7+0.3,0.0)+max(-dot(v,uSol),0.0)*0.35; luz+=uSolCol*w*s*(0.4+0.6*ao);
   #else
     luz+=uSolCol*max(nl,0.0)*s*mix(1.0,cav,0.4);
+  #endif
+  #ifdef GENTE // gente: la luz se cuela un poco por la piel y la tela no se apaga de golpe
+  luz+=uSolCol*s*(vPiel>0.5?vec3(0.17,0.09,0.07):vec3(0.07))*smoothstep(-0.45,0.05,nl)*(1.0-smoothstep(0.05,0.55,nl))*(0.4+0.6*ao); if(vPiel>0.5){ rug=0.55; esp=mix(0.045,0.15,smoothstep(0.05,0.16,a.r)); }
   #endif
   if(uLuz>0.0){
   #ifdef HOJA
@@ -133,3 +164,5 @@ const FD = def => new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: 
 export const mHojaF = crea({ HOJA: 1 }, { side: T.DoubleSide, alphaToCoverage: true })
 export const pTodo = FD({ SINHILO: 1 }); export const pCopia = FD({ INST: 1 }); export const pHoja = FD({ INST: 1, HOJA: 1 }); export const pHojaF = FD({ HOJA: 1 })
 mTodo.userData = { sombra: pTodo }; for (const m of mCopias) m.userData.sombra = pCopia; mCopias.userData = { sombra: pCopia }; mHoja.userData.sombra = pHoja; mHojaF.userData.sombra = pHojaF; mGente.userData.sombra = pCopia
+// gente: el mismo programa para todos; cada tipo trae sus huesos, sus caras y sus telas. La sombra repite la postura para que nadie se la haga a sí mismo
+export const genteDe = rig => { const uniforms = { ...U, uRig: { value: uRig(rig) } }; const defines = { INST: 1, PASO: 1, GENTE: 1 }; const m = crea(defines, { uniforms }); m.userData.sombra = FD(defines); m.userData.sombra.uniforms = uniforms; return m }
