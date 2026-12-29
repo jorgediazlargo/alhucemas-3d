@@ -45,6 +45,19 @@ class Cuerpo:
                 else: [l.extend([np.stack([a,x[:,1],x[:,2]],1),np.stack([a,x[:,2],b],1)]) for l,x,(a,b) in zip(sal,X,m)]; de+=[t,t]
             s.p[i],s.n[i],s.uv[i],s.w[i]=[np.concatenate(l) for l in sal]; de=np.concatenate(de); s.k[i]=s.k[i][de]; s.g[i]=s.g[i][de]
         q=[i for i in range(len(s.p)) if len(s.p[i])]; s.p,s.n,s.uv,s.w,s.k,s.g=[[l[i] for i in q] for l in (s.p,s.n,s.uv,s.w,s.k,s.g)]; return s
+    def quita_tapado(s,gs,encima,fuera=.06,dentro=.035,margen=.045): # borra de los grupos gs los triángulos que quedan del todo debajo de la prenda `encima` (o asoman un poco por ella): al moverse la atravesarían
+        Q=np.concatenate([p for p,g in zip(s.p,s.g) if g[0]==encima]); a,e1,e2=Q[:,0],Q[:,1]-Q[:,0],Q[:,2]-Q[:,0]
+        def da(P,N): # hay prenda en la recta de la normal, por fuera o un poco por dentro
+            o=np.zeros(len(P),bool)
+            for k in range(0,len(P),256):
+                p,n=P[k:k+256,None],N[k:k+256,None]; h=np.cross(n,e2[None]); d=(e1*h).sum(-1); d=np.where(np.abs(d)<1e-12,1e-12,d); t=p-a; u=(t*h).sum(-1)/d; q=np.cross(t,e1[None]); v=(n*q).sum(-1)/d; w=(e2*q).sum(-1)/d; o[k:k+256]=((u>=0)&(v>=0)&(u+v<=1)&(w>-dentro)&(w<fuera)).any(1)
+            return o
+        for i in range(len(s.p)):
+            if s.g[i][0] not in gs: continue
+            P,N=s.p[i],s.n[i]/(np.linalg.norm(s.n[i],axis=-1,keepdims=True)+1e-9); ok=np.ones(len(P),bool); c=P.mean(1,keepdims=True); r=P-c; F=c+r*(1+margen/(np.linalg.norm(r,axis=-1,keepdims=True)+1e-6)) # con margen: el borde de la prenda sigue teniendo tela debajo
+            for j in range(3): ok&=da(F[:,j],N[:,j])
+            k=~(ok&da(c[:,0],N.mean(1))); s.p[i],s.n[i],s.uv[i],s.w[i],s.k[i],s.g[i]=[x[k] for x in (s.p[i],s.n[i],s.uv[i],s.w[i],s.k[i],s.g[i])]
+        return s
     def infla(s,g,m): # separa la prenda del cuerpo: m metros, o función de la altura
         for i in range(len(s.p)):
             if s.g[i][0]==g: s.p[i]=s.p[i]+s.n[i]*(m(s.p[i][...,1:2]) if callable(m) else m)
@@ -108,9 +121,9 @@ def reduce(p,uv,w,k,g,metas): # colapso de Blender por grupos: {grupo: fracción
 def empaca(p,n,uv,w,k,t): # huesos y pesos en cuatro bytes: ver gente.glsl.js
     w=w/(w.sum(1,keepdims=True)+1e-9); o=np.argsort(-w,1)[:,:3]; q=np.take_along_axis(w,o,1); q/=q.sum(1,keepdims=True); w3=np.clip(np.round(q[:,2]/.34*31),0,31).astype(int); w2=np.clip(np.round(q[:,1]*255),0,255).astype(int); parte=k//2
     c=np.c_[o[:,0]+32*parte,o[:,1]+32*(w3>>2),w2]; return dict(p=np.round(p,4).reshape(-1).tolist(),n=np.round(n,3).reshape(-1).tolist(),uv=np.round(uv,5).reshape(-1).tolist(),i=t.reshape(-1).tolist(),c=c.reshape(-1).tolist(),w=(o[:,2]+32*(w3&3)).tolist(),f=(k%2).tolist())
-def guarda(id,cuerpo,ropa,rig,cerca,lejos):
+def guarda(id,cuerpo,ropa,rig,cerca,lejos): # el pañuelo (grupo 14) va algo más suelto de lejos: con pocos triángulos el vestido lo atravesaba
     p,n,uv,w,k,g=cuerpo.junta(); niv=[]
-    for m in (cerca,lejos): m={q:min(1,v/max(1,(g==q).sum())) if v>1 else v for q,v in m.items()}; a=reduce(p,uv,w,k,g,m); niv.append(empaca(*cierra(*a)))
+    for m in (cerca,lejos): m={q:min(1,v/max(1,(g==q).sum())) if v>1 else v for q,v in m.items()}; a=reduce(p if not niv else p+n*np.where(g==14,.016,0)[:,None,None],uv,w,k,g,m); niv.append(empaca(*cierra(*a)))
     d=f'gen/modelos/{id}'; os.makedirs(d,exist_ok=True); 
     for f in os.listdir(d): os.remove(f'{d}/{f}')
     rig={'esq':'h','ropa2':[[.6,.6,.6]],'toca':[[.8,.8,.8]],**rig}; rig['caras']=[ORDEN.index(c) for c in rig['caras']]; json.dump(dict(id=id,lado=0,ropa=ropa,tri=[len(v['i'])//3 for v in niv],rig=rig,niveles=niv),open(d+'/malla.json','w'),separators=(',',':')); print(id,[len(v['i'])//3 for v in niv],[len(v['p'])//3 for v in niv])

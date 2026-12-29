@@ -3,7 +3,7 @@ import numpy as np
 from gente import craneo as _cr,trozo,base,mascara,cabeza
 def craneo(n): return _cr({'Male_Adult_21':'Male_Adult_20','Female_Adult_10':'Female_Adult_02','Female_Adult_06':'Female_Adult_02'}.get(n,n)) # los que iban tapados no tienen cráneo
 QH=['m_quieto1','m_habla1','m_quieto2','m_oye']; QM=['f_quieto1','f_habla1','f_quieto2','f_oye']; SH=['m_sienta1','m_sienta2']; SM=['f_sienta1','f_sienta2']
-CERCA={13:90,12:130,11:260,10:120,9:160,8:300,1:1500,2:260,3:640,4:1500,5:420,6:500}; LEJOS={13:10,12:20,11:24,10:20,9:20,8:48,1:220,2:44,3:44,4:170,5:50,6:84}
+CERCA={14:420,13:90,12:130,11:260,10:120,9:160,8:300,1:1500,2:260,3:640,4:1500,5:420,6:500}; LEJOS={14:170,13:10,12:20,11:24,10:20,9:20,8:48,1:220,2:44,3:44,4:170,5:50,6:84}
 EU=['euro1','euro2','euro4','euro5','euro3','euro7','euro6','rif7']; RI=['rif1','rif3','rif5','rif4','rif7','rif8','rif2','rif6']; MAR=['rif7','euro2','rif5','euro6','rif8','euro3','rif2','euro1']; MU=['mujer1','mujer3','mujer5','mujer2','mujer4','mujer6','mujer7','mujer3']; VE=['velo1','velo2','velo1','mujer7','velo2','mujer1','velo1','mujer5']
 PANT=[[.30,.29,.27],[.36,.33,.28],[.22,.23,.26],[.46,.42,.34],[.26,.22,.19],[.52,.50,.45]]; FAENA=[[.28,.33,.42],[.35,.32,.27],[.22,.25,.31],[.45,.42,.36],[.30,.27,.24],[.38,.42,.47]]
 FALDA=[[.20,.22,.29],[.42,.33,.26],[.26,.27,.27],[.50,.24,.22],[.30,.36,.31],[.55,.50,.42]]; CORTO=[[.36,.34,.30],[.24,.26,.32],[.45,.39,.30],[.30,.26,.22],[.50,.48,.44],[.27,.31,.27]]
@@ -17,12 +17,13 @@ def boina(c,n,uv):
     y0,f=craneo(n); x,z,cz=f(.075); U0,V0,L=uv; p=[(x+.004,z+.004,y0-.072),(x+.010,z+.010,y0-.058),(x+.034,z+.034,y0-.036),(x+.036,z+.036,y0-.018),(x*.75,z*.75,y0+.010),(x*.3,z*.3,y0+.015),(.001,.001,y0+.014)]
     def forma(P,a,v): P[...,2]+=cz-.012*(v>.2); P[...,0]+=.016*np.clip(v*3-.4,0,1); P[...,1]-=P[...,0]*.22*(v>.15)+.004*np.sin(a*6.28*5)*(v>.2)*(v<.8)-(P[...,2]-cz)*.12; return P
     return c.torno(p,lambda a,v:(U0+L*np.abs((a*4)%2-1),V0+L*v),5,forma=forma,n=18)
-def fez(c,n,uv):
-    y0,f=craneo(n); x,z,cz=f(.060); U0,V0,L=uv; x+=.006; z+=.004; y=y0-.066; p=[(x,z,y),(x*.95,z*.94,y+.05),(x*.88,z*.86,y+.112),(x*.80,z*.78,y+.117),(.001,.001,y+.118)]
+def fez(c,n,uv,borla=[3]): # la borla, del negro de los zapatos
+    b=trozo(n,borla)
+    y0,f=craneo(n); x,z,cz=f(.060); U0,V0,L=uv; x+=.009; z+=.009; y=y0-.066; c.corta(4,lambda X,Y,Z:y+.012+.14*(Z-cz)-Y); p=[(x,z,y),(x*.95,z*.94,y+.05),(x*.88,z*.86,y+.112),(x*.80,z*.78,y+.117),(.001,.001,y+.118)]
     def forma(P,a,v): P[...,2]+=cz-(P[...,1]-y)*.10; P[...,1]+=(P[...,2]-cz)*.14; return P
     c.torno(p,lambda a,v:(U0+L*np.abs((a*2)%2-1),V0+L*v),5,forma=forma,n=20); 
     def cae(P,a,v): P[...,0]+=x*.62+.012; P[...,2]+=cz-.055; return P
-    return c.torno([(.001,.001,y+.119),(.005,.005,y+.10),(.004,.004,y+.05),(.008,.008,y+.035),(.007,.007,y+.005),(.001,.001,y+.004)],lambda a,v:(U0+L*.5*a,V0+L*v*.3),0,forma=cae,n=5)
+    return c.torno([(.001,.001,y+.112),(.005,.005,y+.10),(.004,.004,y+.05),(.008,.008,y+.035),(.007,.007,y+.005),(.001,.001,y+.004)],lambda a,v:(b[0]+b[2]*a,b[1]+b[2]*v),0,forma=cae,n=5)
 def turbante(c,n,uv,parte=5,grueso=.030,s=0): # vueltas de tela en diagonal, ceñidas a la frente
     y0,f=craneo(n); x,z,cz=f(.075); U0,V0,L=uv; T=np.linspace(0,1,17); p=[]
     for t in T: k=.004+grueso*np.sin(np.pi*min(1,t*1.15+.06))**.6*(t<.80 or 1); e=1 if t<.55 else max(0,1-((t-.55)/.45)**2.2)**.55; p.append((max(.001,(x+k)*e),max(.001,(z+k)*e),y0-.112+.136*t**.95))
@@ -138,7 +139,7 @@ def mvestido(K,partes=1): c=K(); c.de(VES,{0:1,8:1},1); c.de(VES,une([9,10,13],p
 def mvestido_mono(K): return mono(mvestido(K),VES)
 def mfalda(K): return mono(mvestido(K,2),VES)
 def mluto(K): # vestido por media pierna, medias negras y pañuelo negro sobre la cabeza y los hombros
-    c=K(); c.de(VES,{0:1,8:1,14:1,15:1},1); f=vuelo(.26); c.de(VES,{9:1,10:1,13:1},6,mueve=lambda p,n:f(np.stack([p[...,0],np.where(p[...,1]<.9,.9-(.9-p[...,1])*1.28,p[...,1]),p[...,2]],-1),n)); c.de(VES,une(ZV,0),2); c.de(VES,{6:0,7:0,11:0,12:0},9); c.de(VES,{1:3,2:3},3); c.cabeza('Female_Adult_06'); return de_otro(c,'Female_Adult_06',[15,16,21,22,27,28],5,8,T(VES,[0]),lambda p,q:(p+q*.007,q))
+    c=K(); c.de(VES,{0:1,8:1,14:1,15:1},1); f=vuelo(.26); c.de(VES,{9:1,10:1,13:1},6,mueve=lambda p,n:f(np.stack([p[...,0],np.where(p[...,1]<.9,.9-(.9-p[...,1])*1.28,p[...,1]),p[...,2]],-1),n)); c.de(VES,une(ZV,0),2); c.de(VES,{6:0,7:0,11:0,12:0},9); c.de(VES,{1:3,2:3},3); c.cabeza('Female_Adult_06'); return de_otro(c,'Female_Adult_06',[15,16,21,22,27,28],5,14,T(VES,[0]),lambda p,q:(p+q*.010,q)).quita_tapado([1],14)
 def mhaik(K): return P(K,HAI,une(HAT,1),[*range(11,27)],[0,1,6,7])
 def mrifena(K):
     c=K(); c.de(VES,{0:1,8:1,14:1,15:1},1); 
