@@ -1,6 +1,6 @@
 // Las fotos de los materiales viajan en una tira y se montan en una sola textura por capas.
 import * as T from 'three'
-import { U, N } from './material.js'
+import { U, N } from './material.js'; import { sin } from './sin.js'
 async function tira (url, lado, trae) { const b = await trae(url); const im = await createImageBitmap(new Blob([b]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); return { im, lado, cols: im.width / lado } }
 function capas (hojas, lado, srgb) { // hojas: [color(rgb), alfa(gris)|null]
   const d = new Uint8Array(lado * lado * 4 * N); const c = document.createElement('canvas'); c.width = c.height = lado; const x = c.getContext('2d', { willReadFrequently: true })
@@ -37,6 +37,6 @@ export async function cargaTexturas (r, trae0, base, movil, R = n => n, mod = nu
   U.tColor.value = capas([c, a], 512, true); U.tNormal.value = capas([n, null], 256, false); U.tColor.value.anisotropy = an; U.tNormal.value.anisotropy = Math.min(4, an)
   pisosLisos()
   const dos = async (f, srgb, rep, q) => { const im = await createImageBitmap(new Blob([await trae(f)]), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const t = new T.Texture(im); t.flipY = false; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = q || 1; t.needsUpdate = true; return t }
-  const [ro, ru, ho] = await Promise.all([dos(movil ? 'rotulos_m.webp' : 'rotulos.webp', false, false, an), dos('ruido.webp', false, true), dos('hojas.webp', true, false, 2)]); U.tRotulo.value = ro; U.tRuido.value = ru; U.tHoja.value = ho; U.tModelo.value = await modelos(trae, mod, movil)
-  for (const t of [U.tColor.value, U.tNormal.value, ro, ru, ho, U.tModelo.value]) r.initTexture(t)
+  const [mu, mn, ro, ru, ho] = await Promise.all([sin('paredes') ? null : dos('muro.webp', false, true, Math.min(4, an)), sin('paredes') ? null : dos('muro_n.webp', false, true, 2), dos(movil ? 'rotulos_m.webp' : 'rotulos.webp', false, false, an), dos('ruido.webp', false, true), dos('hojas.webp', true, false, 2)]); U.tMuro.value = mu; U.tMuroN.value = mn; U.tRotulo.value = ro; U.tRuido.value = ru; U.tHoja.value = ho; U.tModelo.value = await modelos(trae, mod, movil)
+  for (const t of [U.tColor.value, U.tNormal.value, mu, mn, ro, ru, ho, U.tModelo.value]) if (t) r.initTexture(t)
 }

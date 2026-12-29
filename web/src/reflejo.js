@@ -1,6 +1,6 @@
 // Lo que el mar refleja además del cielo: el pueblo visto del revés, desde debajo del agua.
 import * as T from 'three'
-import { U, mTodo, mCopias, mCopia, mGente, mHoja, mHojaF } from './material.js'
+import { U, mTodo, mCopias, mCopia, mGente, mHoja, mHojaF, allana, repon } from './material.js'
 import { creaCascos } from './mar.js'
 const V = new T.Matrix4(); const S = new T.Matrix4().makeScale(1, -1, 1); const X = new T.Matrix4().makeScale(-1, 1, 1); const L = 384 // lado de un trozo lejano
 const MENUDO = new Set(['gente', 'objetos', 'coches']) // lo que en el agua no se distingue: sesenta llamadas de dibujo menos en el puerto
@@ -53,7 +53,7 @@ export class Reflejo {
     const clave = o => (Math.floor(o.position.x / L) + 500) * 1000 + Math.floor(o.position.z / L); const dist = o => te.dist(Math.floor(o.position.x / L) * L, Math.floor(o.position.z / L) * L, L, p); const fin = lujo || alta && !this.movil ? 1600 : 900 // los montes del fondo llegan aparte, en el horizonte
     for (const o of e.children) if (o.userData.lejos && o.userData.todo) { const d = dist(o); if (d <= cerca) continue; hay.add(clave(o)); rango.push(o, o.geometry.drawRange.count, o.visible); o.visible = d < fin; o.geometry.setDrawRange(0, o.userData.todo) }
     for (const o of e.children) { if (!o.visible) continue; const m = o.material; const vale = m === mTodo || m === mCopia || m === mCopias || m === mHojaF || (m === mHoja || m === mGente) && lujo || o === co.halos; if (!vale || MENUDO.has(o.userData.d) || (m === mTodo || m === mHojaF) && !o.userData.lejos && !o.userData.sinSombra && hay.has(clave(o))) { quita.push(o); o.visible = false } }
-    const post = U.uPost.value; U.uPost.value = 1; const a = r.getClearAlpha(); r.setClearAlpha(0); r.setRenderTarget(this.t); r.clear(); r.render(e, this.c); r.setRenderTarget(null); r.setClearAlpha(a); U.uPost.value = post
+    const post = U.uPost.value; U.uPost.value = 1; const a = r.getClearAlpha(); r.setClearAlpha(0); r.setRenderTarget(this.t); r.clear(); allana(e); r.render(e, this.c); repon(); r.setRenderTarget(null); r.setClearAlpha(a); U.uPost.value = post
     for (const o of quita) o.visible = true; for (let k = 0; k < rango.length; k += 3) { rango[k].geometry.setDrawRange(0, rango[k + 1]); rango[k].visible = rango[k + 2] }
   }
 }
