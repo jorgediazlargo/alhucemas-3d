@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { Malla, azar } from './malla.mjs'
 import * as P from './piezas.mjs'
 import { fijos } from './objs.mjs'
-import { casa, asigna, lados, largo, nor, trocea, retoca, cuarteles, prepara, panos, conHojas, FACHADAS } from './casas.mjs'
+import { casa, asigna, lados, largo, nor, trocea, retoca, cuarteles, sitios, prepara, panos, conHojas, FACHADAS } from './casas.mjs'
 const R = path.dirname(fileURLToPath(import.meta.url)) + '/../'
 const json = (f, d) => fs.existsSync(R + f) ? JSON.parse(fs.readFileSync(R + f)) : d
 let alt = () => 0; let pis = null
@@ -19,6 +19,7 @@ const todas = trocea(retoca(orden), { piso, azar }); todas.push(...cuarteles(tod
 const nuevas = trocea(CRUDAS.filter(c => c.luego), { piso, azar }); const COM = json('datos/comercios.json', [])
 export const estilos = asigna(todas, { azar, comercios: COM }); { const ya = new Set(todas.filter(c => !c.fuera).flatMap(c => [c.textos, ...(c.mas || [])]).filter(Boolean).map(t => t.nombre)); asigna(nuevas, { azar, comercios: COM.filter(q => !ya.has(q.n)), luego: true }) }
 export const casas = [...todas.filter(c => !c.fuera), ...nuevas]
+sitios(casas, json('datos/sitios.json', [])) // las tiendas y casas que se reconocen en las fotos, en su calle de verdad
 export const lugares = json('datos/lugares.json', []).filter(l => !l.pendiente && fs.existsSync(`${R}gen/heroes/${l.id}.mjs`)); const YL = json('gen/salida/lugares_y.json', {})
 prepara(casas, { altura: alt, piso, P, azar })
 const MOD = {}; for (const l of lugares) MOD[l.id] ||= await import(`./heroes/${l.id}.mjs`)

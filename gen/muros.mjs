@@ -108,7 +108,7 @@ export function desconchon (M, x, y, a, b, r, k = 0, xs = [-1e9, 1e9], pared = '
 
 // Medianera o muro trasero. tapa: hasta dónde lo cubre el vecino. Casi todo encalado; a veces la parte alta quedó en ladrillo o revoco.
 export function trasera (M, w, yb, top, tapa, S, conMarca, ladrillo, K, pl, r, tendedero) {
-  const { q, g, y0, libre: L, H = [] } = gastaTrasera(w, yb, top, tapa, S, conMarca, ladrillo, pl, r); const cal = q() < 0.14 ? ['cal_vieja', '#f3efe6'] : K.pared; if (w < 0.9 || L < 0.7) { M.mat(...cal); plano(M, 0, yb, w, top); return }
+  const { q, g, y0, libre: L, H = [] } = gastaTrasera(w, yb, top, tapa, S, conMarca, ladrillo, pl, r); const cal = q() < 0.14 && !K.fijo ? ['cal_vieja', '#f3efe6'] : K.pared; if (w < 0.9 || L < 0.7) { M.mat(...cal); plano(M, 0, yb, w, top); return }
   const vecino = tapa > -1e8; const e = q(); const alto = vecino && L > 1.3 && w > 2.5 && e < 0.17 ? (e < 0.075 ? ['ladrillo', '#c0ae9e'] : ['revoco', '#d6cbb9']) : null; const ym = alto ? y0 + Math.max(0, L - 2.6) * (0.3 + q() * 0.5) + 0.12 : 0
   const tr = alto && !(ym < y0 + 0.2) ? [[() => yb, ...cal], [() => ym, ...alto]] : [[() => yb, ...(alto || cal)]]; const V = alto ? [] : H; const suelo = x => vecino ? tapa : S(lim(x, 0.1, w - 0.1)); const f = q() * 6
   muro(M, 0, w, M.lod ? yb : Math.max(yb, vecino ? y0 - 0.6 : Math.min(...[0.1, w * 0.25, w * 0.5, w * 0.75, w - 0.1].map(x => S(x))) - 0.6), top, tr, { H: V, ys: M.lod ? [] : (vecino ? [top - 0.6] : [y0 + 0.9, top - 0.6]).filter(y => y > y0 + 0.3), prof: 0.2, uv: [q() * 2.4, q() * 2.4], tinte: (x, y) => { const h = y - suelo(x); return Math.max(vecino ? 0 : h < 0 ? 0.5 : 0.45 * (1 - suave(h / 1.3)), y > top - 0.1 ? 0.16 + 0.12 * Math.sin(x * 1.3 + f) : 0) } })

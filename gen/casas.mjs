@@ -85,12 +85,17 @@ export function tendedero (M, x, y, w, r) { // cuerda entre dos palomillas y rop
   let u = x + 0.12; while (u < x + w - 0.4) { const a = Math.min(0.35 + r() * 0.6, x + w - 0.05 - u); const b = 0.45 + r() * 0.7; const s = 0.03 + r() * 0.06; M.mat('tela', ['#f7f5ef', '#f7f5ef', '#eef1f4', '#b9cbd8', '#d8b9a8', '#e4d9a8', '#c98f86'][Math.floor(r() * 7)]); dos(M, [u, y - b, z + s], [u + a, y - b, z + s * 1.4], [u + a, y + 0.01, z - 0.024], [u, y + 0.01, z - 0.024]); u += a + 0.05 + r() * 0.25 }
 }
 export function casa (M, c, altura, { P, azar, piso = altura, solo }) {
+  if (c.acera) { // la punta que pierde una casa cortada queda de acera, pegada al suelo
+    const y = q => [q[0], altura(...q) + 0.142, q[1]]; const md = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; const q = c.acera; M.mat('hormigon', '#c2baac')
+    const cose = (a, b, d, k) => { if (k) { const [e, g, h] = [md(a, b), md(b, d), md(d, a)]; for (const t of [[a, e, h], [e, b, g], [h, g, d], [e, g, h]]) cose(...t, k - 1) } else { const s = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]) > 0; M.tri(y(a), y(s ? d : b), y(s ? b : d), { n: [0, 1, 0] }) } }
+    for (let i = 1; i < q.length - 1; i++) cose(q[0], q[i], q[i + 1], M.lod ? 0 : 2)
+  }
   const r = azar(c.s); const f = TIPOS[c.t] || TIPOS.casa; return f(M, c, altura, { P, azar, r, piso, solo }) || []
 }
 
 function pintada (c, m, i, lod, S) { // dibuja la fachada m en el lado i, suelta; con locales iguales si la casa es más ancha que ella
-  const T = nueva({ lod }, S && acomoda(S, c.t === 'comercio')); const w = largo(lados(c.p)[i]); const n = Math.max(1, Math.ceil(w / m.ancho[1] - 0.02)); const LZ = []; const BU = []; let R
-  try { for (let k = 0; k < n; k++) T.en(w * k / n, 0, 0, 0, () => { R = m.fachada(T, { w: w / n, plantas: Math.max(m.plantas[0], Math.min(m.plantas[1], c.pl)), P: B.LIGERO, azar: CTX.azar(c.s + 7 + k * 31), textos: (k && c.mas?.[k - 1]) || c.textos }); if (typeof R === 'number') R = { alto: R }; for (const q of R.luces || []) LZ.push([q[0] + w * k / n, ...q.slice(1)]); for (const q of R.bultos || []) BU.push([q[0] + w * k / n, ...q.slice(1)]) }) } catch (e) { return null }
+  const T = nueva({ lod }, S && acomoda(S, c.t === 'comercio')); const w = largo(lados(c.p)[i]); const n = c.uno ? 1 : Math.max(1, Math.ceil(w / m.ancho[1] - 0.02)); const LZ = []; const BU = []; let R
+  try { for (let k = 0; k < n; k++) T.en(w * k / n, 0, 0, 0, () => { R = m.fachada(T, { w: w / n, plantas: Math.max(m.plantas[0], Math.min(m.plantas[1], c.pl)), P: B.LIGERO, azar: CTX.azar(c.s + 7 + k * 31), textos: c.frentes?.[i] || (k && c.mas?.[k - 1]) || c.textos }); if (typeof R === 'number') R = { alto: R }; for (const q of R.luces || []) LZ.push([q[0] + w * k / n, ...q.slice(1)]); for (const q of R.bultos || []) BU.push([q[0] + w * k / n, ...q.slice(1)]) }) } catch (e) { return null }
   return R && R.alto > 2 && T.nv ? { T, w, R: { ...R, luces: LZ, bultos: BU } } : null
 }
 // A qué altura va cada casa: la puerta más alta de la fachada queda 10 cm sobre su acera; las demás bajan su umbral o llevan peldaños (asienta).
@@ -124,6 +129,7 @@ function vivienda (M, c, altura, { P, azar, r, piso }) {
   const N = L.length; const dobla = (i, j, s) => { const a = nor(L[i]); const b = nor(L[j]); const k = (a[0] * b[1] - a[1] * b[0]) * s; return !calle.has(j) || k < 0.02 ? 0 : a[0] * b[0] + a[1] * b[1] < 0 ? 1 : k }; let D = null
   for (const i of c.fr.slice(1)) {
     const w = largo(L[i]); let G = null
+    if (c.frentes?.[i] && (G = pintada(c, FACHADAS[c.frentes[i].est] || est, i, M.lod, S(i)))) { pon(G, i); continue } // casa a medida: cada frente trae su hechura (datos/sitios.json)
     if (i !== c.ch && !est.reserva && c.t !== 'comercio' && w >= est.ancho[0] && w <= est.ancho[1]) { G = pintada(c, est, i, M.lod, S(i)); if (!vale(pintada(c, est, i, 0), i)) G = null }
     if (G) { pon(G, i); continue }
     if (est.reserva && w > 3.4 && r() < 0.6 && vale(pintada(c, est, i, 0), i)) { pon(pintada(c, est, i, M.lod, S(i)), i); continue }
@@ -135,7 +141,7 @@ function vivienda (M, c, altura, { P, azar, r, piso }) {
   L.forEach((l, i) => {
     if (calle.has(i)) return; const w = largo(l); if (w < 0.05) return; const n = nor(l); const m = centroL(l); const patio = c.cu && dentro(c.cu, m[0] + n[0] * 0.6, m[1] + n[1] * 0.6)
     enLado(M, l, y0, () => {
-      if (patio && w > 1.6) { lateral(M, w, { alto, pl: plr, pared: K.pared, zoc: ['cal', '#d9d3c4', 0.5], P, r, car, pre, reja: false, denso: 0.8, cornisa: false, base, S: () => hp }); if (w > 3 && r() < 0.4) tendedero(M, w * 0.12, plr > 1 ? alto - 1.15 : 2.35, Math.min(3.2, w * 0.7), r) } else trasera(M, w, base, alto + pre, patio ? -1e9 : tapado(c, l) - y0, suelos(l, y0, altura), m0 < 0.55, m0 < 0.17, K, plr, r, tendedero)
+      if (patio && w > 1.6) { lateral(M, w, { alto, pl: plr, pared: K.pared, zoc: ['cal', '#d9d3c4', 0.5], P, r, car, pre, reja: false, denso: 0.8, cornisa: false, base, S: () => hp }); if (w > 3 && r() < 0.4) tendedero(M, w * 0.12, plr > 1 ? alto - 1.15 : 2.35, Math.min(3.2, w * 0.7), r) } else trasera(M, w, base, alto + pre, patio ? -1e9 : tapado(c, l) - y0, suelos(l, y0, altura), m0 < 0.55, m0 < 0.17, c.medianera ? { ...K, pared: c.medianera, fijo: 1 } : K, plr, r, tendedero)
       M.mat(...K.pared).caja(0, alto, -0.18, w, alto + pre, 0, 'fb' + (M.lod ? 'id' : ''))
     })
   })
@@ -383,6 +389,27 @@ export function cuarteles (casas) {
   const n0 = nor(lados(N[0].p)[0]); const u = Math.abs(n0[0]) > Math.abs(n0[1]) ? [n0[1], -n0[0]] : n0; const g = Math.atan2(u[0], u[1]) + (u[1] < 0 ? Math.PI : 0); const n = [Math.sin(g), Math.cos(g)]; const t = [n[1], -n[0]]; const Q = N.flatMap(c => c.p); const E = v => { const l = Q.map(q => q[0] * v[0] + q[1] * v[1]); return [Math.min(...l) - 5, Math.max(...l) + 5] }; const [a0, a1] = E(t); const [b0, b1] = E(n); const P = (a, b) => [t[0] * a + n[0] * b, t[1] * a + n[1] * b]
   const p = [P(a0, b0), P(a1, b0), P(a1, b1), P(a0, b1)]; const A = area(p) && p.reduce((s, q, i) => { const r = p[(i + 1) % 4]; return s + q[0] * r[1] - r[0] * q[1] }, 0) > 0 ? p : [...p].reverse(); const L = lados(A); const i = L.map((l, i) => [nor(l)[0] * n[0] + nor(l)[1] * n[1], i]).sort((x, y) => y[0] - x[0])[0][1]
   return [{ t: 'cuartel', z: 'militar', pl: 1, calle: '', s: 1943, fr: [i], p: A, w: 0, puerta: [i, 0.5], patio: cen(A), g }]
+}
+
+// Pone cada tienda y cada fachada documentada en su sitio (datos/sitios.json), después del reparto y sin tocar a las demás: la casa se busca por el centro de su planta y cada frente por su punto medio.
+// La casa que tenía ese comercio por sorteo se queda con los rótulos de la que ahora lo recibe.
+export function sitios (casas, L) {
+  const busca = ([x, z], nave, d = 3.5) => { const o = casas.filter(c => (c.t in RESERVA || (nave && c.t === 'nave')) && c.p.length > 2).map(c => [Math.hypot(...cen(c.p).map((v, i) => v - [x, z][i])), c]).sort((a, b) => a[0] - b[0])[0]; return o && o[0] < d ? o[1] : null }
+  const lado = (c, q) => c.fr.map(i => [Math.hypot(...centroL(lados(c.p)[i]).map((v, k) => v - q[k])), i]).sort((a, b) => a[0] - b[0])[0][1]; const sin = new Map(); const hechas = new Set()
+  for (const s of L) {
+    const c = busca(s.en, s.exenta); if (!c) { console.warn('sitio sin casa:', s.n || s.en); continue } hechas.add(c)
+    const viejos = [c.textos, ...(c.mas || [])].filter(Boolean); delete c.mas; delete c.textos; for (const t of viejos) sin.set(t.nombre, t); c.uno = 1
+    if (s.corta) { const { p, e } = recorta({ p: c.p, e: c.p.map((_, i) => i) }, s.corta.slice(0, 2), s.corta[2]); const f0 = c.fr; c.acera = recorta({ p: c.p, e: c.p.map(() => 0) }, [-s.corta[0], -s.corta[1]], -s.corta[2]).p; c.p = p; c.fr = [e.indexOf(-1), ...f0.map(f => e.indexOf(f)).filter(f => f >= 0)]; for (const k of ['cu', 'an', 'lote', 'ch']) delete c[k] }
+    if (s.exenta) c.fr = c.p.map((_, i) => i) // edificio suelto: huecos por los cuatro lados
+    if (s.frente) { const i = lado(c, s.frente); c.fr = [i, ...c.fr.filter(f => f !== i)] } c.w = +largo(lados(c.p)[c.fr[0]]).toFixed(2)
+    Object.assign(c, { t: s.t || c.t, est: s.est || 'a_medida', pl: s.pl || c.pl, medianera: s.medianera }); if (s.textos || s.hechura) c.textos = { ...s.textos, ...(s.hechura && { hechura: s.hechura }) }
+    if (s.otros) { c.frentes = { [c.fr[0]]: c.textos }; for (const o of s.otros) c.frentes[lado(c, o.en)] = { est: 'a_medida', ...(o.textos || {}), hechura: { ...s.hechura, bandera: null, rotulo: null, toldos: null, recogido: null, mirador: null, ...o.hechura } } }
+    if (c.ch != null && c.frentes?.[c.ch]) delete c.ch
+  }
+  // lo que sobró por sorteo
+  const nombres = new Set(L.map(s => s.textos?.nombre || s.nombre).filter(Boolean)); const est = new Set(L.map(s => s.est).filter(e => e in UNICAS)); const libres = [...sin.values()].filter(t => !nombres.has(t.nombre) && !t.hechura)
+  for (const c of casas) { if (hechas.has(c)) continue; if (est.has(c.est)) { c.est = c.t === 'comercio' ? 'base_comercio' : 'base_vivienda'; if (c.t === 'comercio') c.textos = libres.shift(); c.uno = 0 }
+    if (c.textos && nombres.has(c.textos.nombre)) c.textos = libres.shift() || { nombre: '', arabe: '' }; if (c.mas) c.mas = c.mas.map(t => nombres.has(t.nombre) ? libres.shift() || t : t) }
 }
 
 // Reparte estilos: que quepan, que no se repitan a la vista y que los comercios con nombre salgan una vez.

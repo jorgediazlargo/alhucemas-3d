@@ -21,7 +21,7 @@ export const vistas = [
 // --- parterres: [forma, x, z, giro en planta (grados, de +x hacia +z), medio largo, medio ancho, relleno] ---
 const PARTERRES = [
   // sureste (el primer plano de 058, 070 y 155)
-  ['ovalo', 12.2, 28.6, 0, 3.6, 3.6, 'flor'], ['barca', 8.4, 18.2, 25, 5.8, 3.1, 'hierba'], ['cometa', 20.2, 15.2, 150, 6.6, 3.4, 'flor'], ['hoja', 28.2, 5.7, 6, 6.6, 3.1, 'flor'], ['cometa', 29.8, 23.9, 72, 6.6, 4.1, 'geranio'], ['gota', 21.4, 32.2, 176, 5, 2.7, 'hierba'],
+  ['ovalo', 12.2, 28.6, 0, 3.6, 3.6, 'flor'], ['barca', 8.4, 18.2, 25, 5.8, 3.1, 'hierba'], ['cometa', 20.2, 15.2, 150, 6.6, 3.4, 'flor'], ['hoja', 28.2, 5.7, 6, 6.6, 3.1, 'flor'], ['cometa', 29.8, 23.9, 72, 6.6, 4.1, 'geranio'],
   // noreste
   ['hoja', 20.6, -6.9, -10, 7, 3.4, 'flor'], ['barca', 32.2, -10.8, 100, 5.4, 2.7, 'geranio'], ['cometa', 21.2, -17.8, 200, 6.6, 3.5, 'hierba'], ['ovalo', 8.4, -20.4, -20, 4.6, 3.2, 'flor'], ['gota', 31.2, -26, -80, 6.6, 3.1, 'flor'], ['ovalo', 15.4, -26, 0, 2.2, 1.8, 'geranio'],
   // noroeste
@@ -211,7 +211,7 @@ function murete (M) {
   tramo(X - c, Z, X, Z - c, 1); tramo(X, -Z + c, X - c, -Z, 1); tramo(-X + c, -Z, -X, -Z + c, 1); tramo(-X, Z - c, -X + c, Z, 1) // esquinas en chaflán
 }
 const BANCOS = [ // [clase, x, z, hacia dónde mira en grados (0 = sur)]
-  ['obra', 13.2, 5.2, 250], ['obra', -13.2, 5.2, 110], ['obra', 14, -3.4, 285], ['obra', -14, -3.4, 75], ['obra', 25, 37.6, 180], ['obra', -21, 37.6, 180], ['obra', 36.7, 14, 270], ['obra', -36.7, 22, 90], ['obra', -36.7, -9, 90], ['obra', -22, -37.6, 0], ['obra', 36.7, -20, 270],
+  ['obra', 13.2, 5.2, 250], ['obra', -13.2, 5.2, 110], ['obra', 14, -3.4, 285], ['obra', -14, -3.4, 75], ['obra', 15.5, 37.6, 180], ['obra', -21, 37.6, 180], ['obra', 36.7, 14, 270], ['obra', -36.7, 22, 90], ['obra', -36.7, -9, 90], ['obra', -22, -37.6, 0], ['obra', 36.7, -20, 270],
   ['madera', 3.9, 25, 270], ['madera', -3.9, 25, 90], ['madera', 3.9, -26, 270], ['madera', -3.9, -24.5, 90], ['madera', 10, 37.4, 180], ['madera', -10, 37.4, 180], ['madera', 36.4, 27, 270], ['madera', -36.4, -23, 90]
 ]
 function bancos (M, azar) { // los mismos bancos de la calle, cada uno con su desgaste
@@ -225,14 +225,14 @@ export const arboles = [ // el quinto dato es la variante (1: adulta). En 155 ya
 ]
 arboles.push(
   ['laurel', 15.2, 21.2, 1.1, 1], ['laurel', 4.6, 30.5, 0.9], ['laurel', -3.6, 31.6, 1, 1], ['laurel', 4.4, -31, 0.9], ['laurel', -4.4, -26.8, 1.05, 1], ['laurel', -14.2, 15.6, 1.15, 1], ['laurel', -14.8, -12.2, 1.1, 1], ['laurel', 14.8, -12.4, 1, 1], ['laurel', 28.5, 13.2, 0.95], ['laurel', -28.4, 4.2, 0.9], ['laurel', -27, -10.8, 1.1, 1], ['laurel', 24.8, -31.5, 1.2, 1], ['laurel', 29.2, -3.2, 0.85], ['laurel', -23.8, -25, 0.95],
-  ['acacia', 36, 9, 1.20], ['acacia', 36, 20.5, 1.12], ['acacia', 36, 32, 1.20], ['acacia', 36, -8, 1.12], ['acacia', 36, -29, 1.20], ['acacia', -36, 8, 1.20], ['acacia', -36, 17.5, 1.20], ['acacia', -36, 33.5, 1.12], ['acacia', -36, -15.5, 1.20], ['acacia', 17, 37, 1.12], ['acacia', -15.5, 37, 1.20], ['acacia', -27.5, 36.6, 1.12], ['acacia', 30, 36, 1.05], ['acacia', -12.5, -36.8, 1.20],
+  ['acacia', 36, 9, 1.20], ['acacia', 36, 20.5, 1.12], ['acacia', 36, 32, 1.20], ['acacia', 36, -8, 1.12], ['acacia', 36, -29, 1.20], ['acacia', -36, 8, 1.20], ['acacia', -36, 17.5, 1.20], ['acacia', -36, 33.5, 1.12], ['acacia', -36, -15.5, 1.20], ['acacia', 17, 37, 1.12], ['acacia', -15.5, 37, 1.20], ['acacia', -27.5, 36.6, 1.12], ['acacia', 35.5, 37, 1.05], ['acacia', -12.5, -36.8, 1.20],
   ['pino', -34.5, -34.5, 0.7], ['pino', -34.8, -27, 0.75], ['pino', -20.5, -34.8, 0.7], ['pino', -27, 14.5, 0.6]
 )
 
 export function construye (M, { azar, hojas }) {
   const r = azar.entre ? azar : Object.assign(azar, { entre: (a, b) => a + (b - a) * azar(), si: p => azar() < p })
   parterres(M, hojas, r); templete(M, hojas, r)
-  pergola(M, 9, -33.2, 6); pergola(M, 19, -33.2, 6); fuente(M, 14, -33, Math.PI)
+  pergola(M, 9, -33.2, 6); pergola(M, 19, -33.2, 6); fuente(M, 14, -33, Math.PI); pergola(M, 20.5, 33.8, 5.6); pergola(M, 29.7, 33.8, 5.6); fuente(M, 25.1, 33.6, 0) // las otras dos, enfrente de Correos (106)
   murete(M); bancos(M, r); for (const [x, z] of FAROLAS) farola(M, x, z)
 }
 export { PARTERRES, contorno, dentro, BANCOS, FAROLAS }

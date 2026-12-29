@@ -1,9 +1,8 @@
 [
 {"id":"placa_calle","x":266,"z":468.919,"y":90.525,"g":0.024,"e":1,"op":{"t":"tachfin","s":"placa1","uso":0.37}},
-{"id":"placa_calle","x":272.2,"z":431.173,"y":90.479,"g":2.852,"e":1,"op":{"t":"abdellah","s":"placa2","uso":0.74}},
+{"id":"placa_calle","x":272.2,"z":431.173,"y":90.879,"g":2.852,"e":1,"op":{"t":"abdellah","s":"placa2","uso":0.74}},
 {"id":"placa_calle","x":259.127,"z":413.597,"y":90.299,"g":-0.3606,"e":1,"op":{"t":"abdellah","s":"placa3","uso":0.11}},
 {"id":"placa_calle","x":212.19,"z":468.059,"y":91.972,"g":-0.0244,"e":1,"op":{"t":"tachfin","s":"placa4","uso":0.48}},
-{"id":"placa_calle","x":317.495,"z":431.014,"y":89.568,"g":2.0938,"e":1,"op":{"t":"morabitine","s":"placa5","uso":0.85}},
 {"id":"placa_calle","x":182.92,"z":467.636,"y":91.319,"g":-0.011,"e":1,"op":{"t":"tachfin","s":"placa7","uso":0.59}},
 {"id":"placa_calle","x":196.174,"z":402.576,"y":84.844,"g":2.7772,"e":1,"op":{"t":"abdellah","s":"placa8","uso":0.96}},
 {"id":"placa_calle","x":214.808,"z":547.322,"y":92.791,"g":-1.087,"e":1,"op":{"t":"allal","s":"placa10","uso":0.7}},
@@ -29,5 +28,6 @@
 {"id":"placa_calle","x":304.569,"z":202.2,"y":69.584,"g":2.9413,"e":1,"op":{"t":"essalam","s":"placa31","uso":0.47}},
 {"id":"placa_calle","x":278.012,"z":196.809,"y":71.837,"g":2.941,"e":1,"op":{"t":"essalam","s":"placa32","uso":0.84}},
 {"id":"placa_calle","x":239.399,"z":188.97,"y":73.799,"g":2.9405,"e":1,"op":{"t":"essalam","s":"placa33","uso":0.21}},
-{"id":"placa_calle","x":331.7,"z":470.276,"y":87.7,"g":-0.0297,"e":1,"op":{"t":"tachfin","s":"placa6","uso":0.22}}
+{"id":"placa_calle","x":331.7,"z":470.276,"y":87.7,"g":-0.0297,"e":1,"op":{"t":"tachfin","s":"placa6","uso":0.22}},
+{"id":"placa_calle","x":313.909,"z":424.795,"y":89.568,"g":2.0938,"e":1,"op":{"t":"morabitine","s":"placa5","uso":0.85}}
 ]
