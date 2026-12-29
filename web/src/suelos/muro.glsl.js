@@ -37,7 +37,7 @@ void muro(float dist){ // de cerca, cinco lecturas; lejos, dos: lo que no se dis
   gA=a;
   // relieve: bultos de la mano y grano. Es lo que enseña el sol cuando da de lado; si sólo la roza, menos: si no, la pared sale a manchas
   #ifndef LEJANO
-  if(cr>0.0){ vec2 x=r.rg*2.0-1.0; relieve(vec3(x*0.80*cr*mix(0.22,1.0,smoothstep(0.02,0.40,abs(dot(g,uSol)))),sqrt(max(0.0,1.0-dot(x,x)))),t*1.6,min(dist,24.0),1.0); gCav=mix(1.0,gCav,cr); }
+  float da=smoothstep(0.02,0.40,dot(g,uSol)); if(cr*da>0.0){ /* a la pared en sombra no le hace falta: no tiene quién se lo enseñe */ vec2 x=r.rg*2.0-1.0; relieve(vec3(x*0.80*cr*da,sqrt(max(0.0,1.0-dot(x,x)))),t*1.6,min(dist,24.0),1.0); gCav=mix(1.0,gCav,cr*da); }
   #endif
 }
 #endif

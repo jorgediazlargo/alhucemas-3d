@@ -4673,7 +4673,7 @@ void muro(float dist){ // de cerca, cinco lecturas; lejos, dos: lo que no se dis
   gA=a;
   // relieve: bultos de la mano y grano. Es lo que ense\xF1a el sol cuando da de lado; si s\xF3lo la roza, menos: si no, la pared sale a manchas
   #ifndef LEJANO
-  if(cr>0.0){ vec2 x=r.rg*2.0-1.0; relieve(vec3(x*0.80*cr*mix(0.22,1.0,smoothstep(0.02,0.40,abs(dot(g,uSol)))),sqrt(max(0.0,1.0-dot(x,x)))),t*1.6,min(dist,24.0),1.0); gCav=mix(1.0,gCav,cr); }
+  float da=smoothstep(0.02,0.40,dot(g,uSol)); if(cr*da>0.0){ /* a la pared en sombra no le hace falta: no tiene qui\xE9n se lo ense\xF1e */ vec2 x=r.rg*2.0-1.0; relieve(vec3(x*0.80*cr*da,sqrt(max(0.0,1.0-dot(x,x)))),t*1.6,min(dist,24.0),1.0); gCav=mix(1.0,gCav,cr*da); }
   #endif
 }
 #endif
@@ -5153,7 +5153,7 @@ ${ed}`,eA=`vec3 quema(vec3 c){ float l=max(c.r,max(c.g,c.b)); l*=l; return c*l/(
 vec3 ve8(vec3 c){ c*=c; return c/max(1.0-c,0.004); }
 vec3 pon8(vec3 c){ return sqrt(c/(1.0+c)); }
 `},Cy=`vec3 a=G(-2,-2),b=G(0,-2),c=G(2,-2),d=G(-2,0),e=G(0,0),f=G(2,0),g=G(-2,2),h=G(0,2),i=G(2,2),j=G(-1,-1),k=G(1,-1),l=G(-1,1),m=G(1,1);
- vec3 A=(j+k+l+m)*0.25,B=(a+b+d+e)*0.25,C=(b+c+e+f)*0.25,D=(d+e+g+h)*0.25,E=(e+f+h+i)*0.25;`,Py=new URLSearchParams(location.search).get("muestras"),vm=new URLSearchParams(location.search).get("escala"),iA=268e4,Ly=`uniform sampler2D tFoto; uniform vec3 uAfila;
+ vec3 A=(j+k+l+m)*0.25,B=(a+b+d+e)*0.25,C=(b+c+e+f)*0.25,D=(d+e+g+h)*0.25,E=(e+f+h+i)*0.25;`,Py=new URLSearchParams(location.search).get("muestras"),vm=new URLSearchParams(location.search).get("escala"),iA=26e5,Ly=`uniform sampler2D tFoto; uniform vec3 uAfila;
 vec3 foto(){ vec3 c=texture(tFoto,q).rgb; if(uAfila.z<=0.0) return c; vec3 a=texture(tFoto,q-vec2(uAfila.x,0.0)).rgb,b=texture(tFoto,q+vec2(uAfila.x,0.0)).rgb,d=texture(tFoto,q-vec2(0.0,uAfila.y)).rgb,e=texture(tFoto,q+vec2(0.0,uAfila.y)).rgb;
  vec3 m=min(c,min(min(a,b),min(d,e))),M=max(c,max(max(a,b),max(d,e))); vec3 w=sqrt(clamp(min(m,1.0-M)/max(M,0.004),0.0,1.0))*uAfila.z; return clamp((c-w*(a+b+d+e))/(1.0-4.0*w),m,M); }
 `,sA=27,zd=class{constructor(t,e){this.r=t,this.movil=e,this.nivel=0,this.cedio=0,this.escala=0,this.pesa(),this.t=null,this.cuenta=[0,0],this.tam=new Z,this.v=[];let n=qt("camara");O.uPost.value=n?1:2;let i=new Ot;i.setAttribute("position",new ot([-1,-1,0,3,-1,0,-1,3,0],3)),this.o=new Bt(i),this.o.frustumCulled=!1,this.o.matrixAutoUpdate=!1,this.e=new rn,this.e.matrixWorldAutoUpdate=!1,this.e.add(this.o),this.c=new _n(-1,1,1,-1,0,1);let s=(m,x,y)=>new oe({glslVersion:he,depthTest:!1,depthWrite:!1,uniforms:{...O,...x},vertexShader:"in vec3 position; out vec2 q; void main(){ q=position.xy*0.5+0.5; gl_Position=vec4(position.xy,0.0,1.0); }",fragmentShader:tA+m,...y});this.u={tFoto:{value:null},tRayos:{value:null},uRayos:{value:0},tLuz:{value:null},uPaso:{value:1},tA:{value:null},uAfila:{value:new C}};let{tFoto:o,tRayos:r,uRayos:l,tLuz:c,uPaso:h,tA:u,uAfila:f}=this.u;if(n){this.m=s(Ly+"uniform sampler2D tRayos; uniform float uRayos; void main(){ vec3 c=foto(); if(uRayos>0.0) c=revelaMas(c,texture(tRayos,q).rgb*uRayos); sale=vec4(antigua(c),1.0); }",{tFoto:o,tRayos:r,uRayos:l,uAfila:f});return}let d=t.getContext(),p=d.getExtension("EXT_color_buffer_float"),g=p||d.getExtension("EXT_color_buffer_half_float"),v=eA+nA[!g];this.tipo=p?{format:na,type:ea}:g?{type:Oe}:{},this.m1=s(v+`uniform sampler2D tA; uniform float uPaso; vec3 G(int x,int y){ return texture(tA,q+vec2(x,y)*uPaso/vec2(textureSize(tA,0))).rgb; }
