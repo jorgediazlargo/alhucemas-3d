@@ -13,7 +13,7 @@ const TRECE = `vec3 a=G(-2,-2),b=G(0,-2),c=G(2,-2),d=G(-2,0),e=G(0,0),f=G(2,0),g
  vec3 A=(j+k+l+m)*0.25,B=(a+b+d+e)*0.25,C=(b+c+e+f)*0.25,D=(d+e+g+h)*0.25,E=(e+f+h+i)*0.25;`
 const PIDE = new URLSearchParams(location.search).get('muestras') // ?muestras=4, 2 o 0, para medir lo que cuestan los bordes suaves
 const ESC = new URLSearchParams(location.search).get('escala') // ?escala=1 dibuja la escena con todos los puntos de la pantalla, para comparar
-const PUNTOS = 2.75e6 // (3.05e6 hasta el aspecto de foto: ese 10 % menos de puntos paga lo que cuesta) puntos de la escena con los que se arranca: a partir de ahí se dibuja algo más pequeña y el paso final la amplía sin perder nitidez
+const PUNTOS = 2.68e6 // (3.05e6 hasta el aspecto de foto: ese 12 % menos de puntos paga lo que cuesta) puntos de la escena con los que se arranca: a partir de ahí se dibuja algo más pequeña y el paso final la amplía sin perder nitidez
 // Ampliar y afilar: cada punto se aleja un poco de la media de sus cuatro vecinos, menos donde el contraste ya es grande, y nunca se sale de lo que hay alrededor
 const AFILA = `uniform sampler2D tFoto; uniform vec3 uAfila;
 vec3 foto(){ vec3 c=texture(tFoto,q).rgb; if(uAfila.z<=0.0) return c; vec3 a=texture(tFoto,q-vec2(uAfila.x,0.0)).rgb,b=texture(tFoto,q+vec2(uAfila.x,0.0)).rgb,d=texture(tFoto,q-vec2(0.0,uAfila.y)).rgb,e=texture(tFoto,q+vec2(0.0,uAfila.y)).rgb;

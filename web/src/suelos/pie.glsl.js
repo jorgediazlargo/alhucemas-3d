@@ -8,11 +8,11 @@ float hastaHuella(vec2 p){ return uHuella.w<0.5?0.0:1.0-smoothstep(0.36,0.42,max
 vec4 huella(vec2 p){ return textureLod(tHuella,(p-uHuella.xy)*uHuella.z+0.5,0.0); }
 float pisa(vec3 g){ float f=hastaHuella(vW.xz); if(f<=0.0) return gAlto; gPisa=huella(vW.xz+g.xz*0.09); return mix(gAlto,vW.y-gPisa.b-uHuellaY,f); } // de cerca, el suelo de verdad
 void pie(vec3 g,float dist,float polvo,inout vec3 a,inout vec3 n,inout float ao,inout float rug,inout float esp){
-  if(dist>24.0||g.y<-0.6) return; bool llano=g.y>0.45; if(!llano&&g.y>0.42) return; // de lejos ni se ve, y es donde más cosas hay
+  if(dist>17.0||g.y<-0.6) return; bool llano=g.y>0.45; if(!llano&&g.y>0.42) return; // de lejos ni se ve, y es donde más cosas hay
   #ifdef SITUA
   if(gAlto>1.3) return;
   #endif
-  float f=hastaHuella(vW.xz)*(1.0-smoothstep(16.0,24.0,dist)); if(f<=0.0) return;
+  float f=hastaHuella(vW.xz)*(1.0-smoothstep(10.0,17.0,dist)); if(f<=0.0) return;
   vec4 q=gPisa.w>=0.0?gPisa:huella(llano?vW.xz:vW.xz+normalize(g.xz+1e-5)*0.09); float h=vW.y-q.b-uHuellaY;
   if(llano?q.r>0.50||abs(h)>0.06:h>0.62||h<-0.3) return; if(llano) f*=smoothstep(0.70,0.92,g.y)*(1.0-smoothstep(0.03,0.06,abs(h))); // en la calle abierta se acaba aquí: una lectura
   vec2 e=llano?vW.xz:abs(g.x)>abs(g.z)?vec2(vW.z,vW.y+0.7):vec2(vW.x,vW.y); float n2=grano(e/0.31,dist/0.31), monton=q.a; // monton: por donde se junta más, ya hecho en el plano
