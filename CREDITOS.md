@@ -3,9 +3,10 @@
 Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posible a partir de planos, estudios y fotografías antiguas, que **sólo se han usado para mirar**: ninguna está copiada en este repositorio ni en la web.
 
 ## Documentado
-- El trazado de las calles del centro: planos de 1943 y de 1950, cuadrados con el mapa actual. De los nombres españoles de las calles, los del ensanche salen del plano de 1950 y unos pocos más, de recuerdos publicados. Son los de antes de 1956: no sabemos cuáles seguían en uso en 1965. Las calles cuyo nombre no nos consta van sin rótulo.
+- El trazado de las calles del centro: planos de 1943 y de 1950, cuadrados con el mapa actual. Los nombres marroquíes de las calles salen del mapa actual y siete de ellos, además, de un artículo de M. Lamrabti que da también el español. Los españoles del ensanche salen del plano de 1950 y unos pocos más, de recuerdos publicados.
+- El cambio de nombres empezó después de octubre de 1957. No sabemos en qué año llegó a cada calle: alguno de los que se leen aquí puede ser posterior a 1965. Donde el nombre de hoy es seguro posterior, se deja el español.
 - El relieve, los acantilados, el puerto, el dique y los islotes: datos de elevación, el plano de 1943 y fotografías de los años cincuenta.
-- La plaza del Rif con el Hotel Florido, el Oriente y la farola; la Plaza de España, la iglesia de San José y el convento; el Hotel Mohamed V; el club y los bungalows del Quemado; el Instituto, Intervenciones, la Junta, Correos, la mezquita, el mercado y el cine: cada uno se levantó mirando fotografías antiguas.
+- La plaza del Rif con el Hotel Florido, el Oriente y la farola; el parque (Plaza de España), la iglesia de San José y el convento; el Hotel Mohamed V; el club y los bungalows del Quemado; el Instituto, Intervenciones, la Junta, Correos, la mezquita, el mercado y el cine: cada uno se levantó mirando fotografías antiguas.
 - Las fechas que se citan en el paseo (1925, 1927, 1930, 1947, 1954, 1956, 1960-1962): constan en estudios y recuerdos publicados.
 
 ## Recreado o supuesto
@@ -15,6 +16,7 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
 - La gente, los coches, los puestos, las barcas y dónde estaba cada uno.
 - Las clases de árboles y dónde estaba cada uno, salvo los que se reconocen en las fotos.
 - Qué tiendas seguían abiertas en 1965 y algunos rótulos. Los nombres de comercios salen de fotos y recuerdos de distintas épocas.
+- Las placas de las calles: ni su forma ni su texto salen de una foto. Llevan el nombre marroquí de hoy.
 - El templete del parque: se ve en fotos de los años cincuenta y no sabemos si seguía en 1965.
 - Los sonidos.
 
@@ -24,10 +26,10 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
 - **La cala del Quemado.** El club, los bungalows y el hotel están copiados de fotografías de los años sesenta. No hemos podido confirmar el año exacto de los bungalows: puede que en el verano de 1965 aún no estuvieran todos. Sombrillas y barcas son una recreación. Las elecciones de mises las cuenta también A. Linage Conde.
 - **El Hotel Mohamed V.** Las fechas de la obra constan en un estudio sobre la arquitectura de la época. Volumen, terrazas y torre de ladrillo, según fotos.
 - **La plaza de abastos.** La portada sigue fotografías antiguas, y los sombreros se ven en una de ellas. El solar exacto no lo hemos encontrado en ningún plano. Los puestos y la gente son una recreación.
-- **La calle principal.** El trazado y el nombre español salen de un plano de 1950. Las calles cambiaron de nombre después de 1956; no sabemos qué nombre llevaba exactamente en 1965. Algunas tiendas son de fotos o recuerdos escritos; cuáles seguían abiertas en 1965 no se sabe.
+- **La calle principal.** El trazado y el nombre español salen de un plano de 1950. Las calles empezaron a cambiar de nombre después de octubre de 1957; no sabemos en qué año cambió ésta. Algunas tiendas son de fotos o recuerdos escritos; cuáles seguían abiertas en 1965 no se sabe.
 - **Correos y Telégrafos.** Copiado de dos fotografías con la fecha impresa: una de 1948 y otra de 1952.
-- **La Plaza de España, «el parque».** El jardín y la iglesia siguen fotos de los años cincuenta. El templete aparece en ellas, pero no sabemos si seguía en pie en 1965. La orquesta de los domingos consta en recuerdos publicados.
-- **La primera mezquita.** El alminar cuadrado y las almenas se ven en una foto fechada hacia 1952. «Barrio moro» es el rótulo del plan de urbanismo de 1947; lo citamos sólo por eso. Las casas del barrio son una recreación.
+- **El parque, antes Plaza de España.** El jardín y la iglesia siguen fotos de los años cincuenta. El templete aparece en ellas, pero no sabemos si seguía en pie en 1965. La orquesta de los domingos consta en recuerdos publicados.
+- **La mezquita Al Atiq.** El alminar cuadrado y las almenas se ven en una foto fechada hacia 1952. «Barrio moro» es el rótulo del plan de urbanismo de 1947; lo citamos sólo por eso. Las casas del barrio son una recreación.
 - **El Instituto Español.** Las fachadas siguen fotografías antiguas. Sobre el uso anterior del edificio las fuentes no coinciden: unas dicen residencia del general, otras comandancia.
 - **La plaza del Rif.** Es el sitio mejor documentado: seguimos sobre todo una foto fechada en 1963. Los clientes del café y los coches son una recreación.
 - **El Miramar.** El mirador y el café del Miramar aparecen en los recuerdos publicados por antiguos vecinos. Su forma exacta es una recreación.
@@ -35,6 +37,7 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
 - **Buenas noches, Alhucemas.** La noche es una recreación. Las farolas están colocadas donde se ven en las fotos o donde es probable que estuvieran.
 
 ## Fuentes consultadas
+- M. Lamrabti, historia de la fundación de Alhucemas, en árabe (Chamalpress, 2019): <https://www.chamalpress.ma/2019/03/9637>
 - Colección «Arquitectura y urbanismo en las colonias españolas en África», Universidad de Sevilla (idUS): <https://idus.us.es/handle/11441/50320>
 - A. Linage Conde, «Caminos de una ciudad nueva»: <http://www.hottopos.com/spcol/autores/linage4.htm>
 - J. L. Gómez Barceló, revista Akros 13 (2014), sobre el temporal de 1949: <https://dialnet.unirioja.es/descarga/articulo/4940355.pdf>
@@ -43,7 +46,7 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
 - Exposición «Nacimiento de Alhucemas», de José Lacalle: <https://fundea.org/exposicion-nacimiento-de-alhucemas-por-jose-lacalle/>
 
 ## Datos y materiales con licencia
-- Calles y costa actuales: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL 1.0. Los datos derivados de `datos/calles.json` y `datos/manzanas.json` se ofrecen con esa misma licencia.
+- Calles, nombres de calles y costa actuales: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL 1.0. Los datos derivados de `datos/calles.json`, `datos/rotulos_calles.json` y `datos/manzanas.json` se ofrecen con esa misma licencia.
 - Relieve: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen y otros; SRTM y ASTER GDEM, de NASA, METI y USGS), muy retocado.
 - Fotos de materiales, todas CC0: Lennart Demes (ambientCG); Rob Tuytel (Poly Haven); eye-candy.xyz (Poly Haven); Dimitrios Savva (Poly Haven); Amal Kumar (Poly Haven); Dario Barresi; Charlotte Baglioni (Poly Haven); Charlotte Baglioni (Poly Haven); Jenelle van Heerden, Sergej Majboroda (Poly Haven).
   - [Plaster001](https://ambientcg.com/view?id=Plaster001)

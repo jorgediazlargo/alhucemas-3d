@@ -19,6 +19,8 @@ Si cambian las cotas, las casas, las calles, `datos/objetos.json`, `gen/pena.mjs
 
 El dibujo de cada suelo está en su archivo de `web/src/suelos/` y las texturas propias, en `datos/pisos/`. Si se cambian: `gen/pisos/asfalto.py` o `gen/pisos/tierra.py` con la carpeta de fotos CC0, `python3 gen/pisos/junta.py` y `node build.mjs`. Si cambian calles, aceras o casas: `python3 gen/pisos/bordes.py` rehace el mapa de distancias a bordillos y paredes (`web/pub/t/bordes.webp`). Para ver y medir: `node pruebas/hoja.mjs sale.jpg --puntos=pruebas/suelos.json` y `node pruebas/coste.mjs web_a web_b`.
 
+Los nombres de las calles que se leen en la web están en `datos/rotulos_calles.json` (marroquí, árabe, español antiguo y fuente de cada tramo). El campo `n` de `datos/calles.json` es sólo un nombre de trabajo y no se enseña. Si se cambian: `node gen/todo.mjs` y `node build.mjs`; las placas de las esquinas, en `gen/objetos/placa_calle.mjs`.
+
 Si solo cambia el paseo (`datos/paseo.json`, `datos/miradores.json`): `node gen/paseo.mjs` y `node build.mjs`.
 
 Con `FALSO=gente,coches node gen/todo.mjs` se prueban muñecos y cajones en lugar de personas y coches. No publicar así.

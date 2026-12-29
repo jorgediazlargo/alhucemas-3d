@@ -2,6 +2,7 @@
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
 import fs from 'node:fs'
 import { T, altura, json } from './fuentes.mjs'
+import { rotulos } from './rotulos_calles.mjs'
 export async function mapa (D, teselas) {
   for (const [d, n, w] of [['josefin-sans', 'Josefin', 600], ['oleo-script', 'Oleo', 400]]) GlobalFonts.registerFromPath(`node_modules/@fontsource/${d}/files/${d}-latin-${w}-normal.woff2`, n)
   const calles = json('datos/calles.json', []); const { man, rot = [] } = json('datos/manzanas.json', { man: [] }); const casas = json('datos/casas.json', []); const lug = json('datos/lugares.json', [])
@@ -16,12 +17,10 @@ export async function mapa (D, teselas) {
   g.fillStyle = '#e3c9a4'; g.strokeStyle = '#b08d62'; g.lineWidth = 1; for (const m of man) if (m.z) { traza(m.p); g.closePath(); g.fill(); g.stroke() }
   const L = casas.casas || casas; g.fillStyle = '#d3ab7c'; if (Array.isArray(L)) for (const q of L) { const P = q.p || q.planta || q.huella; if (Array.isArray(P) && Array.isArray(P[0])) { traza(P); g.closePath(); g.fill() } }
   g.fillStyle = '#a4553a'; for (const l of lug) if (!l.pendiente && fs.existsSync(`gen/heroes/${l.id}.mjs`)) { const m = await import(`./heroes/${l.id}.mjs`); if (!m.huella || l.id === 'parque') continue; const s = Math.sin(l.g); const k = Math.cos(l.g); const e = l.e || 1; traza(m.huella.map(q => [l.x + (q[0] * k + q[1] * s) * e, l.z + (-q[0] * s + q[1] * k) * e])); g.closePath(); g.fill() }
-  const puesto = []; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 13px Josefin' // nombres a lo largo de la calle, sin pisarse
-  const porN = new Map(); for (const q of calles) { if (!q.n || /Enlace|Barrio/.test(q.n) || q.hoy === '-') continue; let l = 0; q.p.forEach((b, i) => { if (i) l += Math.hypot(b[0] - q.p[i - 1][0], b[1] - q.p[i - 1][1]) }); const v = porN.get(q.n); if (!v || v.l < l) porN.set(q.n, { q, l }) }
-  for (const [n, { q, l }] of [...porN].sort((u, v) => v[1].l - u[1].l)) { const t = n.replace(/^Calle (de la |de los |del |de )?/, ''); const w = g.measureText(t).width; if (w > l * 1.05) continue; let r = l / 2; let i = 1; for (; i < q.p.length; i++) { const d = Math.hypot(q.p[i][0] - q.p[i - 1][0], q.p[i][1] - q.p[i - 1][1]); if (r <= d) break; r -= d } i = Math.min(i, q.p.length - 1); const A = q.p[i - 1]; const B = q.p[i]; const d = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; const cx = A[0] + (B[0] - A[0]) * r / d; const cz = A[1] + (B[1] - A[1]) * r / d; if (puesto.some(p => Math.hypot(p[0] - cx, p[1] - cz) < 26)) continue; puesto.push([cx, cz]); let an = Math.atan2(B[1] - A[1], B[0] - A[0]); if (Math.cos(an) < -0.01) an += Math.PI; g.save(); g.translate(cx, cz); g.rotate(an); g.lineWidth = 4; g.strokeStyle = 'rgba(255,250,240,.92)'; g.strokeText(t, 0, 1); g.fillStyle = '#4a3521'; g.fillText(t, 0, 1); g.restore() }
+  g.textAlign = 'center'; g.textBaseline = 'middle' // los nombres de las calles los escribe la web (web/src/mapa.js)
   g.font = '34px Oleo'; g.fillStyle = '#4d7986'; for (const [t, x, z] of json('datos/mar.json', [['Bahía de Alhucemas', 1080, 330], ['Cala del Quemado', 720, 200]])) if (x > x0 && x < x1) g.fillText(t, x, z)
   const s = (await import('sharp')).default; const b = await s(c.toBuffer('image/png')).webp({ quality: 74 }).toBuffer(); fs.writeFileSync(D + 'mapa.webp', b)
-  const red = calles.map(q => ({ n: q.n, h: q.hoy || undefined, w: q.w, c: q.c, t: q.t, p: q.p.map(v => v.map(k => Math.round(k * 10) / 10)) })); fs.writeFileSync(D + 'mapa.json', JSON.stringify({ x0, z0, w: W, h: H, calles: red, rot: rot.map(q => q.slice(0, 4)) }))
+  const red = calles.map(q => ({ n: q.n, w: q.w, c: q.c, t: q.t, p: q.p.map(v => v.map(k => Math.round(k * 10) / 10)) })); fs.writeFileSync(D + 'mapa.json', JSON.stringify({ x0, z0, w: W, h: H, calles: red, rot: rot.map(q => q.slice(0, 4)), nom: rotulos(calles) }))
   return { b: b.length, j: fs.statSync(D + 'mapa.json').size }
 }
 

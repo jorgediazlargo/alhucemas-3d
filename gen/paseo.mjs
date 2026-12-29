@@ -76,6 +76,6 @@ export async function paseo (D) {
   // para firmar las postales y saber en qué sitio se está
   const sitios = []; const nom = json('datos/nombres.json', {}); for (const l of Lj) { const t = nom[l.k] ?? nom[l.id] ?? (l.n || ''); if (t) sitios.push({ n: t, x: +l.x.toFixed(1), z: +l.z.toFixed(1), id: l.id }) } for (const [n, x, z, r] of nom._otros || []) sitios.push({ n, x, z, r })
   console.log(`  paseo: ${Math.round(M.length / HZ)} s, ${paradas.length} paradas, ${cortes.length} fundidos; giro máximo ${(giro / GR).toFixed(1)}°/s, velocidad máxima ${veloz.toFixed(0)} m/s`)
-  return { hz: HZ, n: M.length, k: 7, cortes, dur: +((M.length - 1) / HZ).toFixed(1), b: b.byteLength, miradores: mir, sitios, calles: nom._calles || {}, horas: horas.map(h => h.map(v => +v.toFixed(2))), paradas: info }
+  return { hz: HZ, n: M.length, k: 7, cortes, dur: +((M.length - 1) / HZ).toFixed(1), b: b.byteLength, miradores: mir, sitios, horas: horas.map(h => h.map(v => +v.toFixed(2))), paradas: info }
 }
 if (process.argv[1].endsWith('paseo.mjs')) { const D = 'web/pub/m/'; const i = JSON.parse(fs.readFileSync(D + 'indice.json')); i.paseo = await paseo(D); fs.writeFileSync(D + 'indice.json', JSON.stringify(i)); console.log('paseo', i.paseo.dur, 's'); process.exit(0) }

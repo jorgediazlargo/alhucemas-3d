@@ -191,8 +191,8 @@
   ],
   "radio": 1,
   "ancho": 12,
-  "txt": "La calle del Soldado Español, una de las más anchas; hoy, avenida de Abdelkrim El Khattabi. Tiendas, toldos y la Junta Municipal con sus soportales.",
-  "doc": "El trazado y el nombre español salen de un plano de 1950. Las calles cambiaron de nombre después de 1956; no sabemos qué nombre llevaba exactamente en 1965. Algunas tiendas son de fotos o recuerdos escritos; cuáles seguían abiertas en 1965 no se sabe.",
+  "txt": "La avenida de Abdelkrim El Khattabi, una de las más anchas; antes, calle del Soldado Español. Tiendas, toldos y la Junta Municipal con sus soportales.",
+  "doc": "El trazado y el nombre español salen de un plano de 1950. Las calles empezaron a cambiar de nombre después de octubre de 1957; no sabemos en qué año cambió ésta. Algunas tiendas son de fotos o recuerdos escritos; cuáles seguían abiertas en 1965 no se sabe.",
   "radioDe": 1
  },
  {
@@ -236,7 +236,7 @@
  },
  {
   "id": "parque",
-  "t": "La Plaza de España, «el parque»",
+  "t": "El parque, antes Plaza de España",
   "h": 12,
   "dur": 28,
   "de": [
@@ -274,7 +274,7 @@
  },
  {
   "id": "mezquita",
-  "t": "La primera mezquita",
+  "t": "La mezquita Al Atiq",
   "h": 12.8,
   "dur": 24,
   "de": [
@@ -319,7 +319,7 @@
   ],
   "radio": 6,
   "ancho": 12,
-  "txt": "Se levantó en 1927 y tuvo el primer alminar de la ciudad. Por aquí empezaba el que entonces llamaban «barrio moro», donde también vivían muchos trabajadores españoles, y salía la carretera de la Cebadilla.",
+  "txt": "La primera mezquita de la ciudad. Se levantó en 1927 y tuvo el primer alminar de la ciudad. Por aquí empezaba el que entonces llamaban «barrio moro», donde también vivían muchos trabajadores españoles, y salía la carretera de la Cebadilla.",
   "doc": "El alminar cuadrado y las almenas se ven en una foto fechada hacia 1952. «Barrio moro» es el rótulo del plan de urbanismo de 1947; lo citamos sólo por eso. Las casas del barrio son una recreación."
  },
  {

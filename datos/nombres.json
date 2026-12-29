@@ -3,7 +3,7 @@
  "bar_oriente": "Plaza del Rif",
  "florido": "Plaza del Rif y Hotel Florido",
  "oriente": "Plaza del Rif y Hotel Oriente",
- "parque": "Plaza de España, «el parque»",
+ "parque": "El parque",
  "iglesia": "Iglesia de San José",
  "mercado": "Plaza de abastos",
  "cine": "Gran Cinema Florido",
@@ -44,50 +44,6 @@
    700
   ]
  ],
- "_calles": {
-  "constan": [
-   "Avenida del Campo de Deportes",
-   "Calle General Dolla",
-   "Calle Teniente Huelin",
-   "Calle General Sanjurjo",
-   "Calle del Soldado Español",
-   "Calle Teniente Cardeñosa",
-   "Calle Alférez Navas",
-   "Avenida de José Antonio",
-   "Avenida del 23 de Septiembre",
-   "Calle de Bocoya",
-   "Calle de la Paz",
-   "Calle Capitán Zabalza",
-   "Calle Comandante Rodríguez Bescansa",
-   "Avenida del Soldado Marroquí",
-   "Calle Alhucemas",
-   "Calle General Primo de Rivera",
-   "Calle General Franco",
-   "Calle Coronel Monasterio",
-   "Calle Cristóbal Colón",
-   "Calle Tetuán",
-   "Calle Melilla",
-   "Paseo de Miramar",
-   "Carretera de Tetuán",
-   "Carretera de Axdir",
-   "Carretera de la Cebadilla",
-   "Carretera del Puerto",
-   "Bajada al Quemado",
-   "Muelle",
-   "Barrio Obrero",
-   "Camino del Barrio Obrero",
-   "Camino del Morro Viejo",
-   "Calle de los Cuarteles"
-  ],
-  "hoy": {
-   "Calle del Soldado Español": "avenida de Abdelkrim El Khattabi",
-   "Avenida del 23 de Septiembre": "avenida de Tarik Ibn Ziad",
-   "Calle General Primo de Rivera": "bulevar Mohamed V",
-   "Calle General Franco": "avenida de Hassan II",
-   "Calle Comandante Rodríguez Bescansa": "calle Al Andalus",
-   "Calle Coronel Monasterio": "calle Mbarek El Bekkai",
-   "Calle Cristóbal Colón": "calle Okba Ibn Nafi"
-  }
- },
- "rif_casas": "Plaza del Rif"
+ "rif_casas": "Plaza del Rif",
+ "mezquita": "Mezquita Al Atiq"
 }

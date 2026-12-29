@@ -52,6 +52,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #0d3a
 #mini{position:fixed;right:18px;top:calc(18px + env(safe-area-inset-top,0px));width:180px;height:180px;border-radius:50%;border:5px solid var(--papel);box-shadow:0 4px 20px rgba(20,12,4,.45);cursor:pointer;background:#cfe0e2}
 #calle{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px);background:#24526b;color:#fff;border:4px solid #fff;outline:2px solid #24526b;border-radius:7px;padding:9px 24px 7px;font-family:Josefin,sans-serif;font-size:26px;line-height:1.15;text-align:center;opacity:0;transition:.5s;pointer-events:none;max-width:78vw}
 #calle.si{opacity:1;transform:translate(-50%,0)}
+#calle .ar{display:block;font:600 24px/1.5 'Geeza Pro','Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif}
 #calle small{display:block;font:italic 20px Georgia,serif}
 #aviso{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(250,243,226,.97);padding:18px 28px;border-radius:14px;font-size:22px;box-shadow:0 8px 34px #0006;opacity:0;transition:.4s;pointer-events:none;text-align:center;max-width:min(560px,90vw)}
 #aviso.si{opacity:1}
