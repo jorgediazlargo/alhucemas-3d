@@ -45,6 +45,7 @@ const HUECO = CABEZA + /* glsl */`out vec4 sale; uniform sampler2D tFoto; unifor
 void main(){ vec2 v=q-uCentro.xy; float s=0.0; for(int i=0;i<8;i++){ vec2 p=uCentro.xy+v*pow(0.82,(float(i)+0.5)/8.0); vec2 a=(p-uCentro.xy)*vec2(uCentro.z,1.0); s+=(1.0-texture(tFoto,p).a)*exp(-dot(a,a)*5.0); } sale=vec4(s/8.0,0.0,0.0,1.0); }`
 const ESTIRA = CABEZA + FASE + /* glsl */`out vec4 sale; uniform sampler2D tA; uniform vec3 uCentro; uniform float uBorde,uTope;
 void main(){ vec2 v=q-uCentro.xy; float s=0.0,n=0.0,k=1.0; for(int i=0;i<8;i++){ float g=1.0-float(i)*0.07; s+=g*texture(tA,uCentro.xy+v*k).r; n+=g; k*=0.82; } sale=vec4(min(uSolCol*(uExp*0.15*uBorde*fase(vD)*s/n),uTope)/uTope,1.0); }`
+const VUELTAS = [[10, 4], [8, 2], [6, 0]] // cuántas veces se mira por el camino, de más a menos detalle. Va escrito en el programa: si es un dato, en las tarjetas de Apple cuesta varias veces más
 export class Rayos {
   constructor (r, movil) {
     this.r = r; this.movil = movil; this.nivel = 0; this.fuerza = 0; this.suelo = null; this.x = this.y = this.k = 0; this.v = new T.Vector3(); this.antes = new T.Vector3(1e9, 0, 0); this.uT = 0
@@ -53,7 +54,8 @@ export class Rayos {
     this.color = flota ? { format: T.RGBFormat, type: T.UnsignedInt101111Type, internalFormat: 'R11F_G11F_B10F' } : this.media ? { format: T.RGBAFormat, type: T.HalfFloatType } : { format: T.RGBAFormat, type: T.UnsignedByteType }; this.tope = this.media ? 8 : 0.35
     const u = this.u = { uProyI: { value: new T.Matrix4() }, uGiro: { value: new T.Matrix3() }, uOjo: { value: new T.Vector3() }, uPiso: { value: 0 }, uPaso: { value: 1 }, uSalto: { value: 1 }, uCentro: { value: new T.Vector3() }, uBorde: { value: 0 }, uTope: { value: this.tope }, tFondo: { value: null }, tFoto: { value: null } }
     const crea = f => new T.RawShaderMaterial({ glslVersion: T.GLSL3, depthTest: false, depthWrite: false, uniforms: { ...U, ...u, tA: { value: null } }, vertexShader: VERT, fragmentShader: f })
-    this.m = (this.hondo ? [MARCHA, JUNTA, AMPLIA] : [HUECO, ESTIRA]).map(crea); this.m[0].defines = { PASOS: 10, LEJANOS: 4 }; this.t = []
+    this.m = (this.hondo ? [MARCHA, JUNTA, AMPLIA] : [HUECO, ESTIRA]).map(crea); this.t = []
+    this.marchas = this.hondo ? VUELTAS.map(([PASOS, LEJANOS], i) => { const m = i ? crea(MARCHA) : this.m[0]; m.defines = { PASOS, LEJANOS }; return m }) : []; this.listas = [1, 0, 0] // 1: ya se puede usar; 2: preparándose
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.o = new T.Mesh(g, this.m[0]); this.o.frustumCulled = false; this.e = new T.Scene(); this.e.add(this.o); this.c = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   }
 
@@ -62,6 +64,8 @@ export class Rayos {
     if (this.hondo) { const s = this.u.uSalto.value = x * y > 2.6e6 ? 2 : 1; const dos = { format: T.RGFormat, type: T.HalfFloatType }; this.t = [crea(k, dos, T.NearestFilter), crea(k, dos, T.NearestFilter), crea(s, this.color, T.LinearFilter)] } else this.t = [crea(k, { format: T.RedFormat, type: T.UnsignedByteType }, T.LinearFilter), crea(k, this.color, T.LinearFilter)]
   }
 
+  async pide (i) { if (this.listas[i]) return; this.listas[i] = 2; try { const e = new T.Scene(); e.add(new T.Mesh(this.o.geometry, this.marchas[i])); if (this.r.extensions.has('KHR_parallel_shader_compile')) await this.r.compileAsync(e, this.c) } finally { this.listas[i] = 1 } }
+  async prepara (turno) { for (let i = 1; i < this.marchas.length; i++) { await turno(); await this.pide(i) } }
   pasa (i) { this.o.material = this.m[i]; if (i) this.m[i].uniforms.tA.value = this.t[i - 1].texture; this.r.setRenderTarget(this.t[i]); this.r.render(this.e, this.c) }
 
   hace () { const f = Math.max(0, Math.min(1, (0.85 - U.uSol.value.y) / 0.65)); this.fuerza = f * f * (3 - 2 * f) * Math.min(1, Math.max(0, U.uSolCol.value.x * U.uExp.value - 0.02) * 4); return this.fuerza > 0.004 } // ni de noche ni a mediodía
@@ -71,7 +75,7 @@ export class Rayos {
     const { width: x, height: y } = lamina; u.uProyI.value.copy(cam.projectionMatrixInverse); u.uGiro.value.setFromMatrix4(cam.matrixWorld);
     if (this.hondo) {
       const o = u.uOjo.value.setFromMatrixPosition(cam.matrixWorld); const n = this.nivel; if (this.suelo) { const s = this.suelo.alto(o.x, o.z); const dt = Math.max(0, U.uT.value - this.uT); this.uT = U.uT.value; const salto = this.antes.distanceToSquared(o) > 400; this.antes.copy(o); u.uPiso.value += (s - u.uPiso.value) * (salto ? 1 : 1 - Math.exp(-dt * 1.2)) } // el polvo se mide desde el suelo que se pisa, sin tirones en los bordes
-      const k = Math.max(2, Math.min(6, Math.round(y / 440) + n)); this.laminas(x, y, k); u.uPaso.value = k; const m = this.m[0]; const pasos = n > 1 ? 6 : n ? 8 : 10; if (m.defines.PASOS !== pasos) { m.defines = { PASOS: pasos, LEJANOS: n > 1 ? 0 : n ? 2 : 4 }; m.needsUpdate = true } // el número de vueltas va escrito en el programa: si es un dato, en las tarjetas de Apple cuesta varias veces más
+      const k = Math.max(2, Math.min(6, Math.round(y / 440) + n)); this.laminas(x, y, k); u.uPaso.value = k; const q = Math.min(2, n); if (this.listas[q] === 1) this.m[0] = this.marchas[q]; else this.pide(q) // hasta que esté preparado se sigue con el que había, sin parar la imagen
       u.tFondo.value = lamina.texture
       this.pasa(0); this.pasa(1); this.pasa(2)
     } else {
