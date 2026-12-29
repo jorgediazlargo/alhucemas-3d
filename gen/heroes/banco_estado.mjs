@@ -119,7 +119,7 @@ function dentro (M, P) {
   tabique(M, D1, D0, inv(FR, D0[0], D1[0] - D0[0]).map(h => h.puerta ? { ...h, y: FL, h: h.y + h.h - FL } : h))
   { const L = Math.hypot(Q[0] - D0[0], Q[1] - D0[1]); const desde = (D0[0] - E0[0]) * uE[0] + (D0[1] - E0[1]) * uE[1]; tabique(M, D0, Q, CE.filter(h => h.d).map(h => ({ ...h, x: desde - h.x - h.w })), () => 0); void L }
   const puertas = [{ x: 0.3, y: FL, w: 0.82, h: 2.75 }, { x: 4.15, y: FL, w: 0.95, h: 2.75 }]
-  tabique(M, Q, Q2, puertas, () => { for (const h of puertas) puertaDentro(M, P, h); M.mat('madera', ROBLE2).caja(5.22, FL + 1.55, 0, 5.4, FL + 1.85, 0.03, 't'); M.rotulo('LUNES\n21', 5.31, FL + 1.7, 0.15, 0.24, 0.034, { fondo: '#f6f3ea', tinta: '#2a2a2a', letra: 'romana' }) })
+  tabique(M, Q, Q2, puertas, () => { for (const h of puertas) puertaDentro(M, P, h); M.mat('madera', ROBLE2).caja(5.22, FL + 1.55, 0, 5.4, FL + 1.85, 0.03, 't'); M.rotulo('LUNES\n21', 5.31, FL + 1.7, 0.15, 0.24, 0.034, { fondo: '#f6f3ea', tinta: '#2a2a2a', letra: 'romana', nitido: 3.5 }) })
   const pt = [{ x: 4.4, y: FL, w: 0.95, h: 2.75 }]; tabique(M, Q2, Q3, pt, () => { for (const h of pt) puertaDentro(M, P, h); M.mat('madera', ROBLE2); M.caja(1.3, FL, 0, 3.5, FL + 1.9, 0.38, 'tb'); for (let i = 0; i < 4; i++) for (const y of [0.1, 1]) M.mat('madera', ROBLE).caja(1.35 + i * 0.535, FL + y, 0.38, 1.35 + i * 0.535 + 0.5, FL + y + 0.8, 0.395, 't') })
   tabique(M, Q3, D1, CO.filter(h => h.d).map(h => ({ ...h, x: 7.2 - (h.x - T) - h.w })))
   // techo: paño liso, moldura escalonada alrededor y viga sobre el mostrador
@@ -158,7 +158,7 @@ function caja (M) { // cabina acristalada del cajero sobre el brazo corto del mo
   M.mat('madera', ROBLE2); M.caja(x0 - 0.05, y1, z0 - 0.06, x1 + 0.06, y1 + 0.09, z1 + 0.06, ''); M.mat('madera', ROBLE); for (const z of [z0, z1]) M.caja(x0, y0, z - 0.02, x1, y0 + 0.08, z + 0.02, 'b'); M.caja(x0, FL, z1 - 0.02, MX - 0.5, y0, z1 + 0.02, 'b')
   // cristales fijos: sólo se dibujan los perfiles y un velo claro arriba; las ventanillas quedan abiertas abajo
   for (let i = 0; i < n; i++) { const a = z0 + (z1 - z0) * i / n; const b = z0 + (z1 - z0) * (i + 1) / n; M.mat('madera', ROBLE).caja(x1 - 0.02, y0 + 0.42, a + 0.03, x1 + 0.02, y0 + 0.46, b - 0.03, 'ft') }
-  M.en(x1 + 0.035, 0, z0 + (z1 - z0) * 0.375, Math.PI / 2, () => M.rotulo('CAJA\nPAGOS Y COBROS\nDE 9 A 13 HORAS', 0, y0 + 0.74, 0.46, 0.5, 0, { fondo: '#23211d', tinta: '#e9e2cc', letra: 'romana', cuerpo: 0.7 }))
+  M.en(x1 + 0.035, 0, z0 + (z1 - z0) * 0.375, Math.PI / 2, () => M.rotulo('CAJA\nPAGOS Y COBROS\nDE 9 A 13 HORAS', 0, y0 + 0.74, 0.46, 0.5, 0, { fondo: '#23211d', tinta: '#e9e2cc', letra: 'romana', cuerpo: 0.7, nitido: 3.5 }))
   const cx = MX - 0.62; const cz = -4; const r = 0.21; M.mat('cal_vieja', MARMOL).caja(cx - r, FL, cz - r, cx + r, Y0, cz + r, 'ab'); M.mat('cal', CLARO).caja(cx - r, Y0, cz - r, cx + r, TE, cz + r, 'ab'); for (let k = 0; k < 4; k++) M.en(cx, 0, cz, k * Math.PI / 2, () => M.rotulo('greca', 0, TE - 0.5, 0.42, 0.24, r + 0.01, { fondo: '#cfc9b2', pinta: greca }))
 }
 function silla (M, x, z, g) { M.en(x, FL, z, g, () => { M.mat('madera', ROBLE2); for (const a of [-0.19, 0.19]) { M.caja(a - 0.02, 0, 0.16, a + 0.02, 0.44, 0.2, 'ab'); M.caja(a - 0.02, 0, -0.21, a + 0.02, 0.92, -0.17, 'b') } M.caja(-0.22, 0.42, -0.22, 0.22, 0.46, 0.22, ''); M.caja(-0.19, 0.82, -0.205, 0.19, 0.92, -0.175, 'id'); M.caja(-0.19, 0.56, -0.2, 0.19, 0.6, -0.18, 'id'); for (const a of [-0.08, 0, 0.08]) M.caja(a - 0.018, 0.6, -0.198, a + 0.018, 0.82, -0.182, 'ab') }) }

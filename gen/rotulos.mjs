@@ -8,7 +8,8 @@ export async function atlas (mallas, salida, lado = 2048) { // devuelve cuántos
   fuentes(); const U = new Map()
   for (const M of mallas) for (const r of M.rotulos) { const k = JSON.stringify([r.texto, +(r.w / r.h).toFixed(1), r.estilo]); if (!U.has(k)) U.set(k, { ...r, usos: [] }); const q = U.get(k); q.h = Math.max(q.h, r.h); q.w = Math.max(q.w, r.w); q.usos.push([M, r.v0]) }
   const L = [...U.values()]; let esc = 190 // píxeles por metro; baja hasta que quepan
-  let pos; const mide = r => { const h = Math.max(Math.min(20, esc / 4), Math.min(128, r.h * esc)) | 0; return [Math.min(lado - 8, Math.max(24, Math.round(h * r.w / r.h))), h] }
+  let pos; const mide = r => { const n = r.estilo?.nitido || 1; const h = Math.max(Math.min(20, esc / 4), Math.min(128 * n, r.h * esc * n)) | 0; // nitido: más puntos por metro, para lo que se lee a un palmo
+    return [Math.min(lado - 8, Math.max(24, Math.round(h * r.w / r.h))), h] }
   for (;; esc *= 0.92) { const S = L.map((r, i) => [i, ...mide(r)]).sort((a, b) => b[2] - a[2]); pos = []; let x = 2; let y = 2; let f = 0; let ok = true; for (const [i, w, h] of S) { if (x + w + 2 > lado) { x = 2; y += f + 3; f = 0 } if (y + h + 2 > lado) { ok = false; break } pos[i] = [x, y, w, h]; x += w + 3; f = Math.max(f, h) } if (ok) break }
   const c = createCanvas(lado, lado); const g = c.getContext('2d'); g.fillStyle = '#bbb'; g.fillRect(0, 0, lado, lado)
   L.forEach((r, i) => {
@@ -22,5 +23,5 @@ export async function atlas (mallas, salida, lado = 2048) { // devuelve cuántos
     g.restore()
     for (const [M, v] of r.usos) { const q = [[x, y + h], [x + w, y + h], [x + w, y], [x, y]]; for (let k = 0; k < 4; k++) { M.uv[(v + k) * 2] = q[k][0] / lado * 128; M.uv[(v + k) * 2 + 1] = (1 - q[k][1] / lado) * 128 } }
   })
-  fs.writeFileSync(salida, await c.encode('webp', 88)); return L.length
+  fs.writeFileSync(salida, await c.encode('webp', 88)); console.log('  rótulos a', esc.toFixed(1), 'puntos por metro'); return L.length
 }
