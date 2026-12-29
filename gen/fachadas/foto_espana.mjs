@@ -1,5 +1,8 @@
 // Foto España (J. Lacalle): rótulo de azulejo de 1927-28. La casa es la de la esquina de la foto 157: zócalo de placas, cierres enrollables sobre el zócalo, balcones con machón de obra y paño calado.
 import * as C from './comun/comercio.mjs'
+import { letras } from '../rotulista/letras.mjs'
+import { vertical } from '../rotulista/rotula.mjs'
+import { chapa, aviso } from '../rotulista/chapas.mjs'
 export const id = 'foto_espana'; export const tipo = 'comercio'; export const ancho = [5.8, 9]; export const plantas = [2, 3]
 export const TEXTOS = { nombre: 'FOTO ESPAÑA', arabe: 'تصوير', subtitulo: 'J. LACALLE · FOTÓGRAFO' }
 
@@ -8,7 +11,7 @@ export function fachada (M, { w, plantas = 2, P, azar, textos }) {
   const t = { ...TEXTOS, ...textos }; const cal = C.de(azar, C.CAL); const zoc = C.de(azar, ['#8f918d', '#8a8c8e', '#979286']); const mad = C.de(azar, ['#5a4030', '#4e4435', '#5d6a58']); const hier = C.de(azar, ['#7a7f7a', '#80796b', '#6f7a80'])
   const y1 = 4.6; const hp = 3.25; const alto = y1 + hp * (plantas - 1) + 0.15; const fin = alto + 0.75; const k = w / 7.6
   // bajo: puerta a la izquierda y dos escaparates sobre el zócalo de placas (tres si es ancha)
-  const pu = { x: 0.62 * k, y: 0.16, w: Math.min(1.15, 1.05 * k), h: 2.7 }; const x0 = pu.x + pu.w + 0.42; const n = w > 8.6 ? 3 : 2; const g = 0.2; const a = (w - 0.4 - x0 - g * (n - 1)) / n; const E = Array.from({ length: n }, (_, i) => ({ x: x0 + (a + g) * i, y: 1.2, w: a, h: 1.82 }))
+  const pu = { x: 0.62 * k, y: 0.16, w: Math.min(1.15, 1.05 * k), h: 2.7 }; const x0 = pu.x + pu.w + 0.42; const n = w > 8.6 ? 3 : 2; const g = 0.2; const a = (w - 0.62 - x0 - g * (n - 1)) / n; const E = Array.from({ length: n }, (_, i) => ({ x: x0 + (a + g) * i, y: 1.2, w: a, h: 1.82 }))
   const ej = C.ejes(0.15, w - 0.15, Math.max(2, Math.round(w / (plantas > 2 ? 3.4 : 3)))); const V = []; for (let f = 1; f < plantas; f++) ej.forEach((x, i) => { const y = y1 + hp * (f - 1) + 0.03; V.push(i === ej.length - 1 && f === 1 ? { x: x - 0.5, y: y + 0.12, w: 1, h: 2.1, cal: 1 } : { x: x - 0.52, y, w: 1.04, h: 2.4, b: 1 }) })
   C.pared(M, w, [[-1, 1.14, 'cal', cal], [1.14, fin, 'cal', cal]], [pu, ...E, ...V], { prof: 0.22, rel: [[3.36, 3.42], [alto - 0.14, alto + 0.02]] }); C.peto(M, w, alto, fin, cal)
   // zócalo de placas con albardilla, partido por juntas
@@ -23,7 +26,8 @@ export function fachada (M, { w, plantas = 2, P, azar, textos }) {
   C.puertaMadera(M, pu, { color: mad, prof: 0.18, montante: 0.42, abierta: azar() < 0.6 }); C.escalon(M, pu, 0.16, 0.16)
   // rótulo de azulejo
   const cx = (x0 + w - 0.2) / 2; const L = Math.min(3.7, w - x0 - 0.3); azulejo(M, cx, 3.81, L, 0.72, t); C.liston(M, 0, w, 3.36, 3.42, 0.06, cal)
-  C.bandera(M, pu.x - 0.3 * k, 3.05, 0.6, 0.44, { texto: 'fotos carnet', fondo: '#f0e8d2', pinta: (q, W, h) => { C.escribe(q, 'FOTOS', W * 0.08, h * 0.08, W * 0.84, h * 0.46, 'romana', '#1f4b7c'); C.escribe(q, 'CARNET · BODAS', W * 0.08, h * 0.62, W * 0.84, h * 0.22, 'fina', '#8f2f2a') } })
+  C.bandera(M, pu.x - 0.3 * k, 3.05, 0.6, 0.44, { texto: 'fotos carnet', fondo: '#f0e8d2', pinta: (q, W, h) => { C.escribe(q, 'Fotos', W * 0.08, h * 0.06, W * 0.84, h * 0.5, 'pincel', '#1f4b7c'); C.escribe(q, 'CARNET · BODAS', W * 0.08, h * 0.64, W * 0.84, h * 0.2, 'grotesca', '#8f2f2a') } })
+  chapa(M, 'carrete', pu.x + pu.w + 0.21, 2.3); aviso(M, 'SE REVELAN|CARRETES', pu.x + pu.w + 0.21, 1.72, 0.014, 0.03); vertical(M, 'LIQUEURS', w - 0.31, 3.05, { alto: 0.17, paso: 0.205, letra: 'grotesca', tinta: '#8f2f2a', fondo: cal, azar: adorno }) // la palabra, en la foto 157
   // planta alta
   const post = C.de(azar, ['#5b7480', '#54705c', '#6a5136']); for (const v of V) { if (v.b) { C.balconera(M, v, { color: post }); balcon(M, v.x + v.w / 2, v.y, Math.min(1.75, w / ej.length - 0.5), cal, V.length > 3 ? 0.3 : 0.15) } else { C.ventanal(M, v, { color: post, prof: 0.18 }); calado(M, v, cal) } }
   if (w > 6.6 && ej.length > 1) placaCalle(M, w - 0.36, y1 + 0.75)

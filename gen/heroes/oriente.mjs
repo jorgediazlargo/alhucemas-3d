@@ -1,6 +1,7 @@
 // Hotel Restaurant Oriente, Plaza del Rif. Dos plantas a franjas, esquina con ventana corrida y balcón de obra (fotos 145, 191, 52, 189);
 // a la derecha, el cuerpo liso del hotel con tres balcones de hierro (foto 181); al fondo de la calle izquierda, el anejo bajo de teja (145).
 import { pon } from '../bob.mjs'
+import { letras } from '../rotulista/letras.mjs'
 export const id = 'oriente'
 const h = 0.3; const R = 22 - h; const BANDA = 12.35; const FIN = -9.7; const FONDO = -13.7 // h: medio chaflán; BANDA: donde acaban las franjas
 const VUELO = 1.2 // cara exterior del balcón
@@ -75,7 +76,7 @@ export function construye (M, { P, op }) {
     for (const o of aD) P.ventana(M, o, { color: '#ded8c8', prof: 0.24, alfeizar: false })
     // rótulos de las tiendas del bajo
     M.gira('x', 0.32, () => { M.mat('madera', '#77705f').caja(-0.72, 0, 0, 0.72, 0.62, 0.04, 't'); M.rotulo('ULTRAMARINOS', 0, 0.31, 1.36, 0.54, 0.062, { letra: 'fina', fondo: '#e9e2cf', tinta: '#3a352c', cuerpo: 0.34, marco: '#8b8370' }) }, [c(1), 2.98, 0.08])
-    M.mat('madera', '#3c4a4a').caja(c(4) - 0.75, 3.02, 0, c(5) + 0.75, 3.46, 0.07, 't'); M.rotulo('Recambios y Bicicletas', (c(4) + c(5)) / 2, 3.24, 3.1, 0.36, 0.092, { letra: 'pluma', fondo: '#34474c', tinta: '#efe8d4', cuerpo: 0.8 })
+    M.mat('madera', '#3c4a4a').caja(c(4) - 0.75, 3.02, 0, c(5) + 0.75, 3.46, 0.07, 't'); letras(M, 'Recambios y Bicicletas', (c(4) + c(5)) / 2, 3.24, 3.1, 0.34, { letra: 'pincel', fondo: '#34474c', tinta: '#efe8d4', z: 0.084, gasta: 0.06 })
     if (!lej) pon(M, 'oriente_mensula', { x: c(3), y: 2.86, z: 0.0, partes: /guarda/ }) // guardapolvo en punta sobre la tercera puerta
     if (!lej) { M.mat('liso', '#2f4a63').caja(0.0, 3.2, 0, 0.2, 3.4, 0.03, 't') } // placa de la calle
   })

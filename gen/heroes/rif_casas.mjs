@@ -2,6 +2,7 @@
 // casa de los dos arcos con toldo y casa de tres plantas con cinco arcos. Al otro lado de la calle, la casa baja de esquina (38, 100 y 101).
 // Medidas de la 38 con el Bar Oriente como regla (9 m de ancho, cornisa a 8,05). La trasera y los colores no salen en las fotos: son del tipo.
 import { pared } from './mercado.mjs'
+import { letras } from '../rotulista/letras.mjs'
 
 export const id = 'rif_casas'
 const F = 11 // fondo de la hilera
@@ -71,7 +72,7 @@ function arcos (M, P, az) { // las dos ventanas de medio punto sobre una repisa,
   const v = [{ x: -2.62, y: 4.72, w: 1.22, h: 2.45, arco: 'medio' }, { x: -0.72, y: 4.72, w: 1.22, h: 2.45, arco: 'medio' }]; sup(M, -L, 4.1, L, A, v, cal); for (const h of v) { vano(M, P, h, { color: '#6a5b49' }); recerco(M, h, 0.12, 0.05, BL) }
   M.mat('cal', BL); M.caja(-3.1, 4.5, 0, 1, 4.68, 0.34, 't'); if (!M.lod) { M.caja(-2.9, 4.36, 0, 0.8, 4.5, 0.2, 'ta'); M.caja(-L, 4.06, 0, L, 4.16, 0.06, 't'); for (const x of [-3.02, 0.82]) M.caja(x, 4.68, 0, x + 0.12, 5.5, 0.05, 'tb') }
   P.cornisa(M, [[-L, 0], [L, 0]], A - 0.1, { sale: 0.18, alto: 0.22, color: BL }); cuerpo(M, P, W, A, cal, { pret: 0.7, izq: 7.8, der: 8.4, vt: ventanas([[-1.6, 0.9], [1.6, 0.9]], 5.2, 1.3) })
-  P.toldo(M, -3.55, 3.55, 7.1, 2.3, { caida: 0.75, color: '#efe9d8' }); M.rotulo('CAFÉ · BAR', -1.55, 3.82, 2.3, 0.4, 0.03, { letra: 'palo', fondo: '#efe8d6', tinta: '#7c2f26' })
+  P.toldo(M, -3.55, 3.55, 7.1, 2.3, { caida: 0.75, color: '#efe9d8' }); letras(M, 'CAFÉ · BAR', -1.55, 3.82, 2.5, 0.4, { letra: 'egipcia', fondo: '#efe8d6', tinta: '#7c2f26', sombra: '#b9ab93', azar: az })
   if (!M.lod) { ropa(M, -2.4, -5, A, az); M.mat('hormigon', '#b7b4ab').cilindro(2.3, A + 0.35, -2.2, 0.5, A + 1.3, 0.5, 10); M.mat('cal', '#e8e2d4').caja(1.8, A, -2.7, 2.8, A + 0.35, -1.7, 'b') }
 }
 function cinco (M, P, az) { // ventana, arco, galería de tres arcos volada y arco; encima, la tercera planta retranqueada
@@ -85,7 +86,7 @@ function cinco (M, P, az) { // ventana, arco, galería de tres arcos volada y ar
   P.cornisa(M, [[-L, 0], [L, 0]], A - 0.1, { sale: 0.2, alto: 0.24, color: BL }); cuerpo(M, P, W, A, cal, { pret: 0.55, izq: 8.1, der: 0, vt: ventanas([[-1.8, 0.9], [1.8, 0.9]], 5.2, 1.3) })
   M.mat('cal', BL); M.perfil([[-0.95, A + 0.5], [2.1, A + 0.5], [2.1, A + 1.05], [1.75, A + 1.1], [1.6, A + 1.35], [1.3, A + 1.25], [-0.15, A + 1.25], [-0.45, A + 1.35], [-0.6, A + 1.1], [-0.95, A + 1.05]], -0.2, 0.02)
   const h3 = ventanas([[0.45, 1.25], [2.85, 1.35]], A + 1.35, 1.25); cuarto(M, P, -1.25, L, -7.5, -1, A, B, h3, cal, { color: '#5b5143', hojas: 3 }); cuarto(M, P, -L, -1.25, -7.5, -1.3, A, 10.9, ventanas([[-2, 0.85]], A + 0.75, 1.55), cal, { color: '#5b5143' })
-  P.toldo(M, -3.8, 3.6, 7.5, 2.1, { caida: 0.7, color: '#ebe3cf' }); M.rotulo('Ultramarinos Mohtar', -0.2, 3.86, 3.6, 0.4, 0.03, { letra: 'cursiva', fondo: '#e9e2cf', tinta: '#2f4c3d' })
+  P.toldo(M, -3.8, 3.6, 7.5, 2.1, { caida: 0.7, color: '#ebe3cf' }); letras(M, 'Ultramarinos Mohtar', -0.2, 3.86, 3.9, 0.5, { letra: 'redondilla', fondo: '#e9e2cf', tinta: '#2f4c3d', azar: az })
 }
 function esquina (M, P, az) { // una planta, zócalo oscuro, esquina redonda con puerta y altillo de gran ventanal (100); por la plaza, tienda con toldo recogido y florón en el pretil (38)
   const cal = ['cal', '#f7f3e9']; const ZO = ['revoco', '#6f7678']; const A = 3.95; const T = 4.75; const n = ESQ.length
@@ -93,7 +94,7 @@ function esquina (M, P, az) { // una planta, zócalo oscuro, esquina redonda con
   const pu = (x, w = 1.05, h = 2.45) => ({ x, y: 0.12, w, h })
   cara(0, [pu(1.2), pu(4.4, 1.15)], () => { P.puerta(M, pu(1.2), { color: '#5f7466' }); P.puerta(M, pu(4.4, 1.15), { color: '#6d5038', montante: 0.45 }) })
   cara(1, [pu(2.3, 1.1)], () => P.puerta(M, pu(2.3, 1.1), { color: '#7892a0' }))
-  { const h = [{ x: 2.2, y: 0.85, w: 3.1, h: 1.9 }, pu(7.2, 0.9), pu(9.6, 1.35, 2.6)]; cara(2, h, w => { P.ventana(M, h[0], { color: '#6b5a44', hojas: 3 }); P.puerta(M, h[1], { color: '#4f6a58' }); tienda(M, h[2], { az, color: '#4f6a58' }); P.toldo(M, 2, 3.35, 3.5, 0.9, { caida: 0.42, color: '#a9b0a4' }); M.rotulo('CASA RUBIO', 9.2, 3.35, 4.4, 0.62, 0.03, { letra: 'palo', tinta: '#4a5254', fondo: '#efe9db' }); if (!M.lod) { M.mat('metal', '#3a3d3c'); for (let i = 0; i < 5; i++) { const t = (i - 2) * 0.24; M.caja(5.2 + t - 0.09, 4.36 - Math.abs(i - 2) * 0.03, 0, 5.2 + t + 0.09, 4.5 - Math.abs(i - 2) * 0.03, 0.03, 't') } } }) }
+  { const h = [{ x: 2.2, y: 0.85, w: 3.1, h: 1.9 }, pu(7.2, 0.9), pu(9.6, 1.35, 2.6)]; cara(2, h, w => { P.ventana(M, h[0], { color: '#6b5a44', hojas: 3 }); P.puerta(M, h[1], { color: '#4f6a58' }); tienda(M, h[2], { az, color: '#4f6a58' }); P.toldo(M, 2, 3.35, 3.5, 0.9, { caida: 0.42, color: '#a9b0a4' }); letras(M, 'CASA RUBIO', 9.2, 3.35, 4.4, 0.56, { letra: 'bloque', aire: 0.12, ancha: 1.8, tinta: '#4a5254', fondo: '#efe9db', azar: az }); if (!M.lod) { M.mat('metal', '#3a3d3c'); for (let i = 0; i < 5; i++) { const t = (i - 2) * 0.24; M.caja(5.2 + t - 0.09, 4.36 - Math.abs(i - 2) * 0.03, 0, 5.2 + t + 0.09, 4.5 - Math.abs(i - 2) * 0.03, 0.03, 't') } } }) }
   const nA = 5; for (let k = 0; k < nA; k++) { const i = 3 + k; const w = Math.hypot(ESQ[i + 1][0] - ESQ[i][0], ESQ[i + 1][1] - ESQ[i][1]); const p = { x: 0.06, y: 0.12, w: w - 0.12, h: 2.45 }; cara(i, k === 2 ? [p] : [], () => { if (k === 2) { tienda(M, p, { az, color: '#3f4a44' }); M.mat('madera', '#2f3632').caja(-0.45, 2.75, 0.02, w + 0.45, 3.45, 0.1, ''); M.rotulo('بقالة الريف', w / 2, 3.1, w + 0.7, 0.56, 0.115, { letra: 'naskh', fondo: '#343b37', tinta: '#e9e2cc' }) } }) }
   { const xs = [[1.5, 1], [4.1, 1.1], [6.3, 1], [8, 0.65], [9.4, 0.95]]; const h = xs.map(([x, w]) => pu(x, w)); cara(8, h, () => h.forEach((o, i) => i === 4 ? tienda(M, o, { az }) : P.puerta(M, o, { color: ['#6b7f86', '#5f7466', '#6d5038', '#8a9a8c'][i], hojas: i === 3 ? 1 : 2 }))) }
   { const a = ESQ[9]; const b = ESQ[0]; const w = Math.hypot(b[0] - a[0], b[1] - a[1]); M.en(a[0], 0, a[1], Math.atan2(-(b[1] - a[1]), b[0] - a[0]), () => M.mat('cal', '#ece6d8').muro(0, -1.2, w, T, [], { paso: 3.5 })) }

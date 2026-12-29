@@ -1,7 +1,10 @@
-// Taller y concesionario de coches (foto 133, derecha): local de una planta con frontón curvo rotulado entre pilastras rematadas y puerta acristalada con gradas. Sin marcas ni logotipos.
+// Taller y concesionario de coches (foto 133, derecha): local de una planta con frontón curvo rotulado entre pilastras rematadas y puerta acristalada con gradas. Los dos nombres se leen en la foto; van en letra corriente, sin logotipos.
 import * as C from './comun/comercio.mjs'
+import { letras } from '../rotulista/letras.mjs'
+import { adorna } from '../rotulista/puerta.mjs'
+import { dado } from './_vivienda.mjs'
 export const id = 'volkswagen'; export const tipo = 'comercio'; export const ancho = [4.4, 12]; export const plantas = [1, 1]
-export const TEXTOS = { nombre: 'TALLER · GARAJE', arabe: 'إصلاح السيارات', subtitulo: 'AUTOMÓVILES · RECAMBIOS' }
+export const TEXTOS = { nombre: 'VOLKSWAGEN', arabe: 'إصلاح السيارات', subtitulo: 'MERCEDES-BENZ' }
 
 export function fachada (M, { w, azar, textos }) {
   const adorno = C.hijo(azar)
@@ -20,7 +23,7 @@ export function fachada (M, { w, azar, textos }) {
   }
   // pilastras con remate de bola aplastada
   for (const x of [0, f - p]) { if (M.lod) { M.mat('cal', cal).caja(x, 1.2, -0.26, x + p, 4.9, 0.09, 'tb'); continue } M.mat('cal', cal).caja(x, 1.24, 0, x + p, 4.78, 0.09, 'tb'); M.mat('revoco', zoc).caja(x, -1, 0, x + p, 1.24, 0.12, 'tb'); M.mat('cal', cal).caja(x, 4.42, -0.26, x + p, 4.78, 0, 'bf'); M.caja(Math.max(0, x - 0.04), 4.78, -0.3, Math.min(w, x + p + 0.04), 4.87, 0.13, ''); M.en(x + p / 2, 4.87, -0.08, 0, () => M.torno([[0.14, 0], [0.09, 0.06], [0.17, 0.17], [0.12, 0.3], [0, 0.35]], 8)) }
-  const L = Math.min(f - 2 * p - 0.15, 4); C.letrero(M, f / 2, 4.02, L, 0.86, 0.024, { es: t.nombre, ar: t.subtitulo, letra: 'romana', letraAr: 'palo', reparto: 'pila', fondo: C.enCal(cal), tinta: '#26292c' })
+  const L = Math.min(f - 2 * p - 0.15, 4); { const e = { fondo: cal, azar: adorno, tinta: '#23272b' }; const flecha = (cresta - 4.42) * 0.42; const [u, d] = t.nombre.includes('|') ? t.nombre.split('|') : [t.nombre, t.subtitulo]; letras(M, t.arabe, f / 2, 4.76, L * 0.42, 0.24, { ...e, letra: 'ruqa', arco: flecha * 0.3 }); letras(M, u, f / 2, 4.3, L, 0.4, { ...e, letra: 'negra', arco: flecha, ancha: 1.9, sombra: '#b3a994' }); letras(M, d, f / 2, 3.79, L * 0.92, 0.26, { ...e, letra: 'grotesca', ancha: 1.6 }) }
   // puerta acristalada con hoja abierta y gradas
   C.tienda(M, Math.max(0.2, pu.x - 0.6), Math.min(f - 0.2, pu.x + pu.w + 0.6), 3.2, { genero: 'taller', azar: adorno, fondo: 1.8, y0: 0.36, color: '#cfc6b2', mostrador: [pu.x + pu.w * 0.45, pu.x + pu.w + 0.4, '#6f7a78'] }); C.oscuro(M, pu, '#3a4041')
   if (!M.lod) {
@@ -32,7 +35,7 @@ export function fachada (M, { w, azar, textos }) {
   }
   // portones de taller: chapa de dos hojas o cierre enrollable a medio subir
   portones.forEach((h, i) => { const ab = i === 0 && azar() < 0.65; if (ab) C.tienda(M, h.x - 0.1, h.x + h.w + 0.1, 3.25, { genero: 'taller', azar: adorno, fondo: 2.4, y0: 0.03, color: '#b8ae9a', suelo: '#6d655b' }); C.cierre(M, h, { color: C.de(azar, ['#6f7d80', '#7b7a6c', '#5f7468']), baja: ab ? 0.14 : 1, z: -0.18 }); if (ab) C.oscuro(M, h); C.escalon(M, h, 0.03, 0.05, 0.3) })
-  if (portones.length) { const h = portones[0]; C.letrero(M, h.x + h.w / 2, 3.55, Math.min(h.w + 0.2, 3), 0.5, 0.024, { es: 'ENTRADA DE COCHES', ar: t.arabe, fondo: '#2f4f66', tinta: '#f0ead8', letra: 'palo', parte: 0.6 }); if (!M.lod) C.placa(M, Math.min(w - 0.24, h.x + h.w + 0.24), 1.75, 0.3, 0.4, 0.022, 'no aparcar', (g, W, H) => { C.escribe(g, 'SE RUEGA', 3, H * 0.1, W - 6, H * 0.22, 'fina', '#8d2f28'); C.escribe(g, 'NO', 3, H * 0.36, W - 6, H * 0.28, 'palo', '#8d2f28'); C.escribe(g, 'APARCAR', 3, H * 0.68, W - 6, H * 0.22, 'fina', '#8d2f28') }, { fondo: '#f1ecdd' }) }
+  if (portones.length) { const h = portones[0]; C.letrero(M, h.x + h.w / 2, 3.55, Math.min(h.w + 0.2, 3), 0.5, 0.024, { es: 'ENTRADA DE COCHES', ar: 'مدخل السيارات', fondo: '#2f4f66', tinta: '#f0ead8', letra: 'grotesca', letraAr: 'ruqa', parte: 0.6 }); if (!M.lod) C.placa(M, Math.min(w - 0.24, h.x + h.w + 0.24), 1.75, 0.3, 0.4, 0.022, 'no aparcar', (g, W, H) => { C.escribe(g, 'SE RUEGA', 3, H * 0.1, W - 6, H * 0.22, 'fina', '#8d2f28'); C.escribe(g, 'NO', 3, H * 0.36, W - 6, H * 0.28, 'palo', '#8d2f28'); C.escribe(g, 'APARCAR', 3, H * 0.68, W - 6, H * 0.22, 'fina', '#8d2f28') }, { fondo: '#f1ecdd' }) }
   C.bandera(M, 0.2, 3.35, 0.66, 0.66, { texto: 'rueda', disco: true, fondo: '#f0ead8', sale: 0.2, pinta: rueda })
   C.farolito(M, f / 2, 3.3, 0.4)
   return { alto, luces: [[f / 2, 3.1, 0.45, 0.8], [f / 2, 2.6, -0.8, 1], ...portones.slice(0, 1).map(h => [h.x + h.w / 2, 2.8, -1, 0.9])] }

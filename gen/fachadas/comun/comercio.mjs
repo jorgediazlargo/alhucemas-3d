@@ -3,6 +3,7 @@
 import { Malla, azar as siembra } from '../../malla.mjs'
 import { mezcla } from '../../piezas.mjs'
 import * as Piezas from '../../piezas.mjs'
+import { TIPO, ARABE, fuentes } from '../../rotulista/tipos.mjs'
 
 export const CAL = ['#f6f1e5', '#f3eee2', '#f5f2ea', '#f2ead8']
 export const CARPINTERIA = ['#4c6652', '#5b7480', '#5a4030', '#6a5136', '#3f5a58']
@@ -112,7 +113,7 @@ export function tienda (M, x0, x1, y1, { y0 = 0.1, fondo = 1.5, genero = 'latas'
   M.cuad([x0, y0, f], [x1, y0, f], [x1, y1, f], [x0, y1, f]); M.cuad([x0, y0, z], [x0, y0, f], [x0, y1, f], [x0, y1, z]); M.cuad([x1, y0, f], [x1, y0, z], [x1, y1, z], [x1, y1, f]); M.cuad([x0, y1, f], [x1, y1, f], [x1, y1, z], [x0, y1, z])
   M.mat('losa', suelo).cuad([x0, y0, z], [x1, y0, z], [x1, y0, f], [x0, y0, f])
   const n = Math.max(1, Math.round((x1 - x0) / 1.6)); const h = Math.min(2.3, y1 - y0 - 0.3); const a = (x1 - x0) / n
-  for (let i = 0; i < n; i++) { const v = Math.floor(azar() * 3); M.rotulo(genero + v, x0 + a * (i + 0.5), y0 + 0.25 + h / 2, Math.min(a, 1.6) - 0.06, h, f + 0.03, { que: genero, v, pinta: (g, w, H) => (ESTANTE[genero] || ESTANTE.latas)(g, w, H, siembra(genero + v)) }) }
+  for (let i = 0; i < n; i++) { const v = Math.floor(azar() * 3); M.rotulo(genero + v, x0 + a * (i + 0.5), y0 + 0.25 + h / 2, Math.min(a, 1.6) - 0.06, h, f + 0.03, { que: genero, v, molde: 1, pinta: (g, w, H) => (ESTANTE[genero] || ESTANTE.latas)(g, w, H, siembra(genero + v)) }) }
   if (mostrador) { const [p, q, col] = mostrador; M.mat('madera', col || '#e6e1d4').caja(p, y0, f + 0.35, q, y0 + 0.95, f + 0.7, 'tb'); M.mat('losa', '#d8d2c6').caja(p - 0.04, y0 + 0.95, f + 0.3, q + 0.04, y0 + 1, f + 0.76, 'tb') }
 }
 const baldas = (g, w, h, n, fondo = '#6f5638', tabla = '#a98a5e') => { g.fillStyle = fondo; g.fillRect(0, 0, w, h); const l = []; for (let i = 0; i < n; i++) { const y = h * (i + 1) / n; g.fillStyle = tabla; g.fillRect(0, y - h * 0.018, w, h * 0.018); l.push([y - h * 0.018, h / n - h * 0.018]) } g.fillRect(0, 0, w * 0.03, h); g.fillRect(w * 0.97, 0, w * 0.03, h); return l }
@@ -169,9 +170,9 @@ function trazo (M, p, g, z) { // línea quebrada con grosor, a inglete
 }
 const hex = c => '#' + c.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
 export const enCal = c => hex(mezcla(c, '#6e675a', 0.06)) // color de placa que se confunde con la cal de alrededor
-const FU = { palo: ['Bebas', 400], cursiva: ['Lobster', 400], fina: ['Josefin', 600], romana: ['Basker', 700], deco: ['Lime', 400], pluma: ['Oleo', 400], arabe: ['Kufi', 600], naskh: ['Amiri', 700], maquina: ['Elite', 400] }
+const FU = Object.fromEntries(Object.entries(TIPO).map(([k, q]) => [k, [q[1], q[2]]]))
 export function escribe (g, t, x, y, w, h, letra, tinta, sombra) { // centra t en la caja (x,y,w,h) lo más grande que quepa
-  const [f, p] = FU[letra]; const ar = letra === 'arabe' || letra === 'naskh'; const til = !ar && /[ÁÉÍÓÚÑÜ]/.test(t); let s = h * (letra === 'palo' ? 1.15 : ar ? 0.78 : 0.95) * (til ? 0.86 : 1); // con tilde hace falta aire arriba
+  fuentes(); const [f, p] = FU[letra]; const ar = ARABE.has(letra); const til = !ar && /[ÁÉÍÓÚÑÜ]/.test(t); let s = h * (letra === 'palo' ? 1.15 : ar ? 0.78 : 0.95) * (til ? 0.86 : 1); // con tilde hace falta aire arriba
   g.font = `${p} ${s}px ${f}`; const m = g.measureText(t).width; if (m > w) { s *= w / m; g.font = `${p} ${s}px ${f}` }
   g.textAlign = 'center'; g.textBaseline = 'middle'; const cy = y + h / 2 + s * ((letra === 'palo' ? 0.06 : ar ? 0.02 : 0.07) + (til ? 0.05 : 0)); if (sombra) { g.fillStyle = sombra; g.fillText(t, x + w / 2 + s * 0.055, cy + s * 0.055) } g.fillStyle = tinta; g.fillText(t, x + w / 2, cy)
 }

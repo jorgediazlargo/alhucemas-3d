@@ -16,6 +16,7 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
 - La gente, los coches, los puestos, las barcas y dónde estaba cada uno.
 - Las clases de árboles y dónde estaba cada uno, salvo los que se reconocen en las fotos.
 - Qué tiendas seguían abiertas en 1965 y algunos rótulos. Los nombres de comercios salen de fotos y recuerdos de distintas épocas.
+- Los letreros: la letra, el árabe y las chapas de anuncio están redibujados a ojo mirando las fotos. En las tiendas que no salen en ninguna, el letrero y los avisos de la puerta son inventados, con palabras y maneras de la época.
 - Las placas de las calles: ni su forma ni su texto salen de una foto. Llevan el nombre marroquí de hoy.
 - El templete del parque: se ve en fotos de los años cincuenta y no sabemos si seguía en 1965.
 - Los sonidos.
@@ -74,7 +75,7 @@ Esto es una recreación, no un documento. Se ha hecho con todo el cuidado posibl
   - [asphalt_04](https://polyhaven.com/a/asphalt_04)
   - [concrete_floor_01](https://polyhaven.com/a/concrete_floor_01)
   - [Ground103](https://ambientcg.com/view?id=Ground103)
-- Letras: Oleo Script, Josefin Sans, Bebas Neue, Lobster, Libre Baskerville, Limelight, Special Elite, Amiri y Noto Kufi Arabic (SIL Open Font License o Apache 2.0).
+- Letras: Oleo Script, Josefin Sans, Bebas Neue, Lobster, Libre Baskerville, Limelight, Special Elite, Staatliches, Bevan, Alfa Slab One, League Gothic, Oswald, Anton, Jockey One, Yellowtail, Damion, Playball, Racing Sans One, Federo, Amiri, Noto Kufi Arabic, Aref Ruqaa, Rakkas y Lalezar (SIL Open Font License o Apache 2.0).
 - Programas: [three.js](https://threejs.org), [meshoptimizer](https://github.com/zeux/meshoptimizer), [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) y [fflate](https://github.com/101arrowz/fflate), licencia MIT.
 
 ### Modelos de otros autores

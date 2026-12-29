@@ -1,5 +1,6 @@
 // Casa Navazo (foto 77): almacén de una planta en esquina, cierres metálicos con montante calado, alero fino, hierros de toldo en V y rótulo pintado en el muro.
 import * as C from './comun/comercio.mjs'
+import { letras } from '../rotulista/letras.mjs'
 export const id = 'navazo'; export const tipo = 'comercio'; export const ancho = [6, 13]; export const plantas = [1, 1]
 export const TEXTOS = { nombre: 'CASA NAVAZO' }
 
@@ -20,7 +21,7 @@ export function fachada (M, { w, azar, textos }) {
   if (!M.lod) for (let i = 0; i < n; i++) { const x = i < n - 1 ? (X[i] + X[i + 1]) / 2 : X[i] + w / n / 2 - 0.42; if (x > w - 0.3) continue; M.mat('metal', '#4b4943').tubo([[x - 0.32, 3.85, 0.03], [x, 2.35, 0.09], [x + 0.32, 3.85, 0.03]], 0.014, 4); M.caja(x - 0.05, 2.32, 0, x + 0.05, 2.38, 0.11, 't') }
   // alero fino con canto oscuro
   M.mat('cal', cal).caja(0, 4.06, 0, w, 4.16, 0.42, 't'); if (!M.lod) { M.caja(0, 3.98, 0, w, 4.06, 0.12, 'ta'); M.mat('metal', '#4d4a45').caja(0, 4.13, 0.42, w, 4.18, 0.45, 't') }
-  const L = Math.min(w - 0.7, 6.4 * Math.max(1, Math.min(1.25, w / 9))); C.pintado(M, t.nombre, w / 2, 3.46, L, 0.5, { tinta: C.de(azar, ['#5f6160', '#56606b', '#6b5a50']), grosor: 0.22 })
+  const L = Math.min(w - 0.7, 6.4 * Math.max(1, Math.min(1.25, w / 9))); letras(M, t.nombre, w / 2, 3.48, L, 0.6, { letra: 'bloque', aire: 0.14, tinta: C.de(azar, ['#5f6160', '#56606b', '#6b5a50']), fondo: cal, ancha: 1.9, gasta: 0.2, azar: adorno })
   // tubería y bote de cables de la esquina
   if (!M.lod) { M.mat('metal', '#3a3835'); M.caja(0.1, 2.6, 0, 0.22, 2.95, 0.12, 't'); M.caja(0.12, 3.3, 0, 0.2, 3.5, 0.16, 't') } C.farolito(M, w / 2 - L * 0.095, 3.86, 0.36)
   return { alto, luces: [[w / 2, 3.7, 0.5, 0.8], ...(una >= 0 ? [[X[una], 2.4, -0.8, 0.9]] : [])] }

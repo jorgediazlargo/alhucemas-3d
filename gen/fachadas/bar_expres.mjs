@@ -1,5 +1,8 @@
 // Bar Exprés (foto 75): zócalo oscuro muy alto, huecos altos seguidos, dos toldos con el nombre en el faldón y balcón macizo volado en la planta alta.
 import * as C from './comun/comercio.mjs'
+import { letras } from '../rotulista/letras.mjs'
+import { adorna } from '../rotulista/puerta.mjs'
+import { dado } from './_vivienda.mjs'
 export const id = 'bar_expres'; export const tipo = 'comercio'; export const ancho = [5.5, 11]; export const plantas = [1, 2]
 export const TEXTOS = { nombre: 'BAR EXPRÉS', arabe: 'بار إكسبريس', subtitulo: 'BAR EXPRÉS' }
 
@@ -19,7 +22,8 @@ export function fachada (M, { w, plantas = 2, P, azar, textos }) {
   // toldos
   const k = w > 6.6 ? 2 : 1; const g = 0.4; const L = (w - 0.4 - g * (k - 1)) / k; const vu = C.entre(azar, 1.5, 1.8); for (let i = 0; i < k; i++) C.toldo(M, 0.2 + (L + g) * i, 3.32, L, vu, { caida: 0.85, faldon: 0.3, color: lona[0], raya: lona[1], ancho: 0.62, letras: t.subtitulo })
   // rótulo sobre los toldos, bandera y luces
-  C.letrero(M, w > 6.6 ? Math.max(1.9, w * 0.3) : w / 2, 3.82, 3, 0.8, 0.022, { es: t.nombre, ar: t.arabe, letra: 'romana', letraAr: 'naskh', reparto: 'pila', fondo: C.enCal(cal), tinta: '#2a2623' })
+  { const x = w > 6.6 ? Math.max(1.9, w * 0.3) : w / 2; const e = { tinta: '#2a2623', fondo: cal, azar: adorno }; letras(M, t.arabe, x, 4.24, 2.1, 0.34, { ...e, letra: 'ruqa', ancha: 1.2 }); letras(M, t.nombre, x, 3.76, Math.min(w - 0.6, 3.3), 0.46, { ...e, letra: 'egipcia', sombra: '#a79a84', ancha: 1.3 }) }
+  if (!M.lod) adorna(M, { H, x0: 0.06, x1: w - 0.06, ramo: 'bar', R: dado(adorno), azar: adorno, r: { manera: 'pared', fondo: '#ece4d0', tinta: '#7c2a20' }, cal, alto: 2.6, cuanto: 0.75 })
   C.bandera(M, w - 0.22, 3.75, 0.7, 0.42, { texto: 'cafe helados', fondo: '#2f5a50', pinta: (q, W, h) => { C.escribe(q, 'CAFÉ', W * 0.1, h * 0.08, W * 0.8, h * 0.5, 'romana', '#f3ead2'); C.escribe(q, 'HELADOS', W * 0.1, h * 0.62, W * 0.8, h * 0.28, 'fina', '#f3ead2') } })
   if (plantas > 1) { // forjado volado con antepecho de obra
     M.mat('cal', cal).caja(0, y1 - 0.14, 0, w, y1, 0.12, 't')

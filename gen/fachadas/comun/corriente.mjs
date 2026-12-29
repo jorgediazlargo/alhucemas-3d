@@ -5,7 +5,10 @@ import * as K from './centro.mjs'
 import * as C from './comercio.mjs'
 import { CAL, PAST } from '../_base.mjs'
 import { RAMO } from '../tienda_generica.mjs'
+import { rotula } from '../../rotulista/rotula.mjs'
+import { adorna as pega } from '../../rotulista/puerta.mjs'
 
+const tope = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v))
 export function casa (M, { w, plantas = 1, P, azar: r, textos }, e = {}) {
   const de = l => l[Math.floor(r() * l.length)]; const en = (a, b) => a + (b - a) * r(); const cal0 = r() < 0.15 ? (de(PAST), null) : de(CAL); r(); r(); r(); r() // pared, zócalo, carpintería, alto del zócalo y cenefa de la versión anterior
   const H0 = en(...(e.h0 || [3.6, 4])); const H1 = en(3.15, 3.35); const alto = H0 + (plantas - 1) * H1 + 0.25
@@ -43,12 +46,14 @@ export function casa (M, { w, plantas = 1, P, azar: r, textos }, e = {}) {
     H.forEach((h, i) => { K.ventana(M, h, R, `${k}-${i}`, { color: carp, lam, zoc: h.b ? 0.62 : 0, cierra: 0.36 }); if (h.b && altos !== 'corrido') K.barandal(M, h.x - (altos === 'haces' ? 0.02 : 0.24), h.y, h.w + (altos === 'haces' ? 0.04 : 0.48), altos === 'haces' ? 0 : 0.5, { losa: K.BLANCO }); if (!h.b) V.alfeizar(M, h); adorna(h, 1); if (R.si(0.12, 'mt', k, i)) V.macetas(M, h.x + h.w / 2, h.y, altos === 'haces' || !h.b ? -0.03 : 0.3, R, i, { ancho: 0.6 }) })
     if (altos === 'corrido') { K.barandal(M, 0.3, y, w - 0.6, 0.62, { cada: 0.2, losa: K.BLANCO, mensulas: false }) }
   })
-  if (tienda && textos?.nombre) { // rótulo pintado en la cal, o tabla
-    const t = textos.nombre; const lw = Math.min(w - 0.8, Math.max(2, t.length * 0.27)); const q = R('rot'); const tabla = q > 0.74; const f = R.de([['#e6dec9', '#7a3a33'], ['#40594f', '#ece5d2'], ['#3b5068', '#ece8da'], ['#e6e1d3', '#3b5068']], 'tabla'); const y = H0 - 0.4
-    M.rotulo(t, w / 2, y, lw, 0.42, tabla ? 0.05 : 0.022, { letra: R.de(['palo', 'romana', 'fina', 'palo'], 'letra'), fondo: tabla ? f[0] : color ? '#efeae0' : C.enCal(muro[1]), tinta: tabla ? f[1] : R.de(['#2b2a28', '#2b2a28', '#33475c', '#6b332c'], 'tinta'), marco: tabla ? f[1] : color ? '#8f8676' : undefined }); if (tabla && !M.lod) M.mat('madera', f[0]).caja(w / 2 - lw / 2 - 0.03, y - 0.24, 0, w / 2 + lw / 2 + 0.03, y + 0.24, 0.03, 't')
+  const enPeto = tienda && textos?.nombre && plantas === 1 && w > 3.4 && R.si(0.45, 'peto') // el nombre en el peto (39, 47, 101)
+  if (tienda && textos?.nombre) { // rótulo del pintor de letreros, encima de su local
+    const [a, b] = [B[l0], B[l0 + nl - 1]]; const c = tope((a.x + b.x + b.w) / 2, 1.8, w - 1.8); const an = Math.min(w - 0.4, enPeto ? 6.4 : Math.max(3.3, b.x + b.w - a.x + 0.7)); const x0 = tope(c - an / 2, 0.2, w - 0.2 - an); const x1 = x0 + an; const ro = C.siembra(1 + Math.floor(R('rotulo') * 1e9)); const ramo = textos.ramo || 'ultramarinos'
+    const ban = R.si(0.25, 'bande'); const r = rotula(M, { x0, x1: ban && !enPeto ? Math.min(x1, w - 0.55) : x1, ...(enPeto ? { y0: alto + 0.16, y1: alto + 0.8, manera: R.si(0.25, 'pet') ? 'bulto' : 'pared' } : { y0: Math.max(3.24, H0 - 0.74), y1: H0 - 0.17 }), cal: muro[1], t: textos, ramo, R, azar: ro })
+    const [p, q] = [Math.max(0.05, a.x - 0.75), Math.min(w - 0.15, b.x + b.w + 0.75)]; pega(M, { H: B.filter(h => h.x + h.w > p && h.x < q), x0: p, x1: q, ramo, R, azar: ro, r, cal: muro[1], alto: R.si(0.66, 'toldo') && !cerrada ? 2.36 : 2.95, banderola: ban ? [Math.min(w - 0.16, x1 + 0.12), Math.max(3.55, H0 - 0.45)] : null, puerta: cerrada ? a : null })
   }
-  P.cornisa(M, [[0, 0], [w, 0]], alto - 0.2, { sale: R.entre(0.14, 0.26, 'cor'), alto: 0.22, color: K.BLANCO }); K.pretil(M, R, w, alto, pre, muro)
-  if (!M.lod) { if (R.si(0.35, 'baj')) V.bajante(M, w - 0.1, 0.1, alto - 0.15); if (R.si(0.4, 'cab')) V.cable(M, 0.02, w - 0.02, H0 - 0.68, R, 0) }
+  P.cornisa(M, [[0, 0], [w, 0]], alto - 0.2, { sale: R.entre(0.14, 0.26, 'cor'), alto: 0.22, color: K.BLANCO }); if (enPeto) { M.mat(...muro); V.peto(M, 0, w, alto, alto + 0.95, 0.2); M.mat('cal', K.BLANCO).caja(-0.02, alto + 0.95, -0.25, w + 0.02, alto + 1.02, 0.06, '') } else K.pretil(M, R, w, alto, pre, muro)
+  if (!M.lod) { if (R.si(0.35, 'baj')) V.bajante(M, w - 0.1, 0.1, alto - 0.15); if (R.si(0.4, 'cab')) V.cable(M, 0.02, w - 0.02, tienda ? H0 - 0.15 : H0 - 0.68, R, 0) }
   if (traza === 'llagas') { const y1 = tienda ? 2.9 : H0 - 0.3; K.llagas(M, w, zy, y1, B, muro); A.forEach((H, k) => K.llagas(M, w, H0 + 0.1 + k * H1, alto - 0.2 - (A.length - 1 - k) * H1, H, muro, 0.5)) }
   K.regueros(M, R, [...N.map(i => [m + paso * (i + 0.94), alto - 0.2, 0.75]), ...[...B, ...A.flat()].filter(h => h.t ? h.t === 'ventana' : !h.b).flatMap(h => [[h.x + 0.01, h.y - 0.06, 0.45], [h.x + h.w - 0.1, h.y - 0.06, 0.45]])].filter(q => q[0] < w - 0.15), muro)
   K.patina(M, v0, R, alto - 0.6, alto + pre + 0.3); K.patina(M, v0, R, zy - 0.02, zy + 0.06, 0.07)

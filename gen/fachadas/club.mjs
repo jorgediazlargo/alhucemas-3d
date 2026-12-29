@@ -1,5 +1,6 @@
 // Club Deportivo y Hotel España (foto 176): dos plantas lisas, hilera de ventanas altas y estrechas, toldos corridos en el bajo y, a la derecha, portal del hotel en un paño llagueado.
 import * as C from './comun/comercio.mjs'
+import { letras } from '../rotulista/letras.mjs'
 export const id = 'club'; export const tipo = 'comercio'; export const ancho = [11, 21]; export const plantas = [2, 2]
 export const TEXTOS = { nombre: 'Club Deportivo', arabe: 'النادي الرياضي', subtitulo: 'HOTEL ESPAÑA', subarabe: 'فندق إسبانيا' }
 
@@ -22,11 +23,11 @@ export function fachada (M, { w, P, azar, textos }) {
   for (let i = 0; i < k; i++) i === rec ? C.toldoRecogido(M, 0.3 + (L + sep) * i, 3.55, L, { color: lona, brazos: 3 }) : C.toldo(M, 0.3 + (L + sep) * i, 3.62, L, 1.75, { caida: 0.95, faldon: 0.22, color: lona, costados: true })
   // portal del hotel
   C.balconera(M, ph, { color: mad, prof: 0.2 }); P.rejaPlana(M, ph.x + 0.06, ph.y + ph.h * 0.77, ph.w - 0.12, ph.h * 0.2, -0.13, { cada: 0.16 }); C.escalon(M, ph, 0.16, 0.2)
-  C.letrero(M, ph.x + ph.w / 2, 3.52, Math.min(2.7, hw - 0.8), 0.74, 0.024, { es: t.subtitulo, ar: t.subarabe, letra: 'palo', letraAr: 'naskh', reparto: 'pila', fondo: C.enCal(cal), tinta: '#4d4a45', sombra: '#cfc6b4' }); C.farolito(M, ph.x - 0.35, 2.75, 0.25)
+  { const x = ph.x + ph.w / 2; const L = Math.min(3, hw - 0.7); const e = { fondo: cal, azar: adorno, z: 0.03 }; letras(M, t.subarabe, x, 3.88, L * 0.7, 0.24, { ...e, letra: 'cartel', tinta: '#4d4a45' }); letras(M, t.subtitulo, x, 3.42, L, 0.4, { ...e, letra: 'negra', tinta: '#3d3a36', bulto: 0.06, ancha: 1.8, gasta: 0.05 }) } C.farolito(M, ph.x - 0.35, 2.75, 0.25)
   // planta alta
   for (const v of V) C.ventanal(M, v, { color: mad, persiana: azar() < 0.18 ? '#5b6458' : null, bajada: 0.5 }); C.ventanal(M, vh, { color: mad, hojas: 4 })
   // letras del club, foco y poste de cables
-  const cl = Math.min(5.2, cw * 0.55); M.rotulo(t.nombre, cw * 0.5, 7.42, cl, 0.72, 0.03, { letra: 'cursiva', fondo: C.enCal(cal), tinta: '#6d675c', sombra: '#d0c7b4', cuerpo: 0.86 }); if (!M.lod) M.rotulo(t.arabe, cw * 0.5, fin + 0.24, 1.7, 0.4, -0.05, { letra: 'arabe', fondo: '#efe9da', tinta: '#5a544a', cuerpo: 0.76 })
+  const cl = Math.min(5.2, cw * 0.55); letras(M, t.nombre, cw * 0.5, 7.4, cl * 1.1, 0.95, { letra: 'redondilla', tinta: '#4a453d', fondo: cal, z: 0.05, bulto: 0.05, azar: adorno, gasta: 0.05 }); if (!M.lod) M.rotulo(t.arabe, cw * 0.5, fin + 0.24, 1.7, 0.4, -0.05, { letra: 'cartel', fondo: '#efe9da', tinta: '#5a544a', cuerpo: 0.76 })
   if (!M.lod) { M.mat('metal', '#4a4d4b'); M.caja(cw * 0.5 - 0.88, fin, -0.12, cw * 0.5 + 0.88, fin + 0.46, -0.07, 'b'); M.tubo([[w - hw * 0.45, fin - 0.35, 0], [w - hw * 0.45, fin - 0.2, 0.3], [w - hw * 0.45, fin - 0.28, 0.42]], 0.014, 4); M.en(w - hw * 0.45, fin - 0.5, 0.44, 0, () => M.torno([[0.15, 0], [0.1, 0.12], [0.03, 0.2]], 8)); M.mat('madera', '#4a3b2e').caja(cw - 0.03, 3.3, 0.06, cw + 0.05, 5.5, 0.14, 't') }
   C.tuberia(M, 0.14, alto)
   return { alto, luces: [[cw * 0.28, 2.6, -0.6, 1.2], [cw * 0.72, 2.6, -0.6, 1.2], [cw / 2, 2.6, 1, 0.9], [ph.x - 0.35, 2.6, 0.35, 0.7]] }
