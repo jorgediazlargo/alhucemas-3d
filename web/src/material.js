@@ -189,12 +189,14 @@ export const mCopias = PARTES.map(p => crea({ INST: 1 }, {}, p)); export const m
 // Lo que está a más de 32 m se dibuja con otro programa que no sabe de churretes, tierra al pie ni vidrios: con uno solo la tarjeta reserva sitio para todo aunque no lo use
 const ligera = l => [crea({ ...l[0].defines, LEJANO: 1 }), ...l.slice(1)]; const mTodoL = ligera(mTodo); const mCopiasL = ligera(mCopias); const mCopiaL = mCopiasL[0]; const FINO = 32; const cambia = []
 // De noche no se ve ni un churrete ni el barro del pie, y es donde más aprieta la tarjeta (farolas, ventanas, estrellas): con el pueblo a oscuras se dibuja todo con programas que no saben de eso. Los mismos valen a cualquier hora para lo que se refleja en el mar
-const llanas = l => l.map((m, i) => crea({ ...m.defines, LLANO: 1 }, {}, PARTES[i])); const mTodoN = [...mTodo]; const mCopiasN = [...mCopias]; let alguna = false; let hayN = false; const SIN_N = sin('llanas')
+const llanas = l => l.map((m, i) => crea({ ...m.defines, LLANO: 1 }, {}, PARTES[i])); const mTodoN = [...mTodo]; const mCopiasN = [...mCopias]; const LISTAS = [[mTodoN, llanas(mTodo)], [mCopiasN, llanas(mCopias)]] /* se crean aquí aunque se preparen después: three dibuja por orden de creación, y las paredes tienen que ir antes que las hojas, la gente y el mar para taparlos */; let alguna = false; let hayN = false; const SIN_N = sin('llanas')
 export const deNoche = () => hayN && U.uNoche.value > 0.93
 export async function preparaLlanas (r, cam, turno = async () => {}) { // se preparan aparte y de una en una, cada una cuando lo dice `turno`: las doce a la vez paran la imagen un segundo. Mientras tanto se dibuja con las de siempre
   if (SIN_N) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(9), 3)); const espera = r.extensions.has('KHR_parallel_shader_compile')
-  for (const [lista, nuevas, copia] of [[mTodoN, llanas(mTodo)], [mCopiasN, llanas(mCopias), 1]]) for (let i = 0; i < nuevas.length; i++) { await turno(); const e = new T.Scene(); e.add(copia ? new T.InstancedMesh(g, nuevas[i], 1) : new T.Mesh(g, nuevas[i])); if (espera) await r.compileAsync(e, cam); lista[i] = nuevas[i]; alguna = true }
-  hayN = true
+  for (let i = 0; i < PARTES.length; i++) { // primero las paredes, que son las que cuestan: con ellas ya se puede dibujar la noche
+    for (const [lista, nuevas] of LISTAS) { await turno(); const e = new T.Scene(); e.add(lista === mCopiasN ? new T.InstancedMesh(g, nuevas[i], 1) : new T.Mesh(g, nuevas[i])); if (espera) await r.compileAsync(e, cam); lista[i] = nuevas[i]; alguna = true }
+    hayN = true
+  }
 }
 export function allana (e) { if (!alguna) return; for (const o of e.children) { if (!o.visible) continue; const m = o.material; const n = m === mTodo ? mTodoN : m === mCopias ? mCopiasN : m === mCopia ? mCopiasN[0] : null; if (n) { cambia.push(o, m); o.material = n } } } // después, repon()
 export function aligera (e, cam) { // justo antes de dibujar la escena; repon() la deja como estaba
