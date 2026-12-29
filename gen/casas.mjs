@@ -291,6 +291,16 @@ function cubo (M, c, altura, { P, azar, r, piso }) { // casilla suelta de una pl
     if (al() < 0.55 && w > 4) M.en(h.x + 0.55, s[1], 0, al() * 0, () => parra(M, Math.min(3.6, w - 0.6), 2.3, al)) // emparrado delante de la puerta
   })); M.mat('hormigon', '#c4beb2').poligono(c.p, y0 + alto)
 }
+// Cuerpo trasero en el corazón de una manzana (vista aérea de 1942): cocina, cuarto o cobertizo de cal con azotea pobre. No da a la calle: sólo se dibujan los lados que quedan al aire, con un par de huecos.
+function trasera2 (M, c, altura, { azar, r, piso }) {
+  const L = lados(c.p); const [y0, yb] = cotas(c, altura, piso); const pl = c.pl; const alto = pl > 1 ? 5.9 + r() * 0.4 : 2.7 + r() * 0.8; const al = azar(c.s + 9001); const pared = ['cal', ['#f1ece0', '#f6f1e6', '#e9e2d2', '#efe5cf'][Math.floor(al() * 4)]]; const car = CARP[Math.floor(r() * CARP.length)]; const fr = c.fr[0] ?? 0; const fase = al() * 40; const top = alto + 0.25 + al() * 0.45; const base = yb - y0
+  L.forEach((l, k) => { const w = largo(l); const t = tapado(c, l); if (t > y0 + top) return
+    enLado(M, l, y0, () => {
+      if (w < 2 || (M.lod && k !== fr)) M.mat(...pared).cuad([0, base, 0], [w, base, 0], [w, alto, 0], [0, alto, 0])
+      else BA.muro(M, w, { alto, top: alto, pl, pared, zoc: ['cal', '#cfc8b8', 0.35], S: suelos(l, y0, piso), base, car, al, s: fase + k * 9, puerta: k === fr, paso: 4.6, contra: false, vw: 0.7, vh: 0.95, tipo: 'persiana' })
+      M.mat(...pared).caja(0, alto, -0.18, w, top, 0, 'fb') }) })
+  M.mat('hormigon', ['#c4beb2', '#b9b2a4', '#cbb9a4'][Math.floor(al() * 3)]).poligono(c.p, y0 + alto)
+}
 // Emparrado: cuatro palos, travesaños y hojas de parra por encima
 function parra (M, a, v, al) {
   M.mat('corteza', '#8d7a64'); const y = 2.45; for (const x of [-a / 2, a / 2]) M.caja(x - 0.05, -0.3, v - 0.05, x + 0.05, y, v + 0.05, 'ab'); for (const x of [-a / 2, 0, a / 2]) M.caja(x - 0.035, y, 0, x + 0.035, y + 0.07, v + 0.25, 't'); for (const z of [0.6, 1.4, v]) M.caja(-a / 2 - 0.2, y + 0.07, z - 0.03, a / 2 + 0.2, y + 0.13, z + 0.03, 'id'); M.tubo([[-a / 2 + 0.15, -0.2, v - 0.1], [-a / 2 + 0.05, 1.2, v - 0.16], [-a / 2 + 0.2, y + 0.1, v - 0.1]], 0.045, 4)
@@ -316,8 +326,8 @@ function sigue (M, l, altura, h, color, { paso = 5, puerta = -1, pilar = 0, zoc 
   }
 }
 function solar (M, c, altura, { r }) {
-  if (r() < 0.2) return; const L = lados(c.p); const h = 1.7 + r() * 0.7; const col = r() < 0.6 ? ['cal', '#efe8d9'] : r() < 0.5 ? ['piedra', '#b9a88f'] : ['ladrillo', '#b09c8a']; const zoc = col[0] === 'cal' && r() < 0.7 ? '#97938b' : null; const car = CARP[Math.floor(r() * CARP.length)]; const k = r() * 100
-  for (const i of c.fr) { const w = largo(L[i]); sigue(M, L[i], altura, h, col, { paso: 3.6, zoc, porton: car, roto: s => (s * 7 + Math.floor(k)) % 4 === 0 ? 0.25 + (k % 1) * 0.5 : 0, puerta: i === c.fr[0] && w > 6 ? Math.floor(r() * Math.round(w / 3.6)) : -1 }) }
+  if (r() < 0.2 && !c.h) return; const L = lados(c.p); const h = c.h || 1.7 + r() * 0.7; const col = c.h ? ['piedra', '#b9a88f'] : r() < 0.6 ? ['cal', '#efe8d9'] : r() < 0.5 ? ['piedra', '#b9a88f'] : ['ladrillo', '#b09c8a']; const zoc = col[0] === 'cal' && r() < 0.7 ? '#97938b' : null; const car = CARP[Math.floor(r() * CARP.length)]; const k = r() * 100
+  for (const i of c.fr) { const w = largo(L[i]); sigue(M, L[i], altura, h, col, { paso: 3.6, zoc, porton: car, roto: s => (s * 7 + Math.floor(k)) % 4 === 0 ? 0.25 + (k % 1) * 0.5 : 0, puerta: i === c.fr[0] && w > 6 && !c.h ? Math.floor(r() * Math.round(w / 3.6)) : -1 }) }
 }
 function recinto (M, c, altura, { solo }) { const L = lados(c.p); L.forEach((l, i) => sigue(M, l, altura, 2.3, ['cal', '#f4f0e5'], { paso: PASO_R, pilar: 1, zoc: '#97938b', solo, puerta: i === 0 ? Math.floor(largo(l) / 9) : -1 })) }
 // Cuartel: la tapia que cierra un grupo de naves, con entrada, dos garitas, mástil, abrevadero y poyos en el patio. c.puerta: [lado, 0-1]; c.patio: [x,z] centro del patio; c.g: giro
@@ -341,7 +351,7 @@ function cementerio (M, c, altura, { r }) {
   const L = lados(c.p); L.forEach((l, i) => sigue(M, l, altura, 2.4, ['cal', '#f8f5ec'], { paso: 5, pilar: 1, puerta: i === 2 ? 5 : -1 })); const a = c.p[0]; const u = [(c.p[1][0] - a[0]), (c.p[1][1] - a[1])]; const v = [(c.p[3][0] - a[0]), (c.p[3][1] - a[1])]; const g = Math.atan2(nor(L[0])[0], nor(L[0])[1]); const nu = Math.round(Math.hypot(...u) / 3.1); const nv = Math.round(Math.hypot(...v) / 3.8)
   for (let i = 1; i < nu; i++) for (let j = 1; j < nv; j++) { if (r() < 0.3 || i === nu >> 1 || j === nv >> 1) continue; const s = i / nu; const t = j / nv; const x = a[0] + u[0] * s + v[0] * t; const z = a[1] + u[1] * s + v[1] * t; M.en(x, altura(x, z), z, g, () => { const h = 0.25 + r() * 0.3; M.mat(r() < 0.7 ? 'cal' : 'sillar', r() < 0.7 ? '#f3efe4' : '#c4baa8').caja(-0.45, -0.3, -1, 0.45, h, 1, 'b'); if (M.lod) return; M.mat('cal', '#f6f3ea').caja(-0.05, h, -0.95, 0.05, h + 0.95, -0.85, 'b'); M.caja(-0.28, h + 0.55, -0.95, 0.28, h + 0.66, -0.85) }) }
 }
-const TIPOS = { casa: vivienda, comercio: vivienda, vivienda, moro: vivienda, obrero: vivienda, nave, villa, cubo, solar, patio: () => {}, recinto, cementerio, cuartel }
+const TIPOS = { trasera: trasera2, casa: vivienda, comercio: vivienda, vivienda, moro: vivienda, obrero: vivienda, nave, villa, cubo, solar, patio: () => {}, recinto, cementerio, cuartel }
 
 // --- retoques de los solares antes de levantar nada ---
 // Recorta con una recta: se queda el lado donde n·p <= d. Cada lado guarda de cuál viene (-1: el corte).

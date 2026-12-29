@@ -51,12 +51,17 @@ C=json.load(open(REPO+'datos/calles.json'));MZ=json.load(open(REPO+'datos/manzan
 urb=unary_union([Polygon(m['p']).buffer(14) for m in MZ['man']]);ur=np.clip(desv(ras(urb),5),0,1)
 H=H*(1-ur)+desv(H,7)*ur
 H+=(1-ur)*np.clip(d/12-.5,0,1)*(r1*.55+ruido(55,8,2,True)*.9)*(1-pl)*(1-ras(MUELLE.buffer(20)))
+# --- los dos barrancos que bajan de la ciudad a la cala (vista aérea de 1942; foto 143)
+for l_,h_,w_b in (([(350,231),(368,236),(385,238),(410,225),(440,200),(470,180),(500,165)],11.5,13.),([(366,331),(382,320),(400,305),(425,280),(455,265),(480,260)],11.,12.5)):
+    BL=LineString(l_);T0=np.arange(0,BL.length,1.);Q_=np.array([[(p:=BL.interpolate(t)).x,p.y] for t in T0]);from scipy.spatial import cKDTree as K_
+    ds_,i_=K_(Q_).query(np.c_[X.ravel(),Z.ravel()],distance_upper_bound=60);ds_=ds_.reshape(X.shape);i_=np.minimum(i_,len(T0)-1).reshape(X.shape);t_=T0[i_]/BL.length
+    pr_=np.clip(t_/.28,0,1);pr_=pr_*pr_*(3-2*pr_)*np.clip((1-t_)/.38,0,1);H=H-np.where(ds_<60,h_*pr_*np.exp(-(ds_/(w_b*(1+.18*r1)))**2),0)
 # --- bancales de la cala (fotos 50 y 51)
 BAN=Polygon([(395,70),(455,40),(520,45),(548,70),(520,110),(505,190),(470,180),(462,250),(475,330),(560,400),(520,430),(440,400),(395,300),(385,180)])
 bm=desv(ras(BAN),3)*.85;st=1.9;q=H/st+r1*.12;fr=q-np.floor(q);Hb=(np.floor(q)+np.clip((fr-.62)/.38,0,1))*st-r1*.12*st+.35;H=H*(1-bm)+Hb*bm
 # --- el morro que mira al puerto: tajo de peña al pie, de 6 a 30 m de alto en unos 35 (fotos 147, 129 y 153)
 sb=lambda a,b,v:(lambda u:u*u*(3-2*u))(np.clip((v-a)/(b-a),0,1))
-PIE=[(672,-262),(700,-258),(722,-241),(742,-224),(764,-206),(778,-180),(777,-140),(780,-110),(789,-84),(794,-46)]
+PIE=[(672,-262),(700,-258),(720,-243),(738,-226),(748,-206),(757,-182),(753,-150),(758,-122),(774,-95),(780,-52)]
 dq=cv2.distanceTransform((~ras(LineString(PIE).buffer(1.5))).astype(np.uint8),cv2.DIST_L2,5)*PS;m=ras(Polygon(PIE+[(600,-46),(600,-262)]))
 fx=np.clip((-52-Z)/34,0,1)*np.clip((X-640)/56,0,1)*m;H=H+fx*(sb(1,30,dq)*(13+r1*4+r2*1.5)+(rc*5+r2*1.6)*sb(3,9,dq)*(1-sb(40,75,dq)))*(1-sb(46,125,dq))
 for x,z,r,f,k_ in((106,205,56,78,.95),(441,580,24,45,.6)): # el parque y la plaza del Rif piden suelo casi llano
@@ -124,6 +129,9 @@ s=3.6*F/PS;g=lambda A,s:nd.gaussian_filter(A,s,truncate=7)
 w=g(W,s)[::F,::F];v=g(V,s)[::F,::F];w2=g(W,s*3)[::F,::F];v2=g(V,s*3)[::F,::F];cal=np.where(w>1e-7,v/np.maximum(w,1e-12),v2/np.maximum(w2,1e-12))
 def tiende(base,cal,dist,sub=1.0,baj=.7):e=np.maximum(0,dist-1.0);return np.where(dist<60,cal+np.clip(base-cal,-e*baj,e*sub),base)
 H=tiende(base,cal,DE)
+for o in json.load(open(REPO+'datos/casas.json')): # las casillas de la ribera, cada una en su rellano cortado en la peña
+    if o.get('calle')=='Camino de la ribera':
+        g=Polygon(o['p']);m=ras(g.buffer(1.3));dd=cv2.distanceTransform((~m).astype(np.uint8),cv2.DIST_L2,5)*PS;k=DE[ras(g.buffer(3.2))].min();y=float(np.median(cal[m])+.25) if k<1.5 else float(np.percentile(H[m],35));H=np.where((dd<16)&(DE>.4),y+np.clip(H-y,-dd*.7,dd*2.1),H)
 # --- plataformas
 lug={};ESP={'hotel_mohamed_v':52.,'villa_roca':60.5,'quemado_club':2.1,'quemado_hotel':2.6}
 SIN={'florido','farola_rif','oriente','bar_oriente'} # en estos, y=0 es la calzada o se dice aparte

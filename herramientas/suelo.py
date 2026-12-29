@@ -54,7 +54,7 @@ for i,(k,g) in enumerate(cap):
     g=shapely.set_precision(g.simplify(.04),.02).buffer(0)
     if ya is not None:g=g.difference(ya)
     g=U([q for q in getattr(g,'geoms',[g]) if q.geom_type=='Polygon' and q.area>.6]);ya=g if ya is None else U([ya,g]);lim.append((k,g))
-nat=SUE.buffer(9).difference(OB).difference(OB.buffer(11).difference(SUE.buffer(.4))).difference(LineString(CANTIL).buffer(9).difference(SUE).buffer(.01)) # delante del cantil no hay monte: ahí va el muro
+nat=SUE.buffer(9).difference(OB).difference(OB.buffer(11).difference(SUE.buffer(.4)).difference(Point(800,-76).buffer(17))).difference(LineString(CANTIL).buffer(9).difference(SUE).buffer(.01)) # delante del cantil no hay monte: ahí va el muro. En la raíz del espigón la peña sí baja hasta el agua
 def curv(n): # cuánto se equivoca una malla de paso n*2 m
     o=cv2.resize(cv2.resize(cv2.GaussianBlur(H,(0,0),n*.4),(NX//n+1,NZ//n+1),interpolation=cv2.INTER_LINEAR),(NX,NZ),interpolation=cv2.INTER_LINEAR);return nd.maximum_filter(np.abs(o-H),n)
 ANI=[Polygon(p).buffer(3.4).exterior for p in QM['plataformas']]+[LineString([q[:2] for q in QM['escalera']]).buffer(2.3).exterior]
