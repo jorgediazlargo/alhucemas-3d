@@ -193,17 +193,17 @@ export function bandera (M, x, y, w, h, { sale = 0.12, texto, pinta, fondo = '#e
 }
 
 // ---- toldos y hierros ----
-export function toldo (M, x, y, w, vuelo = 1.5, { caida = 0.6, color = '#d9cda9', raya, faldon = 0.24, ondas = true, letras, ancho = 0.3, costados = false } = {}) { // (x,y) extremo izquierdo de arriba
+export function toldo (M, x, y, w, vuelo = 1.5, { caida = 0.6, color = '#d9cda9', raya, faldon = 0.24, ondas = true, letras, ancho = 0.3, costados = false, bajo } = {}) { // (x,y) extremo izquierdo de arriba; bajo: color del faldón si es otro
   const n = M.lod || !raya ? 1 : Math.min(11, Math.max(3, Math.round(w / ancho) | 1)); const c0 = M.lod && raya ? mezcla(color, raya, 0.45) : color; const zf = vuelo; const yf = y - caida
   for (let i = 0; i < n; i++) {
     const a = x + w * i / n; const b = x + w * (i + 1) / n; M.mat('tela', raya && i % 2 ? raya : c0); const p = [[a, yf, zf], [b, yf, zf], [b, y, 0.04], [a, y, 0.04]]; M.cuad(...p); M.cuad(p[1], p[0], p[3], p[2])
     if (M.lod) { M.cuad([a, yf - faldon, zf], [b, yf - faldon, zf], p[1], p[0]); continue }
-    const m = raya ? 1 : Math.min(8, Math.max(4, Math.round(w / 0.62))); for (let j = 0; j < m; j++) { const s = a + (b - a) * j / m; const t = a + (b - a) * (j + 1) / m; const q = ondas ? [[s, yf - faldon * 0.72, zf], [(s + t) / 2, yf - faldon, zf], [t, yf - faldon * 0.72, zf], [t, yf, zf], [s, yf, zf]] : null; if (q) { M.cuad(q[0], q[2], q[3], q[4]); M.tri(q[0], q[1], q[2]); M.tri(q[2], q[1], q[0]); M.cuad(q[2], q[0], q[4], q[3]) } else { const r = [[s, yf - faldon, zf], [t, yf - faldon, zf], [t, yf, zf], [s, yf, zf]]; M.cuad(...r); M.cuad(r[1], r[0], r[3], r[2]) } }
+    if (bajo) M.mat('tela', bajo); const m = raya ? 1 : Math.min(8, Math.max(4, Math.round(w / 0.62))); for (let j = 0; j < m; j++) { const s = a + (b - a) * j / m; const t = a + (b - a) * (j + 1) / m; const q = ondas ? [[s, yf - faldon * 0.72, zf], [(s + t) / 2, yf - faldon, zf], [t, yf - faldon * 0.72, zf], [t, yf, zf], [s, yf, zf]] : null; if (q) { M.cuad(q[0], q[2], q[3], q[4]); M.tri(q[0], q[1], q[2]); M.tri(q[2], q[1], q[0]); M.cuad(q[2], q[0], q[4], q[3]) } else { const r = [[s, yf - faldon, zf], [t, yf - faldon, zf], [t, yf, zf], [s, yf, zf]]; M.cuad(...r); M.cuad(r[1], r[0], r[3], r[2]) } }
   }
   if (M.lod) return
   if (costados) { M.mat('tela', color); for (const a of [x, x + w]) { M.tri([a, yf, zf], [a, y, 0.04], [a, yf, 0.04]); M.tri([a, yf, 0.04], [a, y, 0.04], [a, yf, zf]) } }
   M.mat('metal', '#5b5a54'); M.caja(x - 0.05, y - 0.02, 0, x + w + 0.05, y + 0.06, 0.08, 't'); M.caja(x, yf - 0.015, zf - 0.035, x + w, yf + 0.012, zf - 0.008, ''); for (const a of [x + 0.04, x + w - 0.04]) M.tubo([[a, y - caida - 0.75, 0.02], [a, yf - 0.01, zf - 0.03]], 0.013, 4)
-  if (letras) M.rotulo(letras, x + w / 2, yf - faldon * 0.36, w * 0.62, faldon * 0.64, zf + 0.022, { letra: 'romana', fondo: typeof color === 'string' ? color : '#d9cda9', tinta: raya || '#5b3a2a', cuerpo: 0.8 })
+  if (letras) M.rotulo(letras, x + w / 2, yf - faldon * 0.36, w * 0.62, faldon * 0.64, zf + 0.022, { letra: bajo ? 'grotesca' : 'romana', fondo: bajo || (typeof color === 'string' ? color : '#d9cda9'), tinta: raya || (bajo ? '#2f2a26' : '#5b3a2a'), cuerpo: 0.8 })
 }
 export function toldoRecogido (M, x, y, w, { color = '#cdbf98', brazos = 3, largo = 1.6 } = {}) { // barra del toldo enrollado y tijeras colgando (foto 39)
   if (M.lod) return; M.mat('metal', '#5e4a38').caja(x, y - 0.03, 0.2, x + w, y + 0.03, 0.26, ''); M.mat('tela', color).tubo([[x + 0.05, y + 0.07, 0.17], [x + w - 0.05, y + 0.07, 0.17]], 0.055, 6, { tapas: true })

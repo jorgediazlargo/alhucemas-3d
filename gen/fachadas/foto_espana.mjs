@@ -1,7 +1,6 @@
-// Foto España (J. Lacalle): rótulo de azulejo de 1927-28. La casa es la de la esquina de la foto 157: zócalo de placas, cierres enrollables sobre el zócalo, balcones con machón de obra y paño calado.
+// Foto España (J. Lacalle): rótulo de azulejo de 1927-28; no se sabe en qué calle estaba. La casa es la de la esquina de la foto 157, que en la foto es una tienda de bebidas (bebidas.mjs): zócalo de placas, cierres enrollables sobre el zócalo, balcones con machón de obra y paño calado.
 import * as C from './comun/comercio.mjs'
 import { letras } from '../rotulista/letras.mjs'
-import { vertical } from '../rotulista/rotula.mjs'
 import { chapa, aviso } from '../rotulista/chapas.mjs'
 export const id = 'foto_espana'; export const tipo = 'comercio'; export const ancho = [5.8, 9]; export const plantas = [2, 3]
 export const TEXTOS = { nombre: 'FOTO ESPAÑA', arabe: 'تصوير', subtitulo: 'J. LACALLE · FOTÓGRAFO' }
@@ -19,15 +18,15 @@ export function fachada (M, { w, plantas = 2, P, azar, textos }) {
     const m = Math.round((w - x0 + 0.15) / 0.95); const p = (w - x0 + 0.15) / m; for (let i = 0; i < m; i++) M.mat('revoco', C.de(adorno, [zoc, zoc, '#85877f'])).caja(x0 - 0.15 + p * i + 0.006, -1, 0, x0 - 0.15 + p * (i + 1) - 0.006, 1.08, 0.05, 'tb')
     M.mat('revoco', '#b9b7ae').caja(x0 - 0.19, 1.08, 0, w, 1.17, 0.09, 't')
   }
-  const cerradas = azar() < 0.3; C.tienda(M, x0 - 0.1, w - 0.2, 3.1, { genero: 'fotos', azar: adorno, fondo: 1.2, y0: 0.9, color: '#c9bb9f' })
+  const cerradas = azar() < 0.3 || t.bebidas; C.tienda(M, x0 - 0.1, w - 0.2, 3.1, { genero: 'fotos', azar: adorno, fondo: 1.2, y0: 0.9, color: '#c9bb9f' })
   E.forEach((e, i) => { const b = cerradas ? 0.9 : C.de(azar, [0.12, 0.12, 0.3]); C.oscuro(M, e, '#4a463f'); C.cierre(M, e, { color: hier, baja: b, z: -0.1 }); if (M.lod || b > 0.5) return
     M.mat('tela', C.de(adorno, ['#7a2f2c', '#3f5a63', '#b8ab8c'])).cuad([e.x, e.y, -0.18], [e.x + e.w, e.y, -0.18], [e.x + e.w, e.y + 0.14, -0.62], [e.x, e.y + 0.14, -0.62]) // peana inclinada con retratos
     const q = Math.max(3, Math.round(e.w / 0.42)); for (let j = 0; j < q; j++) { const x = e.x + e.w * (j + 0.5) / q; const h = C.entre(adorno, 0.26, 0.42); const v = Math.floor(adorno() * 4); C.placa(M, x, e.y + 0.12 + h / 2, h * 0.76, h, -0.34 - 0.1 * (j % 2), 'retrato' + v, retrato, { v }) } })
   C.puertaMadera(M, pu, { color: mad, prof: 0.18, montante: 0.42, abierta: azar() < 0.6 }); C.escalon(M, pu, 0.16, 0.16)
   // rótulo de azulejo
-  const cx = (x0 + w - 0.2) / 2; const L = Math.min(3.7, w - x0 - 0.3); azulejo(M, cx, 3.81, L, 0.72, t); C.liston(M, 0, w, 3.36, 3.42, 0.06, cal)
-  C.bandera(M, pu.x - 0.3 * k, 3.05, 0.6, 0.44, { texto: 'fotos carnet', fondo: '#f0e8d2', pinta: (q, W, h) => { C.escribe(q, 'Fotos', W * 0.08, h * 0.06, W * 0.84, h * 0.5, 'pincel', '#1f4b7c'); C.escribe(q, 'CARNET · BODAS', W * 0.08, h * 0.64, W * 0.84, h * 0.2, 'grotesca', '#8f2f2a') } })
-  chapa(M, 'carrete', pu.x + pu.w + 0.21, 2.3); aviso(M, 'SE REVELAN|CARRETES', pu.x + pu.w + 0.21, 1.72, 0.014, 0.03); vertical(M, 'LIQUEURS', w - 0.31, 3.05, { alto: 0.17, paso: 0.205, letra: 'grotesca', tinta: '#8f2f2a', fondo: cal, azar: adorno }) // la palabra, en la foto 157
+  const cx = (x0 + w - 0.2) / 2; const L = Math.min(3.7, w - x0 - 0.3); if (t.bebidas) t.bebidas(M, { x0, w, E, g, cal, azar: adorno }); else azulejo(M, cx, 3.81, L, 0.72, t); C.liston(M, 0, w, 3.36, 3.42, 0.06, cal)
+  if (!t.bebidas) C.bandera(M, pu.x - 0.3 * k, 3.05, 0.6, 0.44, { texto: 'fotos carnet', fondo: '#f0e8d2', pinta: (q, W, h) => { C.escribe(q, 'Fotos', W * 0.08, h * 0.06, W * 0.84, h * 0.5, 'pincel', '#1f4b7c'); C.escribe(q, 'CARNET · BODAS', W * 0.08, h * 0.64, W * 0.84, h * 0.2, 'grotesca', '#8f2f2a') } })
+  if (!t.bebidas) { chapa(M, 'carrete', pu.x + pu.w + 0.21, 2.3); aviso(M, 'SE REVELAN|CARRETES', pu.x + pu.w + 0.21, 1.72, 0.014, 0.03) }
   // planta alta
   const post = C.de(azar, ['#5b7480', '#54705c', '#6a5136']); for (const v of V) { if (v.b) { C.balconera(M, v, { color: post }); balcon(M, v.x + v.w / 2, v.y, Math.min(1.75, w / ej.length - 0.5), cal, V.length > 3 ? 0.3 : 0.15) } else { C.ventanal(M, v, { color: post, prof: 0.18 }); calado(M, v, cal) } }
   if (w > 6.6 && ej.length > 1) placaCalle(M, w - 0.36, y1 + 0.75)

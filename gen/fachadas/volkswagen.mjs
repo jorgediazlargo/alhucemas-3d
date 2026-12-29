@@ -2,6 +2,7 @@
 import * as C from './comun/comercio.mjs'
 import { letras } from '../rotulista/letras.mjs'
 import { adorna } from '../rotulista/puerta.mjs'
+import { pon } from '../rotulista/chapas.mjs'
 import { dado } from './_vivienda.mjs'
 export const id = 'volkswagen'; export const tipo = 'comercio'; export const ancho = [4.4, 12]; export const plantas = [1, 1]
 export const TEXTOS = { nombre: 'VOLKSWAGEN', arabe: 'إصلاح السيارات', subtitulo: 'MERCEDES-BENZ' }
@@ -23,7 +24,7 @@ export function fachada (M, { w, azar, textos }) {
   }
   // pilastras con remate de bola aplastada
   for (const x of [0, f - p]) { if (M.lod) { M.mat('cal', cal).caja(x, 1.2, -0.26, x + p, 4.9, 0.09, 'tb'); continue } M.mat('cal', cal).caja(x, 1.24, 0, x + p, 4.78, 0.09, 'tb'); M.mat('revoco', zoc).caja(x, -1, 0, x + p, 1.24, 0.12, 'tb'); M.mat('cal', cal).caja(x, 4.42, -0.26, x + p, 4.78, 0, 'bf'); M.caja(Math.max(0, x - 0.04), 4.78, -0.3, Math.min(w, x + p + 0.04), 4.87, 0.13, ''); M.en(x + p / 2, 4.87, -0.08, 0, () => M.torno([[0.14, 0], [0.09, 0.06], [0.17, 0.17], [0.12, 0.3], [0, 0.35]], 8)) }
-  const L = Math.min(f - 2 * p - 0.15, 4); { const e = { fondo: cal, azar: adorno, tinta: '#23272b' }; const flecha = (cresta - 4.42) * 0.42; const [u, d] = t.nombre.includes('|') ? t.nombre.split('|') : [t.nombre, t.subtitulo]; letras(M, t.arabe, f / 2, 4.76, L * 0.42, 0.24, { ...e, letra: 'ruqa', arco: flecha * 0.3 }); letras(M, u, f / 2, 4.3, L, 0.4, { ...e, letra: 'negra', arco: flecha, ancha: 1.9, sombra: '#b3a994' }); letras(M, d, f / 2, 3.79, L * 0.92, 0.26, { ...e, letra: 'grotesca', ancha: 1.6 }) }
+  const L = Math.min(f - 2 * p - 0.15, 4); { const e = { fondo: cal, azar: adorno, tinta: '#23272b' }; const [u, d] = t.nombre.includes('|') ? t.nombre.split('|') : [t.nombre, t.subtitulo]; letras(M, t.arabe, f / 2, 4.77, L * 0.4, 0.2, { ...e, letra: 'ruqa' }); letras(M, u, f / 2, 4.42, L * 0.66, 0.3, { ...e, letra: 'egipcia', aire: 0.16, ancha: 1 }); letras(M, d, f / 2, 3.98, L * 0.84, 0.3, { ...e, letra: 'maciza', aire: 0.03, ancha: 1.3 }); if (!M.lod) M.mat('liso', '#8f887a').cuad([f / 2 - L * 0.36, 4.19, 0.012], [f / 2 + L * 0.36, 4.19, 0.012], [f / 2 + L * 0.36, 4.205, 0.012], [f / 2 - L * 0.36, 4.205, 0.012]) }
   // puerta acristalada con hoja abierta y gradas
   C.tienda(M, Math.max(0.2, pu.x - 0.6), Math.min(f - 0.2, pu.x + pu.w + 0.6), 3.2, { genero: 'taller', azar: adorno, fondo: 1.8, y0: 0.36, color: '#cfc6b2', mostrador: [pu.x + pu.w * 0.45, pu.x + pu.w + 0.4, '#6f7a78'] }); C.oscuro(M, pu, '#3a4041')
   if (!M.lod) {
@@ -36,11 +37,12 @@ export function fachada (M, { w, azar, textos }) {
   // portones de taller: chapa de dos hojas o cierre enrollable a medio subir
   portones.forEach((h, i) => { const ab = i === 0 && azar() < 0.65; if (ab) C.tienda(M, h.x - 0.1, h.x + h.w + 0.1, 3.25, { genero: 'taller', azar: adorno, fondo: 2.4, y0: 0.03, color: '#b8ae9a', suelo: '#6d655b' }); C.cierre(M, h, { color: C.de(azar, ['#6f7d80', '#7b7a6c', '#5f7468']), baja: ab ? 0.14 : 1, z: -0.18 }); if (ab) C.oscuro(M, h); C.escalon(M, h, 0.03, 0.05, 0.3) })
   if (portones.length) { const h = portones[0]; C.letrero(M, h.x + h.w / 2, 3.55, Math.min(h.w + 0.2, 3), 0.5, 0.024, { es: 'ENTRADA DE COCHES', ar: 'مدخل السيارات', fondo: '#2f4f66', tinta: '#f0ead8', letra: 'grotesca', letraAr: 'ruqa', parte: 0.6 }); if (!M.lod) C.placa(M, Math.min(w - 0.24, h.x + h.w + 0.24), 1.75, 0.3, 0.4, 0.022, 'no aparcar', (g, W, H) => { C.escribe(g, 'SE RUEGA', 3, H * 0.1, W - 6, H * 0.22, 'fina', '#8d2f28'); C.escribe(g, 'NO', 3, H * 0.36, W - 6, H * 0.28, 'palo', '#8d2f28'); C.escribe(g, 'APARCAR', 3, H * 0.68, W - 6, H * 0.22, 'fina', '#8d2f28') }, { fondo: '#f1ecdd' }) }
-  C.bandera(M, 0.2, 3.35, 0.66, 0.66, { texto: 'rueda', disco: true, fondo: '#f0ead8', sale: 0.2, pinta: rueda })
+  C.bandera(M, 0.2, 3.35, 0.8, 1, { texto: 'taller aro', fondo: '#eeebe0', sale: 0.2, pinta: aro }); C.bandera(M, 0.2, 2.42, 0.5, 0.42, { texto: 'taller servicio', fondo: '#eeebe0', sale: 0.2, pinta: (g, W, H) => { g.strokeStyle = '#23272b'; g.lineWidth = H * 0.05; g.strokeRect(W * 0.06, H * 0.08, W * 0.88, H * 0.84); pon(g, 'SERVICE', W * 0.14, H * 0.24, W * 0.72, H * 0.52, 'grotesca', '#23272b') } })
   C.farolito(M, f / 2, 3.3, 0.4)
   return { alto, luces: [[f / 2, 3.1, 0.45, 0.8], [f / 2, 2.6, -0.8, 1], ...portones.slice(0, 1).map(h => [h.x + h.w / 2, 2.8, -1, 0.9])] }
 }
-function rueda (g, W, H) { const [x, y] = [W / 2, H / 2]; const c = (r, k) => { g.fillStyle = k; g.beginPath(); g.arc(x, y, r * H, 0, 7); g.fill() }; c(0.48, '#1d1d1d'); c(0.3, '#d7d1c0'); c(0.24, '#8d2f28'); c(0.09, '#e9e3d2'); g.fillStyle = '#e9e3d2'; for (let i = 0; i < 5; i++) { const a = i * 1.2566; g.beginPath(); g.arc(x + Math.cos(a) * H * 0.165, y + Math.sin(a) * H * 0.165, H * 0.03, 0, 7); g.fill() } }
+function aro (g, W, H) { // el rótulo blanco que sale de la pared en la foto: un aro con un pico debajo y unas palabras que no se leen
+  pon(g, 'إصلاح السيارات', W * 0.1, H * 0.04, W * 0.8, H * 0.2, 'ruqa', '#23272b'); const x = W * 0.42; const y = H * 0.53; const r = H * 0.19; g.strokeStyle = '#23272b'; g.lineWidth = H * 0.05; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.strokeRect(x - r * 0.4, y - r * 1.62, r * 0.8, r * 0.5); g.beginPath(); g.moveTo(x - r * 0.85, y + r * 1.05); g.lineTo(x, y + r * 1.95); g.lineTo(x + r * 0.85, y + r * 1.05); g.stroke(); pon(g, 'TALLER', W * 0.62, H * 0.78, W * 0.34, H * 0.1, 'grotesca', '#23272b') }
 function neumaticos (M, x, azar) { const n = 2 + Math.floor(azar() * 3); M.mat('goma'); for (let i = 0; i < n; i++) M.en(x - 0.02 * (i % 2), 0.17 * i, 0.44, 0, () => M.torno([[0.17, 0.02], [0.27, 0], [0.32, 0.085], [0.27, 0.17], [0.17, 0.15]], 10)) }
 export const vistas = [{ desde: [-3.4, 1.7, 9.4], a: [-2.2, 2.6, 0], fov: 48, hora: 13, foto: 133 }, { desde: [4, 1.6, 9], a: [0.6, 2.4, 0], fov: 58, hora: 11 }]
 export const { construye, luces } = C.monta(id, fachada, { w: 8.6, plantas: 1 })

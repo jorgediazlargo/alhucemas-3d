@@ -4,14 +4,14 @@ import { letras } from '../rotulista/letras.mjs'
 import { adorna } from '../rotulista/puerta.mjs'
 import { dado } from './_vivienda.mjs'
 export const id = 'bar_expres'; export const tipo = 'comercio'; export const ancho = [5.5, 11]; export const plantas = [1, 2]
-export const TEXTOS = { nombre: 'BAR EXPRÉS', arabe: 'بار إكسبريس', subtitulo: 'BAR EXPRÉS' }
+export const TEXTOS = { nombre: 'BAR EXPRES', arabe: 'بار اكسبريس', subtitulo: 'BAR EXPRES' }
 
 // Dónde va la terraza, en coordenadas de la fachada (x a lo ancho, z hacia la calle): mesas bajo los toldos, dejando libres dos puertas.
 export const terraza = w => { const n = Math.max(2, Math.min(5, Math.round(w / 1.9))); return Array.from({ length: n }, (_, i) => ({ x: +(w * (i + 0.5) / n).toFixed(2), z: i % 2 ? 1.95 : 1.35, sillas: i % 2 ? 2 : 3 })) }
 
 export function fachada (M, { w, plantas = 2, P, azar, textos }) {
   const adorno = C.hijo(azar)
-  const t = { ...TEXTOS, ...textos }; const cal = C.de(azar, C.CAL); const zoc = C.de(azar, ['#4b4440', '#544a42', '#3f4a50']); const mad = C.de(azar, ['#4c3a2c', '#5a4030', '#50604f']); const lona = C.de(azar, [['#efe6cf', '#7b6a58'], ['#efe6cf', '#9a4a3a'], ['#ece4d0', '#4f6f7f']])
+  const t = { ...TEXTOS, ...textos }; const cal = C.de(azar, C.CAL); const zoc = C.de(azar, ['#4b4440', '#544a42', '#3f4a50']); const mad = C.de(azar, ['#4c3a2c', '#5a4030', '#50604f']); const lona = C.de(azar, [['#e9e0c9', '#8b8172'], ['#e6dcc4', '#857a6c'], ['#ebe3cf', '#7f8482']])
   const n = Math.max(3, Math.round(w / 1.85)); const X = C.ejes(0.12, w - 0.12, n); const a = Math.min(1.22, w / n - 0.5); const H = X.map(x => ({ x: x - a / 2, y: 0.12, w: a, h: 2.68 })); const y1 = 4.72; const alto = plantas > 1 ? 7.75 : y1; const fin = alto + 0.62
   const m = plantas > 1 ? Math.max(2, Math.round(w / 2.7)) : 0; const V = C.ejes(0.2, w - 0.2, m).map((x, i) => i === (m >> 1) || m === 2 ? { x: x - 0.55, y: y1 + 0.02, w: 1.1, h: 2.3, b: 1 } : { x: x - 0.5, y: y1 + 0.85, w: 1, h: 1.45 })
   C.pared(M, w, [[-1, 1.42, 'revoco', zoc, 0.03], [1.42, fin, 'cal', cal]], [...H, ...V], { prof: 0.24, rel: [...(plantas > 1 ? [[y1 - 0.14, y1]] : []), [alto - 0.14, alto + 0.04]] }); C.peto(M, w, alto, fin, cal)
@@ -20,9 +20,9 @@ export function fachada (M, { w, plantas = 2, P, azar, textos }) {
   H.forEach((h, i) => { C.oscuro(M, h); const r = azar(); if (r < 0.3) C.balconera(M, h, { color: mad, prof: 0.14 }); else { C.hojaAbierta(M, h, { color: mad, lado: -1, cristal: true, ancho: 0.45 }); if (r > 0.55) C.hojaAbierta(M, h, { color: mad, lado: 1, cristal: true, ancho: 0.45 }); if (!M.lod) M.mat('madera', mad).caja(h.x, h.y + h.h - 0.5, -0.18, h.x + a, h.y + h.h - 0.43, -0.12, 't') } })
   for (const h of H) C.escalon(M, h, 0.12, 0.3)
   // toldos
-  const k = w > 6.6 ? 2 : 1; const g = 0.4; const L = (w - 0.4 - g * (k - 1)) / k; const vu = C.entre(azar, 1.5, 1.8); for (let i = 0; i < k; i++) C.toldo(M, 0.2 + (L + g) * i, 3.32, L, vu, { caida: 0.85, faldon: 0.3, color: lona[0], raya: lona[1], ancho: 0.62, letras: t.subtitulo })
+  const k = w > 6.6 ? 2 : 1; const g = 0.4; const L = (w - 0.4 - g * (k - 1)) / k; const vu = C.entre(azar, 1.5, 1.8); for (let i = 0; i < k; i++) C.toldo(M, 0.2 + (L + g) * i, 3.32, L, vu, { caida: 0.85, faldon: 0.36, ondas: false, color: lona[0], bajo: lona[1], letras: t.subtitulo })
   // rótulo sobre los toldos, bandera y luces
-  { const x = w > 6.6 ? Math.max(1.9, w * 0.3) : w / 2; const e = { tinta: '#2a2623', fondo: cal, azar: adorno }; letras(M, t.arabe, x, 4.24, 2.1, 0.34, { ...e, letra: 'ruqa', ancha: 1.2 }); letras(M, t.nombre, x, 3.76, Math.min(w - 0.6, 3.3), 0.46, { ...e, letra: 'egipcia', sombra: '#a79a84', ancha: 1.3 }) }
+  { const x = w > 6.6 ? Math.max(1.9, w * 0.3) : w / 2; const e = { tinta: '#2a2623', fondo: cal, azar: adorno }; letras(M, t.arabe, x, 4.29, 2.5, 0.4, { ...e, letra: 'ruqa', ancha: 1.3 }); letras(M, t.nombre, x, 3.76, Math.min(w - 0.6, 2.75), 0.62, { ...e, letra: 'egipcia', sombra: '#a79a84', ancha: 0.8, aire: 0.05 }) }
   if (!M.lod) adorna(M, { H, x0: 0.06, x1: w - 0.06, ramo: 'bar', R: dado(adorno), azar: adorno, r: { manera: 'pared', fondo: '#ece4d0', tinta: '#7c2a20' }, cal, alto: 2.6, cuanto: 0.75 })
   C.bandera(M, w - 0.22, 3.75, 0.7, 0.42, { texto: 'cafe helados', fondo: '#2f5a50', pinta: (q, W, h) => { C.escribe(q, 'CAFÉ', W * 0.1, h * 0.08, W * 0.8, h * 0.5, 'romana', '#f3ead2'); C.escribe(q, 'HELADOS', W * 0.1, h * 0.62, W * 0.8, h * 0.28, 'fina', '#f3ead2') } })
   if (plantas > 1) { // forjado volado con antepecho de obra

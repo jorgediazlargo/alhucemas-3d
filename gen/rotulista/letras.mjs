@@ -2,6 +2,7 @@
 // Pintada sobre la pared (plana, con la cal alrededor) o de bulto (con canto: da sombra de verdad, como SINGER en la foto 39 o HISPANIA en la 176).
 import * as fontkit from 'fontkit'
 import earcut from 'earcut'
+import { Path2D } from '@napi-rs/canvas'
 import fs from 'node:fs'
 import { fichero, ARABE } from './tipos.mjs'
 import { mezcla } from '../piezas.mjs'
@@ -15,10 +16,12 @@ function aligera (p, e) { // quita los puntos que se apartan menos de e del traz
   const deja = new Set([0, k]); const parte = (a, b) => { let m = 0; let c = -1; const [A, B] = [p[a], p[b % n]]; const l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1e-9; for (let i = a + 1; i < b; i++) { const q = Math.abs((B[0] - A[0]) * (p[i][1] - A[1]) - (B[1] - A[1]) * (p[i][0] - A[0])) / l; if (q > m) { m = q; c = i } } if (m > e) { deja.add(c); parte(a, c); parte(c, b) } }
   parte(0, k); parte(k, n); return p.filter((_, i) => deja.has(i))
 }
+const ORDEN = { M: 'moveTo', L: 'lineTo', Q: 'quadraticCurveTo', C: 'bezierCurveTo', Z: 'closePath' }
+const limpia = p => { const t = new Path2D(p.toSVG()).simplify().toSVGString(); return [...t.matchAll(/([MLHVQCZ])([^MLHVQCZ]*)/g)].reduce((o, [, q, n]) => { const a = (n.match(/-?[\d.]+(?:e-?\d+)?/g) || []).map(Number); const u = o.at(-1)?.args.slice(-2) || [0, 0]; if (q === 'H') o.push({ command: 'lineTo', args: [a[0], u[1]] }); else if (q === 'V') o.push({ command: 'lineTo', args: [u[0], a[0]] }); else o.push({ command: ORDEN[q], args: a }); return o }, []) } // Josefin trae contornos que se cruzan consigo mismos: sin esto la M, la N y la Z salen con triángulos de más
 function glifo (k, g) { // contornos y triángulos de una letra, en cuerpo 1
   const F = fuente(k); if (F.c.has(g.id)) return F.c.get(g.id); const u = F.f.unitsPerEm; const C = []; let p = []; let x = 0; let y = 0
   const cur = f => { const n = 6; for (let i = 1; i <= n; i++) p.push(f(i / n)) }
-  for (const { command: q, args: a } of g.path.commands) {
+  for (const { command: q, args: a } of k === 'fina' ? limpia(g.path) : g.path.commands) {
     if (q === 'moveTo') { if (p.length > 2) C.push(p); p = [[a[0], a[1]]] } else if (q === 'lineTo') p.push([a[0], a[1]]); else if (q === 'quadraticCurveTo') { const [X, Y] = [x, y]; cur(t => [(1 - t) ** 2 * X + 2 * t * (1 - t) * a[0] + t * t * a[2], (1 - t) ** 2 * Y + 2 * t * (1 - t) * a[1] + t * t * a[3]]) } else if (q === 'bezierCurveTo') { const [X, Y] = [x, y]; cur(t => [(1 - t) ** 3 * X + 3 * t * (1 - t) ** 2 * a[0] + 3 * t * t * (1 - t) * a[2] + t ** 3 * a[4], (1 - t) ** 3 * Y + 3 * t * (1 - t) ** 2 * a[1] + 3 * t * t * (1 - t) * a[3] + t ** 3 * a[5]]) } else { if (p.length > 2) C.push(p); p = [] }
     if (a.length) { x = a[a.length - 2]; y = a[a.length - 1] }
   } if (p.length > 2) C.push(p)

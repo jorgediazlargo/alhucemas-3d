@@ -26,7 +26,7 @@ export function fachada (M, { w, P, azar, textos }) {
   // letras y rótulo árabe en caja, sobre los huecos de la derecha
   const cx = w * 0.62; const L = Math.min(4.3, w * 0.36); const pie = V.reduce((s, v) => Math.max(s, v.y + v.h), 0)
   letras(M, t.nombre, cx, pie + 0.48, L * 1.1, 0.95, { letra: 'redondilla', tinta: '#37322b', fondo: cal, z: 0.05, bulto: 0.05, gasta: 0.05 })
-  M.mat('metal', '#3c3f3e').caja(cx - L * 0.36, fin - 0.42, 0, cx + L * 0.36, fin + 0.16, 0.1, 't'); M.rotulo(t.arabe, cx, fin - 0.13, L * 0.72 - 0.1, 0.48, 0.122, { letra: 'cartel', fondo: '#efe9da', tinta: '#2c2f30', cuerpo: 0.78 })
+  M.mat('metal', '#3c3f3e').caja(cx - L * 0.36, fin - 0.42, 0, cx + L * 0.5, fin + 0.26, 0.1, 't'); M.rotulo(t.arabe, cx + L * 0.07, fin - 0.08, L * 0.86 - 0.1, 0.58, 0.122, { letra: 'cartel', fondo: '#efe9da', tinta: '#2c2f30', cuerpo: 0.78 })
   // placa de socios, farol, asta y tubería
   const b0 = B[0]; if (!M.lod) { C.placa(M, b0.x + b0.w / 2, 3.35, 1.15, 0.42, 0.024, 'socios', (g, W, H) => { g.strokeStyle = '#2c2f30'; g.lineWidth = 2; g.strokeRect(3, 3, W - 6, H - 6); C.escribe(g, 'CENTRO CULTURAL', W * 0.08, H * 0.14, W * 0.84, H * 0.36, 'fina', '#2c2f30'); C.escribe(g, 'Y RECREATIVO', W * 0.14, H * 0.52, W * 0.72, H * 0.34, 'fina', '#2c2f30') }, { fondo: '#f0ebdc' }) }
   if (portera) C.farolito(M, portera.x + portera.w / 2, 3.1, 0.4); C.tuberia(M, 0.13, alto)

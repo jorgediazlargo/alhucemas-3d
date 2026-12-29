@@ -2,7 +2,7 @@
 import * as C from './comun/comercio.mjs'
 import { letras } from '../rotulista/letras.mjs'
 export const id = 'club'; export const tipo = 'comercio'; export const ancho = [11, 21]; export const plantas = [2, 2]
-export const TEXTOS = { nombre: 'Club Deportivo', arabe: 'النادي الرياضي', subtitulo: 'HOTEL ESPAÑA', subarabe: 'فندق إسبانيا' }
+export const TEXTOS = { nombre: 'Club Deportivo', arabe: 'النادي الرياضي', subtitulo: 'H. ESPAÑA', subarabe: 'أوطيل إسبانيا' }
 
 export function fachada (M, { w, P, azar, textos }) {
   const adorno = C.hijo(azar)
@@ -23,7 +23,7 @@ export function fachada (M, { w, P, azar, textos }) {
   for (let i = 0; i < k; i++) i === rec ? C.toldoRecogido(M, 0.3 + (L + sep) * i, 3.55, L, { color: lona, brazos: 3 }) : C.toldo(M, 0.3 + (L + sep) * i, 3.62, L, 1.75, { caida: 0.95, faldon: 0.22, color: lona, costados: true })
   // portal del hotel
   C.balconera(M, ph, { color: mad, prof: 0.2 }); P.rejaPlana(M, ph.x + 0.06, ph.y + ph.h * 0.77, ph.w - 0.12, ph.h * 0.2, -0.13, { cada: 0.16 }); C.escalon(M, ph, 0.16, 0.2)
-  { const x = ph.x + ph.w / 2; const L = Math.min(3, hw - 0.7); const e = { fondo: cal, azar: adorno, z: 0.03 }; letras(M, t.subarabe, x, 3.88, L * 0.7, 0.24, { ...e, letra: 'cartel', tinta: '#4d4a45' }); letras(M, t.subtitulo, x, 3.42, L, 0.4, { ...e, letra: 'negra', tinta: '#3d3a36', bulto: 0.06, ancha: 1.8, gasta: 0.05 }) } C.farolito(M, ph.x - 0.35, 2.75, 0.25)
+  { const x = ph.x + ph.w / 2; const L = Math.min(3, hw - 0.7); const e = { fondo: cal, azar: adorno, z: 0.03 }; letras(M, t.subarabe, x, 3.86, L * 0.62, 0.32, { ...e, letra: 'ruqa', tinta: '#4d4a45', bulto: 0.03, ancha: 1.5 }); letras(M, t.subtitulo, x, 3.38, L * 0.86, 0.46, { ...e, letra: 'negra', tinta: '#5b4f49', bulto: 0.12, ancha: 1.9, gasta: 0.05 }); if (!M.lod) M.mat('metal', '#6b675f').caja(x - L * 0.46, 3.11, 0, x + L * 0.46, 3.14, 0.16, '') } C.farolito(M, ph.x - 0.35, 2.75, 0.25)
   // planta alta
   for (const v of V) C.ventanal(M, v, { color: mad, persiana: azar() < 0.18 ? '#5b6458' : null, bajada: 0.5 }); C.ventanal(M, vh, { color: mad, hojas: 4 })
   // letras del club, foco y poste de cables
