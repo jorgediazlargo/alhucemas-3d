@@ -48,8 +48,14 @@ void main(){ vec3 c=desrevela(foto()); c+=(VE(texture(tLuz,q).rgb)-quema(c))*mix
   }
 
   // La lámina: 8 bits por color (ya revelado, ver glsl/revela.js) y en el cuarto dato, 0 donde sólo hay cielo. con `hondo`, la distancia al ojo (honda(), en luz.glsl.js)
-  pesa ([k, n] = [1, 4]) { if (this.cedio) { this.escala = Math.min(this.escala || this.base, Math.max(0.6, this.cedio * 1.12)); this.cedio = 0 } /* si en la parada anterior no llegaba, no se vuelve de golpe a lo de antes */ this.parada = k; this.tope = n } // en las paradas pesadas del paseo (guia.js): cuánto se encoge además la escena y con cuántas muestras de bordes
-  get base () { const { x, y } = this.r.getDrawingBufferSize(this.tam); return Math.max(0.6, Math.min(1, Math.sqrt(PUNTOS / (x * y)))) } // lo que toca según los puntos de la pantalla
+  pesa ([k, n] = [1, 4]) { // en las paradas pesadas del paseo (guia.js): cuánto se encoge además la escena y con cuántas muestras de bordes
+    const dura = k < 1; const era = () => this.escala || this.base; if (dura && !this.previa) this.previa = era()
+    // si en la parada anterior no llegaba, no se vuelve de golpe a lo de antes; y lo que se encogió en las pesadas no se queda para las demás
+    if (this.cedio) { this.escala = dura ? Math.min(era(), Math.max(this.poco, this.cedio * 1.05)) : Math.min(this.previa || era(), Math.max(0.6, this.cedio * 1.12)); this.cedio = 0 } else if (!dura && this.previa && this.escala) this.escala = Math.min(this.previa, Math.max(0.6, this.escala))
+    if (!dura) this.previa = 0; this.parada = k; this.tope = n
+  }
+  get base () { const { x, y } = this.r.getDrawingBufferSize(this.tam); return Math.max(this.poco, Math.min(1, Math.sqrt(PUNTOS / (x * y)))) } // lo que toca según los puntos de la pantalla
+  get poco () { return this.r.getPixelRatio() >= 1.5 ? 0.555 : 0.6 } // lo menos con lo que se arranca (0,60 siempre hasta el aspecto de foto: baja en la misma proporción que los puntos)
   get piso () { return this.r.getPixelRatio() >= 1.5 ? 0.5 : 0.6 } // menos que esto ya se ve borroso
   get esc () { if (ESC) return +ESC; if (this.movil) return this.escala || 1; const k = this.base; return this.escala > k && this.parada >= 1 ? this.escala : Math.min(this.escala || k, Math.max(this.piso, k * this.parada)) }
   encoge () { const k = this.esc; if (this.movil || ESC || k < this.piso + 0.02) return false; const n = Math.max(this.piso, k * 0.9); if (this.parada < 1) { this.parada = n / this.base; this.cedio = n } /* en una parada pesada, tanto sólo mientras dure */ else this.escala = n; return true }
