@@ -12,8 +12,7 @@ def anda(L,paso):n=max(1,round(L.length/paso));return [L.interpolate(i/n,normali
 red=lambda P:[[round(x,2),round(z,2)] for x,z in P]
 # tapia del pinar: de la linde de arriba a la explanada y vuelta por el sur hasta la carretera
 TAPIA=LineString([(700,-139),(715,-134.5),(725,-126),(733,-115),(737.5,-101),(739.5,-88),(735,-73),(723,-59),(715,-41),(714,-28),(712.5,-13),(706,-3),(699,1.5)])
-T=anda(TAPIA,3);y=np.array([alt(*t) for t in T]);k=np.array([1,2,3,4,3,2,1.])/16;cima=np.convolve(np.pad(y,3,'edge'),k,'valid')+1.5 # la albardilla no sigue cada bache de la roca
-cima=np.maximum(cima,y+.7);M.append(dict(t='tapia',p=red(T),h=1.5,g=.3,y=[round(float(v),2) for v in cima]))
+M.append(dict(t='tapia',p=red(anda(TAPIA,3)),h=1.45,g=.3)) # a escalones; las cotas las pone tapiaVieja en gen/suelo.mjs
 # malecones de la bajada, por el lado que cae
 q=C['Bajada al Quemado'];p=q['p'];i0=min(range(len(p)),key=lambda i:math.dist(p[i],(697,-45)));i1=min(range(len(p)),key=lambda i:math.dist(p[i],(493.4,101.9)));L=LineString(p[i0:i1+1]);o=q['w']/2-.05
 s=4
