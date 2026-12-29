@@ -124,6 +124,7 @@ for c in C:
     p=np.vstack(pts);i=np.round((p[:,1]-Z0)*F/PS).astype(int);j=np.round((p[:,0]-X0)*F/PS).astype(int);ok_=(i>=0)&(j>=0)&(i<W.shape[0])&(j<W.shape[1]);i,j,p=i[ok_],j[ok_],p[ok_]
     np.add.at(W,(i,j),1);np.add.at(V,(i,j),p[:,2])
     I=np.full((NZ,NX),255,np.uint8);cv2.polylines(I,[np.round((np.array(c['p'])-[X0,Z0])/PS*16).astype(np.int32)],False,0,1,cv2.LINE_8,4);DE=np.minimum(DE,cv2.distanceTransform(I,cv2.DIST_L2,5)*PS-c['w']/2)
+DE=np.minimum(DE,cv2.distanceTransform((~ras(unary_union([ATRIO,PLACITA]))).astype(np.uint8),cv2.DIST_L2,5)*PS-.5) # la placita del banco, a la cota de sus dos calles
 DE=np.minimum(DE,cv2.distanceTransform((~ras(APARCA)).astype(np.uint8),cv2.DIST_L2,5)*PS-.5) # las plazas de coches van a la cota de la carretera
 s=3.6*F/PS;g=lambda A,s:nd.gaussian_filter(A,s,truncate=7)
 w=g(W,s)[::F,::F];v=g(V,s)[::F,::F];w2=g(W,s*3)[::F,::F];v2=g(V,s*3)[::F,::F];cal=np.where(w>1e-7,v/np.maximum(w,1e-12),v2/np.maximum(w2,1e-12))
@@ -133,7 +134,7 @@ for o in json.load(open(REPO+'datos/casas.json')): # las casillas de la ribera, 
     if o.get('calle')=='Camino de la ribera':
         g=Polygon(o['p']);m=ras(g.buffer(1.3));dd=cv2.distanceTransform((~m).astype(np.uint8),cv2.DIST_L2,5)*PS;k=DE[ras(g.buffer(3.2))].min();y=float(np.median(cal[m])+.25) if k<1.5 else float(np.percentile(H[m],35));H=np.where((dd<16)&(DE>.4),y+np.clip(H-y,-dd*.7,dd*2.1),H)
 # --- plataformas
-lug={};ESP={'hotel_mohamed_v':52.,'villa_roca':60.5,'quemado_club':2.1,'quemado_hotel':2.6}
+lug={};ESP={'hotel_mohamed_v':52.,'villa_roca':60.5,'quemado_club':2.1,'quemado_hotel':2.6,'banco_estado':84.78}
 SIN={'florido','farola_rif','oriente','bar_oriente'} # en estos, y=0 es la calzada o se dice aparte
 for n_,q in HU.items():
     g=Polygon(q['p']).buffer(0)

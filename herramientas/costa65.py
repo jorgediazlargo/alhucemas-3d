@@ -19,6 +19,7 @@ def lado(l,a,b,s0,s1,pas=2.): # franja junto a una línea, entre a y b metros a 
         s=s0+(s1-s0)*i/n;p=L.interpolate(s);u=L.interpolate(max(0,s-1.5));v=L.interpolate(min(L.length,s+1.5));m=math.dist((u.x,u.y),(v.x,v.y));P.append((p.x,p.y,-(v.y-u.y)/m,(v.x-u.x)/m))
     return P,Polygon([(x+n0*a,z+n1*a) for x,z,n0,n1 in P]+[(x+n0*b,z+n1*b) for x,z,n0,n1 in P[::-1]]).buffer(0)
 _,APARCA=lado(CARRETERA,-8.8,-3.2,33,92) # coches en batería, contra el talud
+ATRIO=Polygon([(281.29,384),(278.9,383.4),(279.8,376.97),(292,379.85),(293.9,387),(291.86,386.5)]);PLACITA=Polygon([(279.3,360.7),(279.8,376.97),(292,379.85)]) # delante del Banco de Estado de Marruecos: acera honda y, hasta donde se juntan la avenida y la calle Melilla, calzada
 ESCALERA=[(555,-38),(560.5,-23),(564,-8),(566,2),(570,14),(580,24),(585,38),(597,48),(603,62),(612,72),(619.5,81),(624,87.5),(628.5,93.6)] # de la calle del hotel a la playa
 elip=lambda x,z,a,b,g=0:affinity.rotate(affinity.scale(Point(x,z).buffer(1,32),a,b),g,origin=(x,z))
 GRANDE=Polygon([(974,-214),(986,-233),(995,-253),(1006,-263),(1029,-272),(1047,-269),(1060,-255),(1074,-239),(1078,-226),(1072,-203),(1056,-190),(1045,-184),(1022,-180),(1000,-188),(985,-200)])

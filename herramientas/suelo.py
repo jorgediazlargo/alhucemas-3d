@@ -16,7 +16,7 @@ OB=U([OBRA]);SUE=U([tierra,ESCOLLERA]+[g for _,g,_ in ISLOTES])
 pol=lambda m:Polygon(m['p'])
 rot=[r for r in M['rot'] if r[4]!='Plaza del Rif']
 barr=lambda c:c['n'].startswith('Barrio ')
-asf=U([lin(c['p'],c['c']) for c in C if c['t']=='asf' and c['n']!='Muelle']+[lin(c['p'],c['c']).difference(MUELLE) for c in C if c['n']=='Muelle']+[Point(x,z).buffer(R_-2.2,24) for x,z,r,R_,_ in rot]+[pol(M['man'][56]).buffer(4.6),APARCA]+[Polygon(p) for p in QM['explanada']]);tie=U([lin(c['p'],c['c'] if not barr(c) else c['w']-.6).difference(MUELLE if 'ribera' in c['n'] else Point(0,0).buffer(.01)) for c in C if c['t']=='tie'])
+asf=U([lin(c['p'],c['c']) for c in C if c['t']=='asf' and c['n']!='Muelle']+[lin(c['p'],c['c']).difference(MUELLE) for c in C if c['n']=='Muelle']+[Point(x,z).buffer(R_-2.2,24) for x,z,r,R_,_ in rot]+[pol(M['man'][56]).buffer(4.6),APARCA,PLACITA]+[Polygon(p) for p in QM['explanada']]);tie=U([lin(c['p'],c['c'] if not barr(c) else c['w']-.6).difference(MUELLE if 'ribera' in c['n'] else Point(0,0).buffer(.01)) for c in C if c['t']=='tie'])
 cal=U([asf,tie]).buffer(2.8,quad_segs=4).buffer(-2.8,quad_segs=4) # esquinas redondeadas
 asf=asf.buffer(2.8,quad_segs=4).buffer(-2.8,quad_segs=4);tie=cal.difference(asf)
 isl=U([Point(x,z).buffer(r,24) for x,z,r,_,_ in rot]);islo=isl.buffer(-1.3)
@@ -30,7 +30,7 @@ E1=EDI.buffer(1.0);ac=U([lin(c['p'],c['w'],'flat').intersection(E1) if c['t']=='
 acl=U([lin(c['p'],c['w'],'flat') for c in urb if c['t']=='asf']+[Point(x,z).buffer(R_,24) for x,z,_,R_,_ in rot]+[isl]);acl=ac.intersection(acl).union(isl.difference(islo));ac=ac.difference(acl)
 RIF=pol(M['man'][56]).buffer(4.6);fr=U([ac,acl,cal]).buffer(5) # hasta la fachada: lo que quede de tierra entre un edificio singular, o la plaza del Rif, y su acera
 losa=U([SING.buffer(4.5).intersection(fr),RIF.buffer(9).intersection(EDI.buffer(7))]).difference(U([cal,ac,EDI.buffer(-.3)])).buffer(-.8).buffer(.86)
-acl=U([acl,losa]).difference(U([cal,ac]))
+acl=U([acl,losa,ATRIO.difference(blo)]).difference(U([cal,ac]))
 arc=U([lin(c['p'],c['w'],'flat') for c in C if c['z']==0 and c['n']!='Muelle']).difference(U([cal,ac,acl,blo]))
 campo=U([pol(m) for m in M['man'] if m.get('uso')=='campo' or m['z']=='oeste'])
 hue=U([Polygon(h['p']).buffer(-.45) for n,h in HU.items() if n!='farola_rif' and not n.startswith('quemado')]).difference(U([asf.difference(flor.buffer(0)),tie]))

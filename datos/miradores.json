@@ -266,6 +266,24 @@
   "ancho": 10
  },
  {
+  "id": "banco",
+  "n": "Banco de Estado de Marruecos",
+  "p": [
+   "banco_estado",
+   -0.5,
+   15.5
+  ],
+  "m": [
+   "banco_estado",
+   0,
+   2.9,
+   0
+  ],
+  "h": 11,
+  "radio": 3,
+  "ancho": 6
+ },
+ {
   "id": "mezquita",
   "n": "La mezquita",
   "p": [

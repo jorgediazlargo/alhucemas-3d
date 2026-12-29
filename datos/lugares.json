@@ -33,5 +33,6 @@
 {"id":"rif_casas","k":"rif_dos","x":401.1,"z":556.2,"g":2.164,"n":"Casa de dos plantas, plaza del Rif","op":{"variante":"dos"}},
 {"id":"rif_casas","k":"rif_arcos","x":396.62,"z":549.57,"g":2.164,"n":"Casa de los dos arcos, plaza del Rif","op":{"variante":"arcos"}},
 {"id":"rif_casas","k":"rif_cinco","x":392.33,"z":543.23,"g":2.164,"n":"Casa de los cinco arcos, plaza del Rif","op":{"variante":"cinco"}},
-{"id":"rif_casas","k":"rif_esquina","x":420.7,"z":520.6,"g":0.711,"n":"Casa baja de esquina, plaza del Rif","op":{"variante":"esquina"}}
+{"id":"rif_casas","k":"rif_esquina","x":420.7,"z":520.6,"g":0.711,"n":"Casa baja de esquina, plaza del Rif","op":{"variante":"esquina"}},
+{"id":"banco_estado","x":286.575,"z":385.25,"g":2.909,"n":"Banco de Estado de Marruecos"}
 ]
