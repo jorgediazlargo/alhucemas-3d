@@ -13,7 +13,7 @@ node build.mjs               # la web definitiva, en docs/
 node pruebas/robot.mjs       # la recorre entera: ordenador, teléfono y red mala
 ```
 
-El plano del pueblo (calles, manzanas y casas) se corrigió con la vista aérea de 1942 y el plano de calles de 1950 en `herramientas/plano65.py`, que ya está aplicado; detrás van `relieve.sh`, `fotos.py`, `plano_objetos.py`, `monte.mjs` y `mobiliario.sh`. Si se mueve un edificio o el terreno, antes: `sh herramientas/relieve.sh` y, siempre el último, `python3 herramientas/fotos.py` (bungalows, monte bajo y puerto, tal como salen en las fotos antiguas; se puede repetir). `node pruebas/hoja.mjs salida.jpg --puntos=epoca` pone cada foto antigua al lado de la misma vista del mundo, con la cámara ya medida.
+El plano del pueblo (calles, manzanas y casas) se corrigió con la vista aérea de 1942 y el plano de calles de 1950 en `herramientas/plano65.py`, que ya está aplicado; detrás van `relieve.sh`, `fotos.py`, `plano_objetos.py`, `muros_costa.py` (muros y pretiles de las carreteras de la costa), `monte.mjs` y `mobiliario.sh`. Si se mueve un edificio o el terreno, antes: `sh herramientas/relieve.sh` y, siempre el último, `python3 herramientas/fotos.py` (bungalows, monte bajo y puerto, tal como salen en las fotos antiguas; se puede repetir). `node pruebas/hoja.mjs salida.jpg --puntos=epoca` pone cada foto antigua al lado de la misma vista del mundo, con la cámara ya medida.
 
 Si cambian las cotas, las casas, las calles, `datos/objetos.json`, `gen/pena.mjs` o `gen/suelo.mjs`, después: `node herramientas/monte.mjs` (vuelve a sembrar el monte bajo en `datos/mas/terreno.json`, apoyado en la malla que se ve). `python3 herramientas/pena.py carpeta_de_texturas` rehace la lámina de la peña.
 

@@ -122,11 +122,6 @@ for p in HC: # chumberas, pitas y mata alrededor de cada casa
     for i in range(7):
         a=rg();q=p.centroid;R=u(6.5,11);x,z=q.x+math.cos(a)*R,q.y+math.sin(a)*R
         if not HU.contains(Point(x,z)) and not VIA.contains(Point(x,z)) and not CP.contains(Point(x,z)) and al(x,z)>1.5:pon(('mancha','mancha','matorral','chumbera','mancha','pita','mancha')[i],x,z,rg(),u(.7,1.15),v=i%2 if i in(0,1,4,6) else 0)
-# pretil blanco de la carretera que rodea la cumbre del morro (153)
-for a,b in(((738,-80),(731,-104)),((731,-104),(716,-119)),((716,-119),(701,-129))):
-    l=math.dist(a,b);n=max(1,round(l/6))
-    for i in range(n):f=(i+.5)/n;x,z=a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f;pon('pretil_blanco',x,z,math.atan2(-(b[1]-a[1]),b[0]-a[0]),l/n/6)
-
 open(OJ,'w').write('[\n'+',\n'.join(json.dumps(o,separators=(',',':')) for o in O+N)+'\n]\n')
 from collections import Counter
 print(len(O),'de antes;',len(N),'nuevos',dict(Counter(o['id'] for o in N)))
