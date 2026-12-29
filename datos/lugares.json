@@ -13,7 +13,7 @@
 {"id":"oriente","x":413.4,"z":573,"g":-2.55,"n":"Hotel Oriente"},
 {"id":"bar_oriente","x":406.0,"z":563.5,"g":2.164,"n":"Café Bar Oriente"},
 {"id":"mercado","x":453.9,"z":508.72,"g":-3.0366,"n":"Mercado de Abastos"},
-{"id":"cine","x":200.88,"z":466.05,"g":0.665,"n":"Gran Cinema"},
+{"id":"cine","x":335.26,"z":451.55,"g":2.066,"n":"Gran Cinema"},
 {"id":"quemado_club","x":572,"z":262,"g":1.55,"n":"Club de playa del Quemado"},
 {"id":"quemado_hotel","x":573,"z":207,"g":1.55,"n":"Hotel de la playa"},
 {"id":"hotel_mohamed_v","x":452,"z":48.5,"g":0.42,"n":"Hotel Mohamed V"},

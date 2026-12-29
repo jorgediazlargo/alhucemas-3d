@@ -12,9 +12,15 @@ let alt = () => 0; let pis = null
 if (fs.existsSync(R + 'gen/altura.mjs')) { const m = await import('./altura.mjs'); alt = m.altura; pis = m.piso }
 else if (fs.existsSync(R + 'gen/salida/altura.bin')) { const q = json('gen/salida/altura.json'); const b = fs.readFileSync(R + 'gen/salida/altura.bin'); const H = new Float32Array(b.buffer, b.byteOffset, q.nx * q.nz); alt = (x, z) => { const u = Math.max(0, Math.min(q.nx - 1.001, (x - q.x0) / q.paso)); const v = Math.max(0, Math.min(q.nz - 1.001, (z - q.z0) / q.paso)); const i = u | 0; const j = v | 0; const a = u - i; const c = v - j; const k = j * q.nx + i; return (H[k] * (1 - a) + H[k + 1] * a) * (1 - c) + (H[k + q.nx] * (1 - a) + H[k + q.nx + 1] * a) * c } }
 export const altura = alt; const piso = pis || ((x, z) => alt(x, z) + 0.14)
-export const casas = trocea(retoca(json('datos/casas.json', [])), { piso, azar }); casas.push(...cuarteles(casas)); // los solares del plano, con las casas anchas de las cuestas partidas en tramos
+// Los estilos y las tiendas se reparten por orden: quitar o añadir una casa cambiaría las de medio pueblo. Por eso las retiradas siguen contando en el reparto, sin dibujarse
+// (datos/casas_fuera.json: i, el puesto que tenían; c, la casa), y las añadidas después, con «luego», eligen al final.
+const CRUDAS = json('datos/casas.json', []); const orden = CRUDAS.filter(c => !c.luego); for (const { i, c } of json('datos/casas_fuera.json', [])) orden.splice(i, 0, { ...c, fuera: 1 })
+const todas = trocea(retoca(orden), { piso, azar }); todas.push(...cuarteles(todas)) // los solares del plano, con las casas anchas de las cuestas partidas en tramos
+const nuevas = trocea(CRUDAS.filter(c => c.luego), { piso, azar }); const COM = json('datos/comercios.json', [])
+export const estilos = asigna(todas, { azar, comercios: COM }); { const ya = new Set(todas.filter(c => !c.fuera).flatMap(c => [c.textos, ...(c.mas || [])]).filter(Boolean).map(t => t.nombre)); asigna(nuevas, { azar, comercios: COM.filter(q => !ya.has(q.n)), luego: true }) }
+export const casas = [...todas.filter(c => !c.fuera), ...nuevas]
 export const lugares = json('datos/lugares.json', []).filter(l => !l.pendiente && fs.existsSync(`${R}gen/heroes/${l.id}.mjs`)); const YL = json('gen/salida/lugares_y.json', {})
-export const estilos = asigna(casas, { azar, comercios: json('datos/comercios.json', []) }); prepara(casas, { altura: alt, piso, P, azar })
+prepara(casas, { altura: alt, piso, P, azar })
 const MOD = {}; for (const l of lugares) MOD[l.id] ||= await import(`./heroes/${l.id}.mjs`)
 const FIJOS = fijos(); const MF = {}; for (const f of FIJOS) MF[f.id] ||= await import(`./objetos/${f.id}.mjs`)
 export const cotaLugar = l => l.y ?? YL[l.k || l.id] ?? alt(l.x, l.z) + 0.14

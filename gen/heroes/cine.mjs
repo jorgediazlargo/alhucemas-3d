@@ -1,5 +1,6 @@
 // GRAN CINEMA. Caja alta casi ciega con la esquina redonda. El origen es el centro de esa esquina, que mira a +z;
-// de ahí salen dos fachadas a 45°: a la derecha la larga (30 m, foto 180) y a la izquierda la corta (18 m, foto 54).
+// de ahí salen dos fachadas: a la derecha la larga (30 m, foto 180) y a la izquierda la corta (18 m, foto 54). Todo se dibuja con la esquina
+// a escuadra y al final `sesga` la abre a los 104° que tiene la manzana, sin cambiar el largo de las fachadas.
 import { Malla } from '../malla.mjs'
 import { pared } from './mercado.mjs'
 import { pon } from '../bob.mjs'
@@ -14,8 +15,11 @@ const ZO = 1.25
 const pD = (x, z = 0) => [R * C + x * C + z * C, -R + R * C - x * C + z * C] // punto de la fachada larga -> planta
 const pI = (x, z = 0) => [-R * C + x * C - z * C, -R + R * C + x * C + z * C] // x negativo: se aleja de la esquina
 const arco = (r, n, a0 = -Q, a1 = Q) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [Math.sin(a) * r, Math.cos(a) * r - R] })
+const ABRE = 103.8 * Math.PI / 180; const KA = Math.cos(ABRE); const KB = Math.sin(ABRE); const ZV = R * (Math.SQRT2 - 1) // ángulo real; ZV: donde se cortarían las dos fachadas
+const sesga = (x, z) => { const b = -(x + z - ZV) * C; return [x + b * (KA - KB + 1) * C, z - b * (KA + KB - 1) * C] } // b: metros desde la fachada larga hacia dentro
 const FI = pI(-LI); const FD = pD(LD); const FO = [FI[0] + (LD + R) * C, FI[1] - (LD + R) * C] // esquinas de atrás
-export const huella = [FI, ...arco(R, 4), FD, FO]
+export const huella = [FI, ...arco(R, 4), FD, FO].map(p => sesga(...p))
+const sesgaV = q => { const [x, z] = sesga(q[0], q[2]); return [x, q[1], z, ...q.slice(3)] }
 export const vistas = [
   { desde: [-8.4, 1.7, 18.6], a: [-0.6, 5.8, -1.5], fov: 35, hora: 17, foto: 54 },
   { desde: [27.4, 1.65, 8.7], a: [10.5, 2.7, -8.3], fov: 41, hora: 16, foto: 180 },
@@ -25,8 +29,8 @@ export const vistas = [
   { desde: [-34, 18, -36], a: [2, 4, -14], fov: 46, hora: 15 },
   { desde: [-8.75, 0.6, 28.03], a: [-3.61, 3.2, 9.09], fov: 24.6, hora: 17, foto: 54 }, // cámara deducida de la foto
   { desde: [10.2, 1.68, 4.4], a: [5.6, 2.2, -1.2], fov: 62, hora: 10 }
-]
-export const luces = [...[-0.6, -0.2, 0.2, 0.6].map(a => [Math.sin(a) * (R + 0.95), MZ + 0.02, Math.cos(a) * (R + 0.95) - R, 0.75]), [...pI(-3, 0.9)], [...pD(1.8, 0.8)]].map(l => l.length === 2 ? [l[0], MZ + 0.02, l[1], 0.6] : l).concat([[-2.1, MT + 0.6, 1.5, 0.6], [-1.2, MT + 0.6, 1.7, 0.5]])
+].map(v => ({ ...v, desde: sesgaV(v.desde), a: sesgaV(v.a) }))
+export const luces = [...[-0.6, -0.2, 0.2, 0.6].map(a => [Math.sin(a) * (R + 0.95), MZ + 0.02, Math.cos(a) * (R + 0.95) - R, 0.75]), [...pI(-3, 0.9)], [...pD(1.8, 0.8)]].map(l => l.length === 2 ? [l[0], MZ + 0.02, l[1], 0.6] : l).concat([[-2.1, MT + 0.6, 1.5, 0.6], [-1.2, MT + 0.6, 1.7, 0.5]]).map(sesgaV)
 
 const CAL = ['cal', '#f7efe2']; const GRIS = ['revoco', '#8a9a9b']; const GRIS2 = '#768a8d'; const ZOC = ['revoco', '#8b9594']; const PUERTA = '#7f9187'; const ROJO = '#b5342c'
 
@@ -115,6 +119,7 @@ function letrero (M) { // neón de trazo y mástil con dos pares de aspas caída
   for (let i = 0; i < 2; i++) { const a = 0.235 + i * 0.122; M.en(Math.sin(a) * (R + 1.3), MT, Math.cos(a) * (R + 1.3) - R, a, () => { M.mat('metal', '#6a5147').caja(-0.4, 0.04, -0.03, 0.4, 0.36, 0.03, ''); M.mat('metal', '#4b5254').caja(-0.3, -0.02, -0.02, -0.26, 0.04, 0.02, 'ab'); M.caja(0.26, -0.02, -0.02, 0.3, 0.04, 0.02, 'ab') }) } // tablero de chapa sobre el canto (54)
 }
 
+function ranura (M, s) { const bajo = M.lod; const z = bajo ? 0.03 : -0.15; const m = s.y + s.h - 0.62; M.mat('persiana', '#8a8679').cuad([s.x, s.y, z], [s.x + s.w, s.y, z], [s.x + s.w, m, z], [s.x, m, z]); M.mat('liso', '#1d1c1a').cuad([s.x, m, z], [s.x + s.w, m, z], [s.x + s.w, s.y + s.h, z], [s.x, s.y + s.h, z]); if (!bajo) M.mat('madera', '#6f6c62').caja(s.x, m - 0.03, z, s.x + s.w, m + 0.03, z + 0.05, 'tid') }
 function larga (M, P) { // fachada larga (180)
   M.en(...[pD(0)[0], 0, pD(0)[1]], Q, () => {
     const h1 = { x: 2.5, y: 0.12, w: 0.76, h: 2.68 }; const h2 = { x: 4.31, y: 0.12, w: 1.7, h: 2.75 }; const h3 = { x: 20.7, y: 0.12, w: 2.4, h: 2.6 }
@@ -130,7 +135,7 @@ function larga (M, P) { // fachada larga (180)
       M.en(h1.x, h1.y, 0, 0, () => { const { w, h } = h1; const z = -0.2; M.mat('vidrio').cuad([0, 1.2, z], [w, 1.2, z], [w, h, z], [0, h, z]); M.mat('madera', PUERTA); for (const [a, b, c, d] of [[0, 0, 0.07, h], [w - 0.07, 0, w, h], [w / 2 - 0.025, 1.2, w / 2 + 0.025, h - 0.07], [0.07, h - 0.07, w - 0.07, h], [0.07, 1.95, w - 0.07, 2.0], [0.07, 0, w - 0.07, 1.22]]) M.caja(a, b, z, c, d, z + 0.05, 'tb'); for (const y of [0.14, 0.66]) M.caja(0.13, y, z + 0.05, w - 0.13, y + 0.44, z + 0.075, 't') }) // media puerta con cristales
     }
     // ventana corrida de siete ranuras, con lamas y guardapolvo
-    for (const s of S) { const z = bajo ? 0.03 : -0.15; const m = s.y + s.h - 0.62; M.mat('persiana', '#8a8679').cuad([s.x, s.y, z], [s.x + s.w, s.y, z], [s.x + s.w, m, z], [s.x, m, z]); M.mat('liso', '#1d1c1a').cuad([s.x, m, z], [s.x + s.w, m, z], [s.x + s.w, s.y + s.h, z], [s.x, s.y + s.h, z]); if (!bajo) M.mat('madera', '#6f6c62').caja(s.x, m - 0.03, z, s.x + s.w, m + 0.03, z + 0.05, 'tid') } // la persiana no llega arriba (180)
+    for (const s of S) ranura(M, s) // la persiana no llega arriba (180)
     M.mat('cal', '#eee5d6').caja(11.0, 10.0, 0, 20.1, 10.16, 0.5, 't'); if (!bajo) { M.caja(11.2, 9.88, 0, 19.9, 10.0, 0.2, 'ta'); M.caja(11.4, 7.02, 0, 19.7, 7.15, 0.1, 't') }
     // friso de vitrinas cerradas: banda gris hasta 3 m y catorce parejas de puertecillas blancas (180)
     if (bajo) { M.mat('revoco', '#8b9594').cuad([6.6, ZO, 0.03], [20.1, ZO, 0.03], [20.1, 3, 0.03], [6.6, 3, 0.03]); M.mat('cal', '#e9e4d8').cuad([6.9, 1.44, 0.05], [19.9, 1.44, 0.05], [19.9, 2.48, 0.05], [6.9, 2.48, 0.05]) } else {
@@ -156,13 +161,21 @@ function corta (M, P) { // fachada corta (54): portal, dos tableros altos y la e
   })
 }
 
-export function construye (M, { P }) {
+export function construye (M0, { P }) {
+  const M = new Malla(M0.lod); levanta(M, P)
+  for (let i = 0; i < M.pos.length; i += 3) { [M.pos[i], M.pos[i + 2]] = sesga(M.pos[i], M.pos[i + 2]); const n1 = (M.nor[i] - M.nor[i + 2]) * C; const n2 = -(M.nor[i] + M.nor[i + 2]) * C; const m2 = (n2 - KA * n1) / KB; const l = Math.hypot(n1, m2, M.nor[i + 1]) || 1; M.nor[i] = (n1 - m2) * C / l; M.nor[i + 2] = -(n1 + m2) * C / l; M.nor[i + 1] /= l }
+  M0.une(M)
+}
+function levanta (M, P) {
   const bajo = M.lod; esquina(M, P); marquesina(M); letrero(M); larga(M, P); corta(M, P)
   P.cornisa(M, arco(R, bajo ? 3 : 10), AL - 0.5, { sale: 0.16, alto: 0.2, color: CAL[1] })
   // medianeras: la de la izquierda (30 m) y la del fondo (18 m), con la sala alta y el cuerpo bajo del final
   const z = { cal: ['cal', '#ece3d2'], zoc: ZOC, alto: ZO, paso: 6 }; const T = ESC + R
   const med = [FI[0] + (LD + R) * C / 2, FI[1] - (LD + R) * C / 2]
-  M.en(med[0], 0, med[1], -3 * Q, () => { const L = (LD + R) / 2; const p = [{ x: -4, y: 0.1, w: 1.6, h: 2.4 }]; pared(M, -L, -1, L, AL2, p, z); pared(M, L - T, AL2, L, AL, [], { ...z, zoc: null }); P.puerta(M, p[0], { color: PUERTA, paneles: 3, escalon: false, prof: 0.2 }) })
+  M.en(med[0], 0, med[1], -3 * Q, () => { const L = (LD + R) / 2; const p = [{ x: -4, y: 0.1, w: 1.6, h: 2.4 }]; const S = Array.from({ length: 7 }, (_, i) => ({ x: L - R - 12.28 - i * 1.2, y: 7.15, w: 0.68, h: 2.55 })); const v = { x: 1 - L, y: 7.6, w: 0.7, h: 0.8 }; pared(M, -L, -1, L, AL2, [...p, ...S, v], { ...z, prof: 0.17 }); pared(M, L - T, AL2, L, AL, [], { ...z, zoc: null }); P.puerta(M, p[0], { color: PUERTA, paneles: 3, escalon: false, prof: 0.2 })
+    // las mismas siete ranuras de la calle, y un ventanuco al fondo: se ven desde el monte (22, 40 y 126)
+    for (const s of S) ranura(M, s); { const q = bajo ? 0.03 : -0.15; M.mat('liso', '#1d1c1a').cuad([v.x, v.y, q], [v.x + v.w, v.y, q], [v.x + v.w, v.y + v.h, q], [v.x, v.y + v.h, q]) }
+    M.mat('cal', '#eee5d6').caja(S[6].x - 0.6, 10.0, 0, S[0].x + 1.28, 10.16, 0.5, 't') })
   M.en((FD[0] + FO[0]) / 2, 0, (FD[1] + FO[1]) / 2, 3 * Q, () => { const p = [{ x: 2.2, y: 0.1, w: 2.2, h: 2.8 }, { x: -5, y: 6, w: 1, h: 1 }, { x: -2, y: 6, w: 1, h: 1 }]; pared(M, -9, -1, 9, AL2, p, z); P.puerta(M, p[0], { color: PUERTA, paneles: 4, escalon: false, prof: 0.2 }); for (const h of p.slice(1)) P.ventana(M, h, { color: '#8d9a92', reja: true }) })
   // cubiertas. A lo largo de la sala (eje local x, desde la esquina) y a lo ancho (hacia −z)
   M.en(0, 0, -R, Q, () => { // aquí la fachada larga es z=R y la corta es x=−R
