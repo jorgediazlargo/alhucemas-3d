@@ -1,5 +1,6 @@
 // Calzadas: ASFALTO. Riego asfáltico viejo de los años cuarenta y cincuenta, comido por el sol: árido a la vista, cuarteado, remiendos de pala y tierra que se mete por los bordes (fotos 145, 133 y 157).
 // Capa 3: el firme (2,2 m). Capa 4: máscaras (4,2 m): r gotas, g grietas por orden, b rodales, a: qué pedazo del borde salta antes. Las hace gen/pisos/asfalto.py.
+import { sin } from '../sin.js'
 export const ASFALTO = /* glsl */`
 const mat2 VF=mat2(0.4132,0.1932,-0.1932,0.4132), VM=mat2(0.2055,-0.1201,0.1201,0.2055); // giradas, para que ninguna calle vaya con el dibujo
 const vec3 POLVO=vec3(0.312,0.250,0.172); // entre C.tierra y C.palida de gen/suelo.mjs, en lineal: lo que hay al lado
@@ -21,6 +22,7 @@ void pisoAsfalto(vec2 t,float dist){ vec2 pl=vW.xz; vec2 u=VF*pl, w=VM*pl; float
   float ac=1.0-m.r; ac*=le*smoothstep(0.15,0.8,eje+0.25*(1.0-ro))*(0.6+0.4*smoothstep(0.4,0.6,n)); a*=1.0-0.62*ac;
   a=mix(a,(POLVO+vec3(0.0,0.010,0.022))*(0.88+0.40*c.a),po*0.88); a*=1.0-0.46*max(gr*(1.0-0.6*po),jun*0.9); a*=1.0-0.20*can;
   a=mix(a,POLVO*(0.72+0.24*c.a+0.35*(n2-0.47)+0.25*(m.b-0.5))*mix(vec3(1.0),c.rgb*2.857,0.30),tie);
+  ${sin('asfalto') ? '' : 'a=mix(a,vec3(dot(a,vec3(0.3,0.59,0.11)))*vec3(1.02,1.0,0.965),0.62*(1.0-0.7*max(tie,po)))*mix(0.70,0.95,max(tie,po));'} // alquitrán viejo: gris, no arena
   gA=a; gRug=mix(mix(0.92,0.70,ro*(1.0-po)),0.98,max(po,tie)); gRug=mix(gRug,0.45,ac); gEsp=0.05+0.05*ac+0.03*ro; gCav=1.0-cerca*0.22*max(gr,can);
   if(dist<45.0){ vec2 e=vec2(0.0); vec2 z=texture(tPisoN,vec3(w,4.0)).rg*2.0-1.0; z*=(0.35+0.65*zona)*(1.0-0.6*po)*(1.0-tie); z.y=-z.y; e+=(z*VM)*4.2; if(dist<18.0){ vec2 y=texture(tPisoN,vec3(u,3.0)).rg*2.0-1.0; y.y=-y.y; e+=(y*VF)*2.19*(0.9-0.4*ro-0.5*po)*(1.0-smoothstep(6.0,18.0,dist)); } gN=normalize(gN+vec3(e.x,0.0,e.y)*(1.0-smoothstep(20.0,45.0,dist))); } }
 `

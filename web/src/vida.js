@@ -5,7 +5,7 @@ import { LUZ } from './luz.glsl.js'
 import { ola, calma } from './mar.js'
 import { prenda, talla, distinta } from './gente.glsl.js'
 import { sin } from './sin.js'
-import { Asiento } from './asiento.js'
+import { Asiento } from './asiento.js'; import { Pies } from './pies.js'
 import { Trafico } from './trafico.js'
 import { marcha } from './ruedas.js'
 import { Esquiva, carril } from './esquiva.js'
@@ -35,7 +35,7 @@ export class Vida {
     this.calles = calles.filter(c => c.p.length > 1); this.tramos = []; const G = VD.barrios; const casilla = (s, x, z) => { const i = Math.floor((x - G.x) / G.g); const j = Math.floor((z - G.z) / G.g); return i < 0 || j < 0 || i >= G.w || j * G.w + i >= s.length ? '.' : s[j * G.w + i] }
     const corta = (c, b, k) => { for (let i = 1; i < c.p.length; i++) { const a = c.p[i - 1]; const e = c.p[i]; const l = Math.hypot(e[0] - a[0], e[1] - a[1]); if (l < 2) continue; const x = (a[0] + e[0]) / 2; const z = (a[1] + e[1]) / 2; const q = b || casilla(G.b, x, z); this.tramos.push({ c, a, b: e, l, x, z, q, k: k || (VD.calles[c.n] || 1) * (1 + 0.16 * (+casilla(G.c, x, z) || 0)) * (q === '.' ? 0.3 : 1) }) } }
     for (const c of this.calles) corta(c); for (const p of VD.paseos) corta({ ...p, c: p.w, n: '' }, p.b, p.k)
-    this.esq = new Esquiva(J.suelo); this.pasea = []; this.rueda = []; this.barcas = []; this.barcos(); this.juegos(); this.quietos(); this.manchas(); this.asiento = new Asiento(J, this.nc); this.faros(); this.gaviotas(); this.tn = 0; this.sinSil = sin('sombras')
+    this.esq = new Esquiva(J.suelo); this.pasea = []; this.rueda = []; this.barcas = []; this.barcos(); this.juegos(); this.quietos(); this.manchas(); this.asiento = new Asiento(J, this.nc); this.pies = new Pies(J, this.movil); this.faros(); this.gaviotas(); this.tn = 0; this.sinSil = sin('sombras')
   }
 
   circula () { // la red de calles por la que se conduce (trafico.js), con lo que hay quieto en la calzada: coches aparcados y gente parada
@@ -55,7 +55,7 @@ export class Vida {
     const h = this.J.hora; const cambia = Math.abs(h - this.fh) > 0.12; if (!cambia && this.fp.distanceToSquared(p) < 16) return; const F = {}; for (const k in HORAS) F[k] = segun(HORAS[k], h); this.fh = cambia ? h : this.fh; this.fp.copy(p); const L = []; const dc = 34 * this.J.co.k * 55 / Math.max(20, this.J.cam.fov)
     for (const q of this.fijos) { const { t } = q; let n = 0; for (let i = 0; i < q.n; i++) { if (q.h[i] && q.s[i] >= F[q.h[i]]) continue; t.M.set(q.M.subarray(i * 16, i * 16 + 16), n * 16); t.C.set(q.C.subarray(i * 4, i * 4 + 4), n * 4); t.P.set(q.P.subarray(i * 4, i * 4 + 4), n * 4); if (q.g) { const d = Math.hypot(t.P[n * 4] - p.x, t.P[n * 4 + 1] - p.y, t.P[n * 4 + 2] - p.z); if (d < dc * 1.2) L.push([d, t.P, n * 4 + 3]) } n++ } t.n = n }
     const tope = this.movil ? 12 : 45; if (L.length > tope) { L.sort((a, b) => a[0] - b[0]); for (const [d, P, i] of L.slice(tope)) P[i] = Math.min(P[i], d * 0.8 / dc) } // con esa «escala», copias.js los pinta con el modelo de lejos
-    this.esq.fijos(this.J.co, p); if (cambia && this.J.sombras) this.J.sombras.sucio = true
+    this.esq.fijos(this.J.co, p); if (cambia && this.J.sombras) this.J.sombras.sucio = true; if (cambia && this.J.huella) this.J.huella.sucio = true
   }
 
   juegos () { // cada balón es un partido: los críos de alrededor corren tras él
@@ -168,7 +168,7 @@ void main(){ if(k.x<1.0){ float z=k.z>1.2?length(max(abs(q)*k.yz-k.yz+0.62,0.0))
       if (v.xs === undefined) { v.xs = v.x; v.zs = v.z } else { const [tx, tz] = this.rumbo(v, jf); const dx = tx - v.xs; const dz = tz - v.zs; const l = Math.hypot(dx, dz); v.lag = Math.max(l, Math.hypot(v.x - v.xs, v.z - v.zs)); if (jf && v.lag > 2) jf.cola = Math.max(jf.cola || 0, v.lag); if (l > 0.001) { const k = mira ? 0 : Math.min(1, dt * 5, (v.vel * 1.5 + 0.4) * dt / l); v.xs += dx * k; v.zs += dz * k; if (l > 0.8) v.gq = Math.atan2(dx, dz); else if (v.anda > 0.3) v.gq += Math.max(-0.5, Math.min(0.5, Math.atan2(((v.ew || 0) - (v.ev || 0)) * v.dir * -2, v.vel + 0.4))) } if (dt > 0) E.separa(v, jf, dt) } v.x = v.xs; v.z = v.zs; if (this.J.modo === 'paseo' && d < 14 && p.y - v.y < 5) { const a = v.x - p.x; const b = v.z - p.z; const l = Math.hypot(a, b) || 0.01; const k = Math.hypot(l, 3.4) / l; v.x = p.x + a * k; v.z = p.z + b * k } if (v.xa !== undefined && dt > 0) this.zancada(v, v.anda = Math.min(2.2, Math.hypot(v.x - v.xa, v.z - v.za) / dt), dt); v.xa = v.x; v.za = v.z; // en el paseo guiado rodean a quien mira, sin taparle la vista; al cambiar de calle o de acera cruza andando, sin saltos
       let e = v.gq - v.g; e = Math.atan2(Math.sin(e), Math.cos(e)); v.g += e * Math.min(1, dt * 5); this.apoya(v, dt, d); if (d < 70) { mancha(v.x, v.y, v.z, 0, 0.34, 0.34, 0.5); if (luz > 0.1) silueta ? silueta(v) : mancha(v.x + Math.sin(gs) * la * 0.75, v.y, v.z + Math.cos(gs) * la * 0.75, gs, 0.26, la * 0.85, 0.42 * luz) } }
     this.conduce(dt, p); if (silueta && luz > 0.1) for (const w of this.rueda) { if (w.no) continue; const t = this.J.co.t.get(w.tipo); mancha(w.x, w.y, w.z, w.g, t.r * 0.25 + 0.32, t.r * 0.97, 4 + Math.min(3.9, t.a) / 4, -Math.tan(w.qx)) }
-    for (let i = 0; i < this.nc; i++) this.asiento.rueda(i, this.rueda[i] || { no: true }); this.asiento.manda(); this.juega(dt, p, mancha, luz > 0.1 && silueta); this.enciende()
+    for (let i = 0; i < this.nc; i++) this.asiento.rueda(i, this.rueda[i] || { no: true }); this.asiento.manda(); this.pies.mueve(p); this.juega(dt, p, mancha, luz > 0.1 && silueta); this.enciende()
     this.ma.needsUpdate = this.mb.needsUpdate = true; this.mm.geometry.instanceCount = n; this.mm.visible = n > 0
     if (!SIN) this.mece(p); else { const t = U.uT.value; for (const b of this.barcas) { const k = 1 / (1 + b.r * 0.25); b.y = b.y0 + Math.sin(t * 0.9 + b.w) * 0.07; b.qx = 0.001 + Math.sin(t * 0.7 + b.w * 2) * 0.05 * k; b.qz = 0.001 + Math.sin(t * 0.83 + b.w * 3) * 0.09 * k; b.g = b.g0 + Math.sin(t * 0.13 + b.w) * 0.05 } }
   }

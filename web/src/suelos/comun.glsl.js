@@ -1,6 +1,7 @@
 // Lo que comparten los suelos. material.js deja aquí el punto que se pinta; cada función lo cambia.
 // gA: color (lineal) · gN: normal · gAo: sombra de contacto · gRug: rugosidad · gEsp: brillo · gCav: hueco del relieve (1 = plano)
 // tPiso (rgb color relativo ~0,35 de media; a: altura 0-1) y tPisoN (rg normal; b: altura): las capas propias de los suelos, en gen/pisos/. 0-2 acera, 3-4 asfalto, 5-7 tierra.
+import { sin } from '../sin.js'
 export const COMUN = /* glsl */`
 vec3 gA, gN; float gAo, gRug, gEsp, gCav;
 vec2 plano(){ return abs(gN.y)>0.45?vW.xz:vec2(vW.x*0.8+vW.z*0.6,vW.y); } // lo natural se mide en el mundo: la uv de cada tesela va corrida y se notaría la costura
@@ -14,6 +15,10 @@ vec3 bordes(vec2 pl){ // metros (0-6) a: x el límite pavimento/tierra, y la par
 void general(vec2 t,float dist){ // paredes y todo lo que no es suelo
   bool nat=vK==HORMIGON; vec4 c=texture(tColor,vec3(t,float(vK))); vec3 q=c.rgb*2.857; float con=nat?0.5:1.0; vec2 pl=plano();
   if(nat){ vec3 q2=texture(tColor,vec3(mat2(0.83,0.56,-0.56,0.83)*pl*uCapa[vK].x*0.21+0.37,float(vK))).rgb*2.857; q=mix(q,q2,0.25+0.45*smoothstep(15.0,120.0,dist)); }
-  float g1=texture(tRuido,nat?pl/17.0:vUv/16.0+vW.xz*0.003).r; float g2=texture(tRuido,nat?pl.yx/5.3+0.37:vUv/4.8+0.37).r; gA*=mix(vec3(1.0),q,con)*(0.86+0.28*(g1*0.6+g2*0.4)); gRug=mix(gRug,gRug*c.a*1.6,0.6);
-  if(dist<60.0) relieve(texture(tNormal,vec3(t,float(vK))).xyz*2.0-1.0,t,dist,1.0); }
+  float g1=texture(tRuido,nat?pl/17.0:vUv/16.0+vW.xz*0.003).r; float g2=texture(tRuido,nat?pl.yx/5.3+0.37:${sin('polvo') ? 'vUv/4.8+0.37' : 'vec2(vUv.x/0.9+vW.x*0.01,vUv.y/6.1)'}).r; gA*=mix(vec3(1.0),q,con)*(0.86+0.28*(g1*0.6+g2*0.4)); gRug=mix(gRug,gRug*c.a*1.6,0.6);
+  ${sin('polvo') ? '' : 'if(!nat){ gA*=1.0-0.26*smoothstep(0.46,0.78,g2)*(1.0-smoothstep(12.0,24.0,dist)); gA*=mix(vec3(0.72,0.655,0.57),vec3(1.0),smoothstep(0.25,0.85,gAo+0.35*(g2-0.47))); }'} // el sol y el polvo se comen la pintura a rayas, y en los rincones se queda lo que no barre nadie
+  #ifndef LEJANO
+  if(dist<60.0) relieve(texture(tNormal,vec3(t,float(vK))).xyz*2.0-1.0,t,dist,1.0);
+  #endif
+}
 `

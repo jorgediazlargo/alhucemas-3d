@@ -1,5 +1,6 @@
 // La forma de las nubes. Un solo mapa dice dónde hay nube, y de él salen las dos cosas: el volumen que se ve en el cielo y la sombra que cae en el suelo.
 // Cada nube es un montón de bolas puestas sobre un suelo invisible (la panza). El mapa guarda, en metros, cuánto se está metido en la bola más honda; con eso basta para saber también la altura del techo, y así una nube chica es baja y una ancha es alta: nunca salen columnas.
+import { sin } from '../../sin.js'
 export const BASE = 900; export const ALTO = 900; export const LOSA = 10240 // panza y grueso máximo de la capa, y cada cuánto se repite el mapa (metros)
 const HONDO = 2000 // metros de hondura por unidad de mapa; el canto está en 0,5
 // Se pinta una vez al arrancar. u de 0 a 1, sin costura
@@ -22,7 +23,7 @@ float mapaNube(vec2 u){ u+=(vec2(vN(u,23.0),vN(u+0.4,23.0))-0.5)*0.016+(vec2(vN(
 export const SITIO = /* glsl */`
 vec2 airN(vec2 x){ return x+vec2(uT*5.0,uT*1.2); }
 vec2 sitioN(vec2 x){ x=airN(x); x+=800.0*sin(x.yx*vec2(0.00031,0.00027)+vec2(0.6,2.1)); return vec2(x.x*0.8829-x.y*0.4695,x.x*0.4695+x.y*0.8829)/${LOSA}.0; }
-float umbralN(vec2 x){ vec2 a=airN(x); vec2 g=x-uSol.xz/max(uSol.y,0.12)*${BASE}.0; return 0.5+0.030*sin(a.x*0.00043+a.y*0.00019+1.3)*sin(a.y*0.00037-a.x*0.00011)+mix(0.026,-0.004,smoothstep(700.0,2100.0,length((g-vec2(420.0,250.0))*vec2(0.9,1.0)))); }
+float umbralN(vec2 x){ vec2 a=airN(x); vec2 g=x-uSol.xz/max(uSol.y,0.12)*${BASE}.0; return ${sin('luz') ? '0.5' : '0.519'}+0.030*sin(a.x*0.00043+a.y*0.00019+1.3)*sin(a.y*0.00037-a.x*0.00011)+mix(0.026,-0.004,smoothstep(700.0,2100.0,length((g-vec2(420.0,250.0))*vec2(0.9,1.0)))); }
 `
 // Ruido en 3D que se repite, 96x96x96: r, borbotones grandes; g, borbotones pequeños. p de 0 a 1. Bolas redondas con la arista entre ellas marcada, como la coliflor
 export const RUIDO = /* glsl */`

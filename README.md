@@ -21,6 +21,8 @@ El dibujo de cada suelo está en su archivo de `web/src/suelos/` y las texturas 
 
 Los nombres de las calles que se leen en la web están en `datos/rotulos_calles.json` (marroquí, árabe, español antiguo y fuente de cada tramo). El campo `n` de `datos/calles.json` es sólo un nombre de trabajo y no se enseña. Si se cambian: `node gen/todo.mjs` y `node build.mjs`; las placas de las esquinas, en `gen/objetos/placa_calle.mjs`.
 
+El desgaste de las paredes (cal, churretes, desconchones) está en `web/src/suelos/muro.glsl.js`; sus láminas las hace `python3 gen/pisos/muro.py carpeta_de_texturas`. El encuentro de cada cosa con el suelo (rincón oscuro, tierra amontonada, salpicaduras) está en `web/src/suelos/pie.glsl.js`, con el plano que hace `web/src/huella.js` al andar: vale para lo que se ponga nuevo, sin tocar datos; se apaga con `?sin=pie`. Los pies de la gente parada, en `web/src/pies.js`. `web/src/lluvia.js` mira el pueblo desde arriba para saber de qué cornisas gotea. Para ver un cambio de aspecto en segundos, sin rehacer el pueblo: `node herramientas/visor_rapido.mjs carpeta` y `node pruebas/hoja.mjs sale.jpg --puntos=lista.json --web=carpeta`.
+
 Si solo cambia el paseo (`datos/paseo.json`, `datos/miradores.json`): `node gen/paseo.mjs` y `node build.mjs`.
 
 Con `FALSO=gente,coches node gen/todo.mjs` se prueban muñecos y cajones en lugar de personas y coches. No publicar así.

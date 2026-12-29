@@ -1,6 +1,6 @@
 // Alhucemas, verano de 1965. Junta todo: imagen, descarga por trozos, paseo guiado, andar, hora, sonido.
 import * as T from 'three'
-import { U } from './material.js'
+import { U, aligera, repon } from './material.js'
 import { ponHora, creaCielo } from './cielo.js'
 import { Sombras } from './sombras.js'
 import { cargaTexturas, cargaPisos, cargaModelos } from './texturas.js'
@@ -22,7 +22,7 @@ import { Particulas } from './particulas.js'
 import { Reflejo } from './reflejo.js'
 import { Rayos } from './rayos.js'
 import { Rebote } from './rebote.js'
-import { Nubes } from './nubes.js'
+import { Nubes } from './nubes.js'; import { Lluvia } from './lluvia.js'; import { Huella } from './huella.js'
 import { sin } from './sin.js'
 import { Ritmo } from './ritmo.js'
 const Q = new URLSearchParams(location.search); const $ = s => document.querySelector(s); const num = (k, d) => Q.has(k) ? +Q.get(k) : d
@@ -59,7 +59,7 @@ const pena = () => cargaPena(r, f => trae(B.t + R(f), false), movil) // terreno
 await tex; if (FOTO) await Promise.all([fotos(), pena(), suelos()])
 const cielo = creaCielo(); e.add(cielo); if (pHo) for (const q of (await pHo).p) { const m = pon(q, q.esc); m.userData.sinSombra = 1; m.renderOrder = 3; e.add(m) }
 { let t; if (pFo) { t = new T.Texture(await pFo); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; J.mar = creaMar(t, ind.fondo.caja); J.mar.userData.sinSombra = 1; e.add(J.mar) } }
-const S = J.sombras = new Sombras(r, movil); te.cambio = (x, z, l) => S.toca(x, z, l); const sombrea = fuerza => { const h = S.actualiza(e, foco, fuerza); if (!S.hechas) { const c = U.uSolCol.value; const x = c.x; c.x = 0.01; S.actualiza(e, foco, true); c.x = x } return h } // si se arranca de noche, los mapas de sombra hay que dibujarlos una vez: sin ellos la tarjeta no pinta nada
+const S = J.sombras = new Sombras(r, movil); const LL = J.lluvia = new Lluvia(r, movil); const HU = J.huella = new Huella(r, co, movil); te.cambio = (x, z, l) => { S.toca(x, z, l); LL.toca(x, z, l); HU.toca(x, z, l) }; const sombrea = fuerza => { LL.actualiza(e, foco, fuerza); HU.actualiza(e, foco, fuerza); const h = S.actualiza(e, foco, fuerza); if (!S.hechas) { const c = U.uSolCol.value; const x = c.x; c.x = 0.01; S.actualiza(e, foco, true); c.x = x } return h } // si se arranca de noche, los mapas de sombra hay que dibujarlos una vez: sin ellos la tarjeta no pinta nada
 S.antes = (p, M, i) => { const min = i ? (movil ? 2 : 0.9) : 0; co.llena(null, { p, r: M, min }) }
 const red = JSON.parse(new TextDecoder().decode(await pMa)); const andar = J.andar = new Andar(lienzo, suelo, cam); andar.palosi = tactil || movil; andar.puede = () => J.modo === 'libre' && !J.antigua && !cubre.tapado && $('#hoja').hidden; andar.alCoger = si => ui.cogido(si); const plano = J.plano = new Plano(J, red, B.m + R('mapa.webp'))
 J.rot = red.rot; const vida = J.vida = new Vida(J, red.calles, movil); const guia = J.guia = ind.paseo ? new Guia(J, ind.paseo, trae(B.m + R('paseo.bin'), false)) : null; const son = J.son = new Sonido(J)
@@ -118,7 +118,7 @@ const paso = (dt, solo) => {
   { const c = cam.position; const n = J.modo !== 'libre' || andar.vuela ? (c.y - suelo.tejado(c.x, c.z) > 10 ? 1 : 0.12) : 0.12; if (n !== cam.near) { cam.near = n; cam.updateProjectionMatrix() } }
   cam.updateMatrixWorld(); foco.set(cam.position.x, suelo.alto(cam.position.x, cam.position.z), cam.position.z); te.actualiza(cam.position); if (te.sube() && cubre.tapado) { const t0 = performance.now(); while (performance.now() - t0 < 14 && te.sube()); } vida.mueve(dt, cam); if (particulas) particulas.mueve(dt, cam); if (final) final.mueve(dt); sombrea(); co.llena(cam)
 }
-const dibuja = () => { r.info.reset(); if (nubes) nubes.dibuja(cam, J.dt); if (rebote) rebote.mueve(J.dt || 0); if (reflejo) reflejo.dibuja(r, e, cam); final ? final.dibuja(e, cam, rayos) : r.render(e, cam) }
+const dibuja = () => { r.info.reset(); if (nubes) nubes.dibuja(cam, J.dt); if (rebote) rebote.mueve(J.dt || 0); if (reflejo) reflejo.dibuja(r, e, cam); aligera(e, cam); final ? final.dibuja(e, cam, rayos) : r.render(e, cam); repon() }
 const cuadro = t => {
   requestAnimationFrame(cuadro); if (J.parado) return; const dt = Math.min(0.06, (t - ta) / 1000 || 0.016); const real = t - ta; ta = t; const a = performance.now(); paso(dt); if (cubre.tapado) { if (nubes) nubes.dibuja(cam, dt, true); plano.mueve(t); son.mueve(dt); med.t = []; return } dibuja(); med.js += (performance.now() - a - med.js) * 0.05; plano.mueve(t); son.mueve(dt)
   if (real < 250 && J.listo && !J.fija) med.apunta(real)

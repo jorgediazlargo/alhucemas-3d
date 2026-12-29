@@ -5,7 +5,8 @@ import { GENTE, uRig, uHuesos } from './gente.glsl.js'
 import { LISTA, CAPAS } from '../../gen/materiales.mjs'
 import { PARTES } from './partes.js'
 import { RUEDA } from './ruedas.js'
-import { COMUN } from './suelos/comun.glsl.js'; import { ACERA } from './suelos/acera.glsl.js'; import { ASFALTO } from './suelos/asfalto.glsl.js'; import { TIERRA } from './suelos/tierra.glsl.js'; import { ARENA } from './suelos/arena.glsl.js'
+import { COMUN } from './suelos/comun.glsl.js'; import { ACERA } from './suelos/acera.glsl.js'; import { ASFALTO } from './suelos/asfalto.glsl.js'; import { TIERRA } from './suelos/tierra.glsl.js'; import { ARENA } from './suelos/arena.glsl.js'; import { MURO } from './suelos/muro.glsl.js'
+import { PIE } from './suelos/pie.glsl.js'; import { sin } from './sin.js'
 import { TERRENO, UT } from './terreno.glsl.js' // terreno
 import { LOSA_GLSL } from './glsl/losa.js' // aceras
 
@@ -14,7 +15,7 @@ const v4 = LISTA.map(n => { const c = CAPAS[n]; return new T.Vector4(1 / c.m, c.
 export const U = { // compartidos por todos los programas
   uSol: { value: new T.Vector3(0.4, 0.8, 0.4).normalize() }, uSolCol: { value: new T.Vector3(3, 2.8, 2.5) }, uCieloA: { value: new T.Vector3() }, uCieloH: { value: new T.Vector3() }, uCieloS: { value: new T.Vector3() }, uSuelo: { value: new T.Vector3() }, uNiebla: { value: new T.Vector3() },
   uNoche: { value: 0 }, uLuz: { value: 0 }, tFoco: { value: null }, uCajaF: { value: new T.Vector4(0, 0, 1, 0) }, tVia: { value: null }, uCajaV: { value: new T.Vector4(0, 0, 0, 0) }, uExp: { value: 1 }, uT: { value: 0 }, uDensidad: { value: 0.00012 }, tS0: { value: null }, tS1: { value: null }, mS0: { value: new T.Matrix4() }, mS1: { value: new T.Matrix4() }, uTexS: { value: new T.Vector2(1 / 2048, 1 / 2048) },
-  tColor: { value: null }, tNormal: { value: null }, tRotulo: { value: null }, tRuido: { value: null }, tHoja: { value: null }, tPiso: { value: null }, tPisoN: { value: null }, tBorde: { value: null }, tPlaya: { value: null }, tModelo: { value: null }, uCapa: { value: v4 }, uFar: { value: 1 }, uPost: { value: 0 }, uHonda: { value: 0 }, uFoto: { value: new T.Vector2(0, 0) } // x: blanco y negro, y: película en color de los sesenta
+  tColor: { value: null }, tNormal: { value: null }, tRotulo: { value: null }, tRuido: { value: null }, tHoja: { value: null }, tPiso: { value: null }, tPisoN: { value: null }, tBorde: { value: null }, tPlaya: { value: null }, tMuro: { value: null }, tMuroN: { value: null }, tModelo: { value: null }, uCapa: { value: v4 }, uFar: { value: 1 }, uPost: { value: 0 }, uHonda: { value: 0 }, uFoto: { value: new T.Vector2(0, 0) } // x: blanco y negro, y: película en color de los sesenta
 }
 Object.assign(U, UT) // terreno
 const VERT = /* glsl */`
@@ -74,7 +75,7 @@ void main(){
 }`
 // Cada superficie, su programa: con todo en uno, hasta la cal de una fachada pagaba en la tarjeta gráfica lo que ocupan la peña y el asfalto.
 // Las teselas llegan con los triángulos ordenados por parte (obrero.js) y cada parte se dibuja con el suyo.
-const FRAG = P => ['monte', 'roca', 'asfalto', 'tierra', 'losa', 'adoquin', 'hormigon', 'arena', 'arena_mojada', 'grava'].map(n => `#define ${n.toUpperCase()} ${LISTA.indexOf(n)}\n`).join('') + LUZ + /* glsl */`
+const FRAG = P => ['monte', 'roca', 'asfalto', 'tierra', 'losa', 'adoquin', 'hormigon', 'arena', 'arena_mojada', 'grava', 'cal', 'cal_vieja', 'revoco'].map(n => `#define ${n.toUpperCase()} ${LISTA.indexOf(n)}\n`).join('') + (P === 'obra' && !(sin('paredes') && sin('pie')) ? '#if !defined(HOJA)&&!defined(GENTE)\n#define SITUA\n#endif\n' : '') + LUZ + /* glsl */`
 in vec3 vW, vN; in vec4 vC; in vec2 vUv; flat in int vK; in float vL; out vec4 sale;
 #ifdef INST
 flat in vec3 vTinte;
@@ -90,9 +91,12 @@ float foco(vec3 w,vec3 n,float envuelve){ // la farola más cercana, por píxel:
   vec2 m=uCajaF.xy+(vec2(c)+0.5)*uCajaF.z; vec3 d=vec3(m.x+f.x-w.x,f.y-w.y,m.y+f.z-w.z); float D=dot(d,d); float k=1.0-D/196.0; if(k<=0.0) return 0.0; float g=dot(n,d)/sqrt(D+0.01); return f.a*max(mix(g,1.0,envuelve),0.0)/(1.0+D*0.16)*k*k; }
 ${P === 'terreno' ? TERRENO : ''}
 const vec3 BOMBILLA=vec3(1.0,0.70,0.40);
-`+ COMUN + (P === 'obra' ? ACERA : P === 'playa' ? ARENA : P === 'asfalto' ? ASFALTO : P === 'tierra' ? TIERRA : P === 'losa' ? LOSA_GLSL : '') + /* glsl */`
+`+ COMUN + (P === 'terreno' || P === 'playa' ? '' : PIE) + (P === 'obra' ? ACERA + MURO : P === 'playa' ? ARENA : P === 'asfalto' ? ASFALTO : P === 'tierra' ? TIERRA : P === 'losa' ? LOSA_GLSL : '') + /* glsl */`
 void main(){
   vec3 v=normalize(cameraPosition-vW); vec3 n=normalize(vN); float ao=vC.a; vec3 a=lin(vC.rgb); float rug=0.9, esp=0.05, tipo=0.0; float cav=1.0;
+  #ifdef SITUA
+  situa(vW,n);
+  #endif
   #ifdef HOJA
     vec4 h=texture(tHoja,vUv/128.0); float al=(h.a-0.42)/max(fwidth(h.a),0.0001)+0.5; if(al<0.02) discard; a*=h.rgb*2.2; if(!gl_FrontFacing) n=mix(n,-n,0.35); rug=0.7; esp=0.03;
   #else
@@ -100,7 +104,7 @@ void main(){
     vec4 k=uCapa[vK]; rug=k.y; esp=k.z; ${P === 'obra' ? 'tipo=k.w;' : ''} vec2 t=vUv*k.x; float dist=length(cameraPosition-vW);
     ${P === 'terreno' ? 'terreno(vW,vC,vK,dist,v,n,a,ao,rug,cav);' : P === 'losa' ? 'losa(a,n,ao,rug,esp,cav,dist);' : `
     if(tipo<0.5){ gA=a; gN=n; gAo=ao; gRug=rug; gEsp=esp; gCav=1.0; // suelos: cada uno, en su archivo de web/src/suelos/
-      ${P === 'asfalto' ? 'pisoAsfalto(t,dist);' : P === 'tierra' ? 'pisoTierra(t,dist);' : P === 'playa' ? 'pisoArena(t,dist);' : 'if(vK==ADOQUIN||vK==HORMIGON&&n.y>0.45) pisoAcera(t,dist); else general(t,dist);'}
+      ${P === 'asfalto' ? 'pisoAsfalto(t,dist);' : P === 'tierra' ? 'pisoTierra(t,dist);' : P === 'playa' ? 'pisoArena(t,dist);' : `if(vK==ADOQUIN||vK==HORMIGON&&n.y>0.45) pisoAcera(t,dist); ${sin('paredes') ? '' : 'else if(vK==CAL||vK==CAL_VIEJA||vK==REVOCO) muro(dist);'} else general(t,dist);`}
       a=gA; n=gN; ao=gAo; rug=gRug; esp=gEsp; cav=gCav;
     }${P === 'obra' ? ' else if(tipo>1.5&&tipo<2.5){ vec4 c=texture(tRotulo,vUv/128.0); a=lin(c.rgb)*lin(vC.rgb); }' : ''}`}
     tinte=tipo>2.5; }
@@ -110,16 +114,19 @@ void main(){
     #ifdef INST
     if(tinte) a*=vTinte;
     #endif
+    #if !defined(GENTE)&&!defined(LEJANO)
+    ${P === 'terreno' || P === 'playa' || sin('pie') ? '' : `pie(normalize(vN),length(cameraPosition-vW),tipo>0.5&&tipo<1.5?0.0:${P === 'losa' ? '0.45' : '1.0'},a,n,ao,rug,esp);`}
+    #endif
   #endif
   #ifdef HOJA
-  a=mix(vec3(dot(a,vec3(0.30,0.59,0.11))),a,0.72)*0.92;
+  a=mix(vec3(dot(a,vec3(0.30,0.59,0.11))),a,${sin('tonos') ? '0.72' : '0.86'})*0.92;
   #else
-  a=mix(vec3(dot(a,vec3(0.30,0.59,0.11))),a,0.86);
+  ${sin('tonos') ? 'a=mix(vec3(dot(a,vec3(0.30,0.59,0.11))),a,0.86);' : '{ float l=dot(a,vec3(0.30,0.59,0.11)); float q=max(a.r,max(a.g,a.b))-min(a.r,min(a.g,a.b)); a=mix(vec3(l),a,1.0-0.30*smoothstep(0.10,0.45,q)); }'} // ningún tinte de la calle es tan vivo como el del bote: el sol se lo come
   #endif
   #ifdef GENTE
   if(vPiel>0.5) a=mix(vec3(dot(a,vec3(0.30,0.59,0.11))),a,0.88);
   #endif
-  a.g-=max(0.0,a.g-max(a.r,a.b))*0.35; // película de entonces: los verdes salen apagados
+  ${sin('tonos') ? 'a.g-=max(0.0,a.g-max(a.r,a.b))*0.35;' : ''}
   #ifdef GENTE
   { float q=dot(n,v); if(q<0.08) n=normalize(n+v*(0.08-q)); } // las normales suavizadas a veces miran hacia atrás en el contorno
   #endif
@@ -150,7 +157,16 @@ void main(){
   vec3 c=a*luz;
   float fr=0.04+0.96*pow(1.0-max(dot(n,v),0.0),5.0);
   if(tipo>0.5&&tipo<1.5||tipo>2.5){ // cristal, cromo y carrocería: reflejan el cielo
-    vec3 r=reflect(-v,n); vec3 e=r.y>0.0?cielo(r):mix(uCieloH*0.6,uSuelo*0.7,min(-r.y*3.0,1.0)); float f=tipo>2.5?mix(0.05,1.0,fr)*0.75:(esp>0.95?0.75:max(fr,0.10)); c=mix(c,e*(0.35+0.65*ao),f); 
+${sin('cristales') || P !== 'obra' ? 'vec3 r=reflect(-v,n); vec3 e=r.y>0.0?cielo(r):mix(uCieloH*0.6,uSuelo*0.7,min(-r.y*3.0,1.0));' : `
+    #ifdef LEJANO
+    const float vid=0.0;
+    #else
+    float vid=tipo<1.5&&esp<0.95&&abs(n.y)<0.4?1.0-smoothstep(28.0,44.0,length(cameraPosition-vW)):0.0;
+    #endif
+    vec3 nr=n; float q=0.47; if(vid>0.0){ q=texture(tRuido,vUv/1.7).r; nr=normalize(n+vec3(-n.z,0.6,n.x)*(q-0.47)*0.16); } // vidrio de entonces: hace aguas
+    vec3 r=reflect(-v,nr); vec3 e=r.y>0.0?cielo(r):mix(uCieloH*0.6,uSuelo*0.7,min(-r.y*3.0,1.0));
+    if(vid>0.0){ float x=dot(r.xz,vec2(1.7,1.1))*4.0; float te=fract(sin(floor(x)*12.99)*437.58); float casa=1.0-smoothstep(0.24,0.30,r.y+(te-0.5)*0.22); e=mix(e,(uCieloH*0.30+uSolCol*0.035)*(0.65+0.6*te),casa*0.9*vid); c+=(uCieloH*0.05+uSolCol*0.012*s)*q*ao*vid; } // en una calle, la ventana refleja las casas de enfrente, cada una con su azotea, y siempre tiene polvo`}
+    float f=tipo>2.5?mix(0.05,1.0,fr)*0.75:(esp>0.95?0.75:max(fr,0.10)); c=mix(c,e*(0.35+0.65*ao),f); 
     if(tipo<1.5&&esp<0.95&&vL>0.2&&uLuz>0.0){ float h=fract(vL*61.0+0.13); float b=fract(h*7.31); c+=mix(vec3(1.0,0.46,0.15),vec3(1.0,0.78,0.48),h)*uLuz*(0.10+0.42*b*b)*(0.75+0.5*texture(tRuido,vUv/3.0).r); } } // cada ventana, su bombilla
   else c+=mix(uCieloH,uCieloA,0.5)*fr*esp*ab*0.5;
   ${P === 'playa' ? 'if(gLam.x>0.0){ vec3 r=reflect(-v,n); r.y=abs(r.y)+0.02; c=mix(c,cielo(normalize(r)),gLam.x*(0.02+0.98*pow(1.0-max(dot(n,v),0.0),5.0))); } // arena con agua encima: espejo del cielo' : ''}
@@ -164,6 +180,15 @@ void main(){
 const crea = (def, extra = {}, parte = 'obra') => new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG(parte), uniforms: U, defines: def, toneMapped: false, ...extra })
 export const mTodo = PARTES.map(p => crea({}, {}, p)) // una tesela se dibuja con la lista entera
 export const mCopias = PARTES.map(p => crea({ INST: 1 }, {}, p)); export const mCopia = mCopias[0]
+// Lo que está a más de 45 m se dibuja con otro programa que no sabe de churretes, tierra al pie ni vidrios: con uno solo la tarjeta reserva sitio para todo aunque no lo use
+const ligera = l => [crea({ ...l[0].defines, LEJANO: 1 }), ...l.slice(1)]; const mTodoL = ligera(mTodo); const mCopiasL = ligera(mCopias); const mCopiaL = mCopiasL[0]; const FINO = 45; const cambia = []
+export function aligera (e, cam) { // justo antes de dibujar la escena; repon() la deja como estaba
+  if (sin('lejos')) return; const p = cam.position
+  for (const o of e.children) { if (!o.visible) continue; const m = o.material; const n = m === mTodo ? mTodoL : o.userData.lod ? m === mCopias ? mCopiasL : m === mCopia ? mCopiaL : null : null; if (!n) continue
+    if (n === mTodoL) { const b = o.geometry.boundingBox; const s = o.scale.x; const q = o.position; const d = (v, a) => Math.max(b.min[a] * s + q[a] - v, 0, v - b.max[a] * s - q[a]); if (Math.hypot(d(p.x, 'x'), d(p.y, 'y'), d(p.z, 'z')) < FINO) continue }
+    cambia.push(o, m); o.material = n }
+}
+export function repon () { for (let i = 0; i < cambia.length; i += 2) cambia[i].material = cambia[i + 1]; cambia.length = 0 }
 export const mGente = crea({ INST: 1, PASO: 1 })
 // en las hojas el alfa recorta el borde, así que no puede llevar además la distancia: se guarda una fija para todas (blendAlpha, ver final.js)
 const HOJAS = { side: T.DoubleSide, alphaToCoverage: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.ZeroFactor, blendSrcAlpha: T.ConstantAlphaFactor, blendDstAlpha: T.ZeroFactor, blendAlpha: 1 }

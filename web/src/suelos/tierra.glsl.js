@@ -11,7 +11,7 @@ void pisoTierra(vec2 t,float dist){ vec2 pl=plano(); float k=0.0; vec3 n0=gN; ve
   vec3 q=vec3(1.0), m=vec3(0.0,0.0,1.0); float n4=0.48; if(cerca>0.0){ vec4 c=texture(tPiso,vec3(pl/2.6,5.0)); q=c.rgb*2.857; n4=c.a; }
   float calle=0.0, rod=0.0, ceja=0.0, reg=0.0, H=0.0, muro=0.0; vec3 bo=vec3(6.0);
   if(llano<0.5&&n0.y>0.8&&dist<220.0){ bo=bordes(pl); float s,hw,cf; if(via(pl,s,hw,cf)&&cf>0.0){ float w=(n2-0.47)*1.5+(n3-0.47)*0.35; float a=abs(s); calle=cf*(1.0-smoothstep(hw-0.9,hw+0.5,a+(n3-0.47)*1.6)); float an=smoothstep(2.6,3.2,hw); float d=abs(abs(s+w*0.5)-1.65*an)-0.70; float e=abs(d)-0.42; float r=s+hw*0.52*(n1>0.47?1.0:-1.0)+w;
-      float o=max(0.0,1.0-d*d*8.0); rod=calle*o*o*smoothstep(0.28,0.46,n1*0.5+n3*0.5); o=max(0.0,1.0-e*e*18.0); ceja=calle*o*o; o=max(0.0,1.0-r*r*7.0); reg=calle*o*o*smoothstep(0.40,0.50,n1*0.6+n3*0.4); H=-0.040*rod+0.020*ceja-0.040*reg; } // roderas, el polvo que apartan y un reguero seco a lo largo de la cuesta
+      float o=max(0.0,1.0-d*d*8.0); rod=calle*o*o*smoothstep(0.28,0.46,n1*0.5+n3*0.5); o=max(0.0,1.0-e*e*18.0); ceja=calle*o*o; o=max(0.0,1.0-r*r*7.0); reg=calle*o*o*smoothstep(0.40,0.50,n1*0.6+n3*0.4)*smoothstep(0.0,0.03,abs(n1-0.47)); /* donde el reguero cambia de lado se pierde: si no, el salto dibuja una raya negra */ H=-0.040*rod+0.020*ceja-0.040*reg; } // roderas, el polvo que apartan y un reguero seco a lo largo de la cuesta
     muro=1.0-smoothstep(0.10,0.95,bo.y+(n4-0.48)*0.9+(n3-0.48)*1.2); }
   int cap=5; float x7=0.0;
   if(dist<26.0&&llano<0.5){ float ce=1.0-smoothstep(14.0,26.0,dist); // piedra suelta y hierba seca: entran por altura
