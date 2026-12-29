@@ -8,4 +8,6 @@ r = corre((e, i) => 400, 120); di('un tirón suelto cada 7 s no la baja', r.esc 
 r = corre(e => e > 0.9 ? 12 : 0, 120); di('aguanta 0,82 y no 0,94: se queda en 0,82', r.esc === 0.82 && r.lentas === 0, JSON.stringify(r))
 r = corre((e, i, t) => e > 0.75 && t > 60000 ? 12 : 0, 150); di('lo que subió deja de aguantar en otro sitio: baja', r.esc <= 0.83 && r.subidas <= 3, JSON.stringify(r))
 r = corre(e => e > 0.65 ? 5 : 0, 60); di('desde el principio no llega: baja', r.esc < 0.66 && r.lentas === 0, JSON.stringify(r))
+r = corre(e => e > 0.65 ? 13 : 0, 60); di('no llega por poco y sin parar (Miramar): baja', r.esc < 0.66 && r.lentas === 0 && r.subidas === 0, JSON.stringify(r))
+{ let n = 0; let fuerte = 0; const m = new Ritmo(() => {}, s => { n++; if (!s) fuerte++ }); for (let i = 0; i < 1800; i++) m.apunta(i % 13 ? 16.7 : 33.4); di('si nada lo arregla, sólo pide bajadas suaves', n > 2 && !fuerte, `${n} suaves`) }
 console.log(mal ? '\n' + mal + ' MAL' : '\nTodo bien'); process.exit(mal ? 1 : 0)
