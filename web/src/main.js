@@ -24,6 +24,7 @@ import { Rayos } from './rayos.js'
 import { Rebote } from './rebote.js'
 import { Nubes } from './nubes.js'
 import { sin } from './sin.js'
+import { Ritmo } from './ritmo.js'
 const Q = new URLSearchParams(location.search); const $ = s => document.querySelector(s); const num = (k, d) => Q.has(k) ? +Q.get(k) : d
 const tactil = matchMedia('(pointer:coarse)').matches; const movil = Q.has('movil') ? Q.get('movil') !== '0' : tactil; const FOTO = Q.has('foto')
 const B = window.BASE || { m: 'm/', t: 't/' }; const R = n => (window.HUELLA && window.HUELLA[n]) || n // nombres con huella al publicar
@@ -107,7 +108,9 @@ andar.alTocar = (x, y) => { if (J.modo === 'paseo') return guia.pausa(); if (J.m
 andar.alMover = () => { marca.visible = false; ui.movio() }; andar.alAndar = () => ui.movio()
 
 // --- cada fotograma ---
-const foco = new T.Vector3(); let ta = 0; const med = { t: [], js: 0, malo: 0, bueno: 0 }; J.med = med
+const foco = new T.Vector3(); let ta = 0; const med = J.med = new Ritmo(
+  () => { if (final && !movil && final.esc < 0.99 && !med.tope) { if (final.parada < 1) return; const a = final.escala; final.escala = Math.min(1, final.esc * 1.14); return () => { final.escala = a } } /* va sobrado: más puntos */ if (pr < prMax && !med.subido) { med.subido = true; const a = pr; pr = Math.min(prMax, pr * 1.18); mide(); return () => { pr = a; mide() } } },
+  () => { const k = final && !movil ? final.esc : 0; if (k > 0.62) final.escala = Math.max(0.6, k * 0.88) /* lo primero, dibujar algo más pequeño: es lo que más ahorra y lo que menos se nota */; else if (J.nivel < 2) ponNivel(J.nivel + 1); else if (pr > prMax * 0.6) { pr = Math.max(prMax * 0.6, pr * 0.84); med.tope = pr; mide() } else if (te.radio > 90) { te.radio *= 0.8; te.actualiza(cam.position, true) } })
 const paso = (dt, solo) => {
   J.dt = dt
   U.uT.value += dt; for (const k in ani) { const a = ani[k]; a.t += (k === 'foto' ? Math.min(0.5, (performance.now() - (a.ya || performance.now())) / 1000) : dt) / a.s; a.ya = performance.now(); const f = Math.min(1, a.t); const s = f * f * (3 - 2 * f); if (k === 'foto') U.uFoto.value.set(a.de[0] + (a.a[0] - a.de[0]) * s, a.de[1] + (a.a[1] - a.de[1]) * s); if (k === 'hora') J.ponHora(a.de + (a.a - a.de) * s); if (f >= 1) delete ani[k] }
@@ -118,7 +121,7 @@ const paso = (dt, solo) => {
 const dibuja = () => { r.info.reset(); if (nubes) nubes.dibuja(cam, J.dt); if (rebote) rebote.mueve(J.dt || 0); if (reflejo) reflejo.dibuja(r, e, cam); final ? final.dibuja(e, cam, rayos) : r.render(e, cam) }
 const cuadro = t => {
   requestAnimationFrame(cuadro); if (J.parado) return; const dt = Math.min(0.06, (t - ta) / 1000 || 0.016); const real = t - ta; ta = t; const a = performance.now(); paso(dt); if (cubre.tapado) { if (nubes) nubes.dibuja(cam, dt, true); plano.mueve(t); son.mueve(dt); med.t = []; return } dibuja(); med.js += (performance.now() - a - med.js) * 0.05; plano.mueve(t); son.mueve(dt)
-  if (real < 250 && J.listo && !J.fija) { med.t.push(real); if (med.t.length >= 45) { const q = med.t.sort((a, b) => a - b); const o = q[28]; const saltos = q.filter(t => t > 22 && t > q[20] * 1.6).length; med.ms = o; med.t = []; if (o > 25) { med.malo++; med.bueno = 0 } else if (saltos > 4) { med.malo += 0.5; med.bueno = 0 /* va bien casi siempre, pero se le escapa una imagen de cada diez: también cansa */ } else { med.malo = 0; if (o < 17.6) med.bueno++ } if (med.malo >= 2) { med.malo = 0; med.tope = 1; const k = final && !movil ? final.esc : 0; if (k > 0.62) final.escala = Math.max(0.6, k * 0.88) /* lo primero, dibujar algo más pequeño: es lo que más ahorra y lo que menos se nota */; else if (J.nivel < 2) ponNivel(J.nivel + 1); else if (pr > prMax * 0.6) { pr = Math.max(prMax * 0.6, pr * 0.84); med.tope = pr; mide() } else if (te.radio > 90) { te.radio *= 0.8; te.actualiza(cam.position, true) } } else if (med.bueno > 30 && final && !movil && final.esc < 0.99 && !med.tope) { med.bueno = 0; final.escala = Math.min(1, final.esc * 1.14) /* va sobrado: más puntos, hasta que un día haya que bajar */ } else if (med.bueno > 30 && pr < prMax && !med.subido) { med.subido = true; med.bueno = 0; pr = Math.min(prMax, pr * 1.18); mide() } } }
+  if (real < 250 && J.listo && !J.fija) med.apunta(real)
 }
 J.toma = async (q = 0.86) => { if (rebote) await rebote.ponte(); te.actualiza(cam.position, true); const t0 = performance.now(); while (te.falta(1e9) > 0.001 && performance.now() - t0 < 20000) { te.sube(); await new Promise(s => setTimeout(s, 5)) } vida.nuevo = true; vida.tn = 0; vida.mueve(0.02, cam); cam.updateMatrixWorld(); foco.set(cam.position.x, suelo.alto(cam.position.x, cam.position.z), cam.position.z); sombrea(true); co.llena(cam); if (particulas) particulas.mueve(0, cam); if (nubes) nubes.ponte(cam, true); if (final) { dibuja(); final.adapta() } dibuja(); return lienzo.toDataURL('image/jpeg', q) } // para las pruebas y las miniaturas
 J.paso = paso; J.dibuja = dibuja; J.pr = v => { if (v) { pr = v; J.fija = true; mide() } return pr }
