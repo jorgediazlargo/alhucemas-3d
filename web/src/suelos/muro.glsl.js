@@ -12,7 +12,7 @@ void muro(float dist){ // de cerca, cinco lecturas; lejos, dos: lo que no se dis
   #ifdef LEJANO
   const float ce=0.0;
   #else
-  float ce=1.0-smoothstep(20.0,34.0,dist);
+  float ce=1.0-smoothstep(16.0,30.0,dist);
   #endif
   vec4 m=texture(tMuro,t), l=vec4(0.486,0.08,0.53,1.0), r=vec4(0.5,0.5,0.5,1.0); if(ce>0.0){ l=mix(l,texture(tMuro,vec2(t.x*0.27+0.31,t.y*0.21)),ce); r=mix(r,texture(tMuroN,t*1.6),ce); } float n=l.b*1.1-0.10;
   bool pie=abs(g.y)<0.5; bool clara=dot(gA,vec3(0.3,0.59,0.11))>0.45;

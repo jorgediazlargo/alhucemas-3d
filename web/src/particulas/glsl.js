@@ -24,7 +24,7 @@ void main(){
     float L=c==1?7.5:c==2?14.0:12.5; float F=uT/L+(b.x+0.5*azar(b.x,a.w))/uCorte.x+a.w; float n=floor(F); float f=F-n; float t=f*L; sem=azar(n+b.x*7.0,a.w*31.0); float tb=uT-t; // la forma del penacho va con el aire: depende de cuándo salió cada bocanada
     float H=c==1?1.5:c==2?6.5:4.6; float sube=1.0-exp(-t/3.6); float dob=1.0-exp(-t/1.5); float V=0.75+0.5*b.z; w.y+=H*b.z*sube+0.07*t; w.xz+=VIENTO*V*(t-1.5*dob);
     vec2 m=vec2(sin(tb*0.83+a.w*40.0)+0.6*sin(tb*1.9+a.w*17.0),0.5*sin(tb*1.1+a.w*23.0)); w.xz+=vec2(-VIENTO.y,VIENTO.x)*m.x*0.09*t; w.y+=m.y*0.07*t; vel=vec3(VIENTO.x*V*dob,H*b.z/3.6*exp(-t/3.6)+0.07,VIENTO.y*V*dob); largo=length(vel)*L/uCorte.x*0.95;
-    r=b.z*(c==1?0.13+0.21*t:0.20+0.20*t); k=g*smoothstep(0.0,0.03,f)*pow(1.0-f,1.1)*(0.75+0.5*sem)*(c==1?0.34:c==2?0.90:0.95)*(1.0-0.55*uNoche); alb=c==1?vec3(0.205,0.195,0.180):c==2?vec3(0.17,0.165,0.165):vec3(0.52,0.54,0.58); hacia=0.9; mor=0.40+0.50*f;
+    r=b.z*(c==1?0.13+0.21*t:0.20+0.20*t); k=g*smoothstep(0.0,0.03,f)*pow(1.0-f,1.1)*(0.75+0.5*sem)*(c==1?0.34:c==2?0.90:0.95)*(1.0-0.55*uNoche); alb=c==1?vec3(0.205,0.195,0.180):c==2?vec3(0.17,0.165,0.165):vec3(0.52,0.54,0.58); hacia=0.9; mor=0.95+0.45*f; esc=0.30; bor=1.35; r*=1.25; // jirones, no bolas: el borde se deshace desde que sale
   } else {
     float an=textureLod(tRuido,a.xz/61.0,0.0).r; float F=uT*0.1592+an*3.5+0.12*a.w; float n=floor(F); float o=azar(n,floor(a.w*97.0)); float fu=smoothstep(0.08,0.80,o); if(fu<=0.0) return; // a compás con la espuma de la orilla (mar.js), dos olas por vaivén; no todas rompen
     bool bru=b.y>3.5; sem=azar(b.y+n*3.0,a.w*53.0); float s2=azar(sem,b.y); float L=bru?2.8:1.15+0.35*s2; float t=(F-n)*6.28-(bru?0.45:0.0)-0.13*b.y*(bru?0.3:1.0); if(t<0.0||t>L) return; float f=t/L;

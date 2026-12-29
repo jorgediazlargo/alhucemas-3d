@@ -167,7 +167,7 @@ ${sin('cristales') || P !== 'obra' ? 'vec3 r=reflect(-v,n); vec3 e=r.y>0.0?cielo
     #if defined(LEJANO)||defined(LLANO)
     const float vid=0.0;
     #else
-    float vid=tipo<1.5&&esp<0.95&&abs(n.y)<0.4?1.0-smoothstep(28.0,44.0,length(cameraPosition-vW)):0.0;
+    float vid=tipo<1.5&&esp<0.95&&abs(n.y)<0.4?1.0-smoothstep(20.0,31.0,length(cameraPosition-vW)):0.0;
     #endif
     vec3 nr=n; float q=0.47; if(vid>0.0){ q=texture(tRuido,vUv/1.7).r; nr=normalize(n+vec3(-n.z,0.6,n.x)*(q-0.47)*0.16); } // vidrio de entonces: hace aguas
     vec3 r=reflect(-v,nr); vec3 e=r.y>0.0?cielo(r):mix(uCieloH*0.6,uSuelo*0.7,min(-r.y*3.0,1.0));
@@ -186,8 +186,8 @@ ${sin('cristales') || P !== 'obra' ? 'vec3 r=reflect(-v,n); vec3 e=r.y>0.0?cielo
 const crea = (def, extra = {}, parte = 'obra') => new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG(parte), uniforms: U, defines: def, toneMapped: false, ...extra })
 export const mTodo = PARTES.map(p => crea({}, {}, p)) // una tesela se dibuja con la lista entera
 export const mCopias = PARTES.map(p => crea({ INST: 1 }, {}, p)); export const mCopia = mCopias[0]
-// Lo que está a más de 45 m se dibuja con otro programa que no sabe de churretes, tierra al pie ni vidrios: con uno solo la tarjeta reserva sitio para todo aunque no lo use
-const ligera = l => [crea({ ...l[0].defines, LEJANO: 1 }), ...l.slice(1)]; const mTodoL = ligera(mTodo); const mCopiasL = ligera(mCopias); const mCopiaL = mCopiasL[0]; const FINO = 45; const cambia = []
+// Lo que está a más de 32 m se dibuja con otro programa que no sabe de churretes, tierra al pie ni vidrios: con uno solo la tarjeta reserva sitio para todo aunque no lo use
+const ligera = l => [crea({ ...l[0].defines, LEJANO: 1 }), ...l.slice(1)]; const mTodoL = ligera(mTodo); const mCopiasL = ligera(mCopias); const mCopiaL = mCopiasL[0]; const FINO = 32; const cambia = []
 // De noche no se ve ni un churrete ni el barro del pie, y es donde más aprieta la tarjeta (farolas, ventanas, estrellas): con el pueblo a oscuras se dibuja todo con programas que no saben de eso. Los mismos valen a cualquier hora para lo que se refleja en el mar
 const llanas = l => l.map((m, i) => crea({ ...m.defines, LLANO: 1 }, {}, PARTES[i])); const mTodoN = llanas(mTodo); const mCopiasN = llanas(mCopias); let hayN = false; const SIN_N = sin('llanas')
 export const deNoche = () => hayN && U.uNoche.value > 0.93
