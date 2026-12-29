@@ -1,15 +1,16 @@
 // Lo que se repite (árboles, farolas, coches, gente): cada modelo se envía una vez y se dibuja donde toque, de cerca o de lejos.
 import * as T from 'three'
-import { U, mCopias, mCopia, mHoja, mGente, genteDe } from './material.js'
+import { U, mCopias, mCopia, mHoja, mGente, genteDe, cocheDe } from './material.js'
 import { cifra, prenda, variante, distinta } from './gente.glsl.js'
 import { geo } from './teselas.js'
 import { suma } from './carga.js'
+import { ponRuedas } from './ruedas.js'
 import { ponFocos, ponVias, creaHalos } from './luces.js'
 const V = new T.Vector3(); const Q = new T.Quaternion(); const S = new T.Vector3(); const Y = new T.Vector3(0, 1, 0); const M4 = new T.Matrix4(); const E = new T.Euler(); const FR = new T.Frustum()
 const FIJO = [[/^palm/, 85, 44], [/^banco/, 45, 30], [/^kiosco/, 90, 50]] // los que cambian mucho de cara al pasar a lejos: [cuál, metros en ordenador, en móvil]
 export class Copias {
   constructor (escena, tipos, movil) { this.e = escena; this.t = new Map(); this.k = movil ? 0.62 : 1; this.info = tipos; for (const id in tipos) this.t.set(id, { id, ...tipos[id], n: 0, din: [], cerca: [], lejos: [] }) }
-  modelos (cab, nivel) { const B = new Map(cab.p.map(p => [p.id, p])); for (const p of cab.p.map(p => p.base ? suma(B.get(p.base), p) : p)) { const t = this.t.get(p.id); const g = geo(p, 1); const m = new T.Mesh(g, p.hoja ? mHoja : t.rig ? (t.mat ||= genteDe(t.rig)) : p.paso ? mGente : p.np && p.np.some((n, i) => i && n) ? mCopias : mCopia); m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.paso = p.paso; m.userData.d = t.d; t[nivel].push({ g, m, p }) } }
+  modelos (cab, nivel) { const B = new Map(cab.p.map(p => [p.id, p])); for (const p of cab.p.map(p => p.base ? suma(B.get(p.base), p) : p)) { const t = this.t.get(p.id); const g = geo(p, 1); const eje = t.pisa && !p.hoja && ponRuedas(g, t); const m = new T.Mesh(g, p.hoja ? mHoja : eje ? cocheDe(eje) : t.rig ? (t.mat ||= genteDe(t.rig)) : p.paso ? mGente : p.np && p.np.some((n, i) => i && n) ? mCopias : mCopia); m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.paso = p.paso; m.userData.d = t.d; t[nivel].push({ g, m, p }) } }
   coloca (buf) { // copias.bin. Con `inc` en la cabecera trae al final cabeceo y balanceo (centésimas de radián, int8 x 2)
     const d = new DataView(buf); const l = d.getUint32(0, true); const cab = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, l))); const { n, ids } = cab; const f = new Float32Array(buf, 4 + l, n * 5); const u = new Uint8Array(buf, 4 + l + n * 20, n * 4); const k = new Uint16Array(buf.slice(4 + l + n * 24, 4 + l + n * 26)); const inc = cab.inc ? new Int8Array(buf, 4 + l + n * 26, n * 2) : null; const c = ids.map(() => 0); for (const i of k) c[i]++
     ids.forEach((id, i) => { const t = this.t.get(id); t.M = new Float32Array(c[i] * 16); t.C = new Float32Array(c[i] * 4); t.P = new Float32Array(c[i] * 4) }); this.sueltas = []

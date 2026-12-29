@@ -38,8 +38,8 @@ export class Particulas {
   rueda (w, x, z, po, t) { const lado = this.par ? 1 : -1; this.par = !this.par; const s = Math.sin(w.g); const c = Math.cos(w.g); const v = Math.min(1.2, w.v / 6); const q = suerte(this.n + t); const g = w.tipo === 'camion' ? 1.4 : 1; this.echa(x - s * 1.35 + c * 0.62 * lado, w.y, z - c * 1.35 - s * 0.62 * lado, s * w.v * 0.24 + c * lado * (0.3 + 0.5 * q), c * w.v * 0.24 - s * lado * (0.3 + 0.5 * q), (0.55 + 0.35 * po + 0.3 * q) * g, po * v * Math.sqrt(v) * 1.05 * g, t) }
 
   estela () { // en una foto fija, o al llegar de golpe a otro sitio, el polvo ya tiene que estar en el aire: se rehace hacia atrás por la calle
-    this.polvo.a.array.fill(-1e6); this.n = 0; this.nuevas = true; const p = this.J.cam.position; const t = U.uT.value; const N = this.J.vida.nudos
-    for (const w of this.J.vida.rueda) { if (w.no || !(w.v > 0.5) || Math.hypot(w.x - p.x, w.z - p.z) > LEJOS) continue; const a = N[w.a]; const l = Math.min(w.v * VIDA * 0.9, Math.hypot(w.x - a.x, w.z - a.z)); const po = this.suelta(w); const s = Math.sin(w.g); const c = Math.cos(w.g); for (let d = l; d > 0; d -= this.paso) this.rueda(w, w.x - s * d, w.z - c * d, po, t - d / w.v) } }
+    this.polvo.a.array.fill(-1e6); this.n = 0; this.nuevas = true; const p = this.J.cam.position; const t = U.uT.value; const V = this.J.vida.trafico; const q = {}
+    for (const w of this.J.vida.rueda) { if (w.no || !(w.v > 0.5) || Math.hypot(w.x - p.x, w.z - p.z) > LEJOS) continue; const l = Math.min(w.v * VIDA * 0.9, w.s - 1); const po = this.suelta(w); for (let d = l; d > 0; d -= this.paso) { V.en(w, -d, q); this.rueda(w, q.x - q.tx * w.zd, q.z - q.tz * w.zd, po, t - d / w.v) } } }
 
   mueve (dt, cam) {
     const { J, nivel } = this; const p = cam.position; const t = U.uT.value; const h = J.hora; const { vida } = J; const { hay } = J.suelo; const alto = hay ? p.y - J.suelo.alto(p.x, p.z) : 0

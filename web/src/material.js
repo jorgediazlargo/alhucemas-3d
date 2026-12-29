@@ -4,6 +4,7 @@ import { LUZ } from './luz.glsl.js'
 import { GENTE, uRig, uHuesos } from './gente.glsl.js'
 import { LISTA, CAPAS } from '../../gen/materiales.mjs'
 import { PARTES } from './partes.js'
+import { RUEDA } from './ruedas.js'
 import { COMUN } from './suelos/comun.glsl.js'; import { ACERA } from './suelos/acera.glsl.js'; import { ASFALTO } from './suelos/asfalto.glsl.js'; import { TIERRA } from './suelos/tierra.glsl.js'; import { ARENA } from './suelos/arena.glsl.js'
 import { TERRENO, UT } from './terreno.glsl.js' // terreno
 import { LOSA_GLSL } from './glsl/losa.js' // aceras
@@ -22,6 +23,9 @@ in vec4 position; in vec4 normal; in vec4 color; in vec2 uv;
 #ifdef INST
 in mat4 instanceMatrix; in vec4 aTinte;
 #endif
+#ifdef RUEDA
+${RUEDA}
+#endif
 uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float uT;
 out vec3 vW, vN; out vec4 vC; out vec2 vUv; flat out int vK; out float vL;
 #ifdef INST
@@ -39,6 +43,9 @@ void main(){
   p.xyz/=256.0;
   #endif
   m=modelMatrix*instanceMatrix; vTinte=aTinte.rgb;
+  #ifdef RUEDA
+  if(aTinte.w>0.5) rueda(p.xyz,n,aTinte.w); // coches en marcha (ruedas.js)
+  #endif
   #ifdef PASO
   #ifdef GENTE // gente: huesos, andares y variedad (gente.glsl.js)
   vec4 cg=color; vec2 ug=uv/64.0; float kg=position.w; persona(p.xyz,n,ug,cg.rgb,vTinte,kg,color,normal.w,position.w>31.5);
@@ -168,3 +175,4 @@ export const pTodo = FD({ SINHILO: 1 }); export const pCopia = FD({ INST: 1 }); 
 mTodo.userData = { sombra: pTodo }; for (const m of mCopias) m.userData.sombra = pCopia; mCopias.userData = { sombra: pCopia }; mHoja.userData.sombra = pHoja; mHojaF.userData.sombra = pHojaF; mGente.userData.sombra = pCopia
 // gente: el mismo programa para todos; cada tipo trae sus huesos, sus caras y sus telas. La sombra repite la postura para que nadie se la haga a sí mismo
 export const genteDe = rig => { const uniforms = { ...U, tHuesos: uHuesos, uRig: { value: uRig(rig) } }; const defines = { INST: 1, PASO: 1, GENTE: 1 }; const m = crea(defines, { uniforms }); m.userData.sombra = FD(defines); m.userData.sombra.uniforms = uniforms; return m }
+export const cocheDe = eje => { const m = crea({ INST: 1, RUEDA: 1 }, { uniforms: { ...U, uEje: { value: eje } } }); m.userData.sombra = pCopia; return m } // coches: ruedas que giran y carrocería que cabecea
